@@ -253,7 +253,7 @@ hr {
 /* ---------- Hero ---------- */
 .hero {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-60);
   align-items: center;
 }
@@ -280,19 +280,47 @@ hr {
 }
 @media (min-width: 992px) {
   .hero {
-    grid-template-columns: 5fr 7fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--s-30);
-    min-height: 450px;
+  }
+  .band-hero {
+    padding-block: var(--s-60);
   }
 }
 
-/* Chat panel: a square card with Saathi in front */
+/* Saathi + example chat.
+   Phones and medium screens: Saathi centred above the chat, hands resting on its top edge.
+   From 1200px: Saathi sits beside the chat, both on the same baseline. */
 .chat-wrap {
   position: relative;
   width: 100%;
   max-width: 540px;
-  justify-self: end;
+  justify-self: center;
 }
+.saathi-photo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 auto calc(var(--s-20) * -1);
+}
+@media (min-width: 1200px) {
+  .chat-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: end;
+    max-width: none;
+    justify-self: stretch;
+  }
+  .saathi-photo {
+    width: 100%;
+    max-width: 320px;
+    justify-self: end;
+    margin: 0;
+  }
+}
+
 .chat {
   position: relative;
   z-index: 1;
@@ -314,11 +342,10 @@ hr {
   line-height: 25px;
 }
 .chat-avatar {
-  display: grid;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-round);
-  overflow: hidden;
+  object-fit: cover;
   box-shadow: 0 0 0 2px var(--white);
 }
 .chat-body {
@@ -354,34 +381,16 @@ hr {
   }
 }
 
-.saathi-figure {
-  display: block;
-  width: 120px;
-  margin: 0 0 calc(var(--s-15) * -1) var(--s-10);
-  -webkit-mask-image: linear-gradient(to bottom, var(--black) 78%, transparent);
-  mask-image: linear-gradient(to bottom, var(--black) 78%, transparent);
-}
-@media (min-width: 992px) {
-  .saathi-figure {
-    position: absolute;
-    z-index: 2;
-    width: 150px;
-    left: -120px;
-    bottom: calc(var(--s-20) * -1);
-    margin: 0;
-  }
-}
-
 /* ---------- Cards (how it works) ---------- */
 .steps ol {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-30);
 }
 @media (min-width: 768px) {
-  .steps ol { grid-template-columns: repeat(3, 1fr); }
+  .steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .card {
   display: flex;
@@ -419,12 +428,12 @@ hr {
 /* ---------- Who it is for ---------- */
 .who {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-30);
   align-items: start;
 }
 @media (min-width: 992px) {
-  .who { grid-template-columns: 8fr 4fr; }
+  .who { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
 }
 .tags {
   list-style: none;
@@ -453,11 +462,11 @@ hr {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-20) var(--s-30);
 }
 @media (min-width: 768px) {
-  .safety ul { grid-template-columns: repeat(2, 1fr); }
+  .safety ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .safety li {
   position: relative;
@@ -478,12 +487,12 @@ hr {
 /* ---------- Join form ---------- */
 .join {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-30);
   align-items: start;
 }
 @media (min-width: 992px) {
-  .join { grid-template-columns: 4fr 8fr; }
+  .join { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
   .join-intro { position: sticky; top: var(--s-30); }
 }
 .join-intro p {
@@ -609,7 +618,7 @@ hr {
 /* Choice tiles */
 .choices {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-10);
 }
 @media (min-width: 576px) {

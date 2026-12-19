@@ -67,10 +67,5 @@
   --head: var(--font-headline);  --body: var(--font-body);  --gap: var(--s-30);  --section: var(--s-90);
 
   /* Token gaps (not in the design system; listed in the final report) */
-  --mascot-skin: #B97A57;        /* Saathi's skin: no skin tone exists in the palette */
-  --mascot-skin-shade: #A0674A;
-  --mascot-hair: #2A1A16;
-  --mascot-blush: #C9855F;
-  --mascot-lip: #7A3B2E;
   --lh-indic-heading: 1.35;      /* Hindi/Kannada headings need more line height than the Latin scale */
 }

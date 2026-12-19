@@ -1,8 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONDITIONS, DICTS, LANGS, LANG_NAMES, isLang } from "@/lib/i18n";
 import { SignupForm } from "./SignupForm";
-import { SaathiAvatar, SaathiFigure } from "./Mascot";
 
 function Lamp({ size = 28 }: { size?: number }) {
   // Reset Your Health mark: a clay lamp.
@@ -50,10 +50,10 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </div>
 
             <div className="chat-wrap">
-              <SaathiFigure className="saathi-figure" />
+              <Image className="saathi-photo" src="/saathi-cutout.png" alt="" width={480} height={559} sizes="170px" preload />
               <figure className="chat" aria-label={t.hero.chatLabel}>
                 <figcaption className="chat-head">
-                  <span className="chat-avatar"><SaathiAvatar size={40} /></span>
+                  <Image className="chat-avatar" src="/saathi.jpg" alt="" width={40} height={40} />
                   <span>{t.saathi}</span>
                 </figcaption>
                 <ol className="chat-body">

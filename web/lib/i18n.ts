@@ -28,6 +28,7 @@ type Bubble = { from: "saathi" | "me"; text: string };
 export type Dict = {
   meta: { title: string; description: string };
   saathi: string;
+  saathiCaption: string;
   cta: string;
   hero: { title: string; lead: string; noApp: string; chatLabel: string; chat: Bubble[] };
   steps: { title: string; items: { title: string; body: string }[] };
@@ -74,6 +75,7 @@ const en: Dict = {
       "A clinician-approved diet and activity plan, and Saathi checking in with you on WhatsApp every day in Hindi, Kannada or English.",
   },
   saathi: "Saathi",
+  saathiCaption: "Saathi, your AI companion",
   cta: "Join the programme",
   hero: {
     title: "Follow your health plan, one day at a time.",
@@ -172,6 +174,7 @@ const hi: Dict = {
       "डॉक्टर से मंज़ूर डाइट और व्यायाम योजना, और साथी जो हर दिन WhatsApp पर हिन्दी, कन्नड़ या अंग्रेज़ी में आपका हाल पूछती है।",
   },
   saathi: "साथी",
+  saathiCaption: "साथी, आपकी AI सहायक",
   cta: "प्रोग्राम से जुड़ें",
   hero: {
     title: "अपनी सेहत की योजना, रोज़ एक-एक कदम।",
@@ -270,6 +273,7 @@ const kn: Dict = {
       "ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆ, ಮತ್ತು ಪ್ರತಿದಿನ WhatsApp ನಲ್ಲಿ ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸುವ ಸಾಥಿ.",
   },
   saathi: "ಸಾಥಿ",
+  saathiCaption: "ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ",
   cta: "ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಸೇರಿ",
   hero: {
     title: "ನಿಮ್ಮ ಆರೋಗ್ಯ ಯೋಜನೆ, ದಿನಕ್ಕೊಂದು ಹೆಜ್ಜೆ.",
