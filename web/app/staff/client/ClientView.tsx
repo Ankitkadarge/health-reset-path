@@ -10,6 +10,7 @@ import { STATUS_LABEL, STATUSES, when, type Me, type Plan, type Signup } from "@
 import { StaffShell } from "../StaffShell";
 import { draftPlanAction } from "../actions";
 import { PlanView } from "./PlanView";
+import { AccountLink } from "./AccountLink";
 
 const COND = DICTS.en.conditions as Record<string, string>;
 
@@ -47,6 +48,7 @@ function Client({ id, me, session }: { id: string; me: Me; session: Session }) {
     <>
       <p><Link href="/staff">← All sign-ups</Link></p>
       <Details signup={data.signup} onChange={load} />
+      <AccountLink signupId={data.signup.id} />
       <Intake signup={data.signup} profile={data.profile} onSaved={load} />
       <Plans signup={data.signup} hasIntake={!!data.profile} plans={data.plans} me={me} session={session} onChange={load} />
     </>
@@ -84,6 +86,9 @@ function Details({ signup: s, onChange }: { signup: Signup; onChange: () => void
   return (
     <section className="staff-card">
       <h1>{s.name}</h1>
+      {s.deletion_requested_at && (
+        <p className="notice notice-error" role="alert">The client asked to delete their data on {when(s.deletion_requested_at)}. Delete this client below once anything you must legally keep is handled.</p>
+      )}
       <dl className="facts">
         <dt>Phone</dt><dd>{s.phone}</dd>
         <dt>Language</dt><dd>{s.language}</dd>

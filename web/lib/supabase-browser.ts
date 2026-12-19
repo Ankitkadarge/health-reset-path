@@ -16,3 +16,18 @@ export function supabaseBrowser(): SupabaseClient {
   }
   return client;
 }
+
+// Separate sign-in for clients (/login and /app), so a staff sign-in and a
+// client sign-in in the same browser never mix.
+let clientArea: SupabaseClient | null = null;
+
+export function supabaseClientArea(): SupabaseClient {
+  if (!clientArea) {
+    clientArea = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "ryh-client" } },
+    );
+  }
+  return clientArea;
+}

@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The home address opens the English page; visitors switch language at the top.
   redirects() {
-    return [{ source: "/", destination: "/en", permanent: false }];
+    return [
+      { source: "/", destination: "/en", permanent: false },
+      { source: "/app", destination: "/en/app", permanent: false },
+      { source: "/login", destination: "/en/login", permanent: false },
+    ];
   },
 };
 

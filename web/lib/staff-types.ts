@@ -30,6 +30,7 @@ export type Signup = {
   welcome_status: string;
   consent_at: string;
   consent_text_version: string;
+  deletion_requested_at: string | null;
 };
 
 export type Plan = {

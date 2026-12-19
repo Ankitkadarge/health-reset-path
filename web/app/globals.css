@@ -385,6 +385,20 @@ hr {
 .privacy { max-width: 760px; }
 .privacy h2 { margin-top: var(--s-30); }
 
+/* Client account pages: one readable column */
+.account { max-width: 760px; }
+.account .card { margin: 0 0 var(--s-20); }
+.account h3 { margin-top: var(--s-20); }
+.client-top { display: flex; flex-wrap: wrap; gap: var(--s-15); justify-content: space-between; align-items: baseline; }
+.client-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-5) var(--s-20); margin: 0 0 var(--s-15); }
+.client-facts dt { font-weight: 600; }
+.client-facts dd { margin: 0; }
+.client-actions { display: flex; flex-wrap: wrap; gap: var(--s-15); }
+.client-msg { white-space: pre-wrap; background: var(--gray-7); padding: var(--s-15); }
+.account details { border-top: 1px solid var(--gray-20); padding: var(--s-10) 0; }
+.account summary { cursor: pointer; font-weight: 600; }
+.link-button { background: none; border: 0; padding: 0; color: var(--orange-dark); text-decoration: underline; font: inherit; cursor: pointer; }
+
 /* ---------- Cards (how it works) ---------- */
 .steps ol {
   list-style: none;

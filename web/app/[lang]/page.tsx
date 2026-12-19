@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONDITIONS, DICTS, LANGS, LANG_NAMES, isLang } from "@/lib/i18n";
 import { PRIVACY } from "@/lib/privacy";
+import { CLIENT } from "@/lib/client-i18n";
 import { SignupForm } from "./SignupForm";
 
 function Lamp({ size = 28 }: { size?: number }) {
@@ -127,7 +128,8 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <div className="wrap">
           <p>{t.footer}</p>
           <p className="foot-small">
-            © Reset Your Health · <Link href={`/${lang}/privacy`}>{PRIVACY[lang].link}</Link>
+            © Reset Your Health · <Link href={`/${lang}/privacy`}>{PRIVACY[lang].link}</Link> ·{" "}
+            <Link href={`/${lang}/login`}>{CLIENT[lang].loginLink}</Link>
           </p>
         </div>
       </footer>
