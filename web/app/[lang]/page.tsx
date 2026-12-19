@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONDITIONS, DICTS, LANGS, LANG_NAMES, isLang } from "@/lib/i18n";
+import { PRIVACY } from "@/lib/privacy";
 import { SignupForm } from "./SignupForm";
 
 function Lamp({ size = 28 }: { size?: number }) {
@@ -125,7 +126,9 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
       <footer className="foot">
         <div className="wrap">
           <p>{t.footer}</p>
-          <p className="foot-small">© Reset Your Health</p>
+          <p className="foot-small">
+            © Reset Your Health · <Link href={`/${lang}/privacy`}>{PRIVACY[lang].link}</Link>
+          </p>
         </div>
       </footer>
     </>

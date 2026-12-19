@@ -381,6 +381,10 @@ hr {
   }
 }
 
+/* Privacy page: one readable column */
+.privacy { max-width: 760px; }
+.privacy h2 { margin-top: var(--s-30); }
+
 /* ---------- Cards (how it works) ---------- */
 .steps ol {
   list-style: none;

@@ -1,12 +1,12 @@
 "use server";
 // Server code the sign-up form calls. Anyone on the internet can call these,
-// so every input is checked again here, whatever the browser already checked.
-import { supabaseAdmin } from "@/lib/supabase-server";
+// so every input is checked again here, and again by the database.
+import { supabasePublic } from "@/lib/supabase-server";
 import { CONSENT_VERSION } from "@/lib/i18n";
 import { REPORT_TYPES, fieldErrors, signupSchema, type FieldKey } from "@/lib/signup-schema";
 
 export type StartResult =
-  | { ok: true; signupId?: string; upload?: { path: string; token: string } }
+  | { ok: true; signupId?: string; uploadPath?: string }
   | { ok: false; fields: FieldKey[] }
   | { ok: false; server: true };
 
@@ -21,42 +21,29 @@ export async function startSignup(input: unknown, honeypot: string): Promise<Sta
   const v = parsed.data;
 
   try {
-    const db = supabaseAdmin();
-    const { data, error } = await db
-      .from("signups")
-      .insert({
-        name: v.name,
-        phone: v.phone,
-        language: v.language,
-        age: v.age,
-        conditions: v.conditions,
-        other_condition: v.conditions.includes("other") ? v.other : null,
-        consent: true,
-        consent_text_version: `${CONSENT_VERSION}-${v.language}`,
-      })
-      .select("id")
-      .single();
-
+    const { data: id, error } = await supabasePublic().rpc("submit_signup", {
+      p_name: v.name,
+      p_phone: v.phone,
+      p_language: v.language,
+      p_age: v.age,
+      p_conditions: v.conditions,
+      p_other_condition: v.conditions.includes("other") ? v.other : null,
+      p_consent_version: `${CONSENT_VERSION}-${v.language}`,
+    });
     if (error) {
-      // Number already signed up: show the same thank-you, so the page never
-      // reveals whether someone's number is registered with us.
-      if (error.code === "23505") return { ok: true };
-      console.error("signup insert failed", error.code, error.message);
+      console.error("signup failed", error.code, error.message);
       return { ok: false, server: true };
     }
+    // null means the number is already signed up: show the same thank-you,
+    // so the page never reveals whether someone's number is registered with us.
+    if (!id) return { ok: true };
 
-    // If they chose a report, give the browser a one-time link to upload it
-    // straight into the private 'reports' folder.
+    // The browser may now upload one report into this sign-up's own folder
+    // (the database allows it for 15 minutes only).
     if (v.reportType) {
-      const path = `${data.id}/report.${REPORT_TYPES[v.reportType]}`;
-      const { data: signed, error: upErr } = await db.storage.from("reports").createSignedUploadUrl(path);
-      if (upErr || !signed) {
-        console.error("signed upload url failed", upErr?.message);
-        return { ok: true, signupId: data.id };
-      }
-      return { ok: true, signupId: data.id, upload: { path: signed.path, token: signed.token } };
+      return { ok: true, signupId: id as string, uploadPath: `${id}/report.${REPORT_TYPES[v.reportType]}` };
     }
-    return { ok: true, signupId: data.id };
+    return { ok: true, signupId: id as string };
   } catch (e) {
     console.error("signup failed", e instanceof Error ? e.message : e);
     return { ok: false, server: true };
@@ -64,23 +51,12 @@ export async function startSignup(input: unknown, honeypot: string): Promise<Sta
 }
 
 // After the browser uploads the report, record where it is.
-// Only accepts the exact path we handed out, and only if the file really exists.
+// The database checks the path and that the file really exists.
 export async function confirmReport(signupId: string, path: string): Promise<{ ok: boolean }> {
   if (!UUID.test(signupId)) return { ok: false };
-  const m = path.match(/^([0-9a-f-]{36})\/report\.(pdf|jpg|png|webp|heic)$/);
-  if (!m || m[1] !== signupId) return { ok: false };
-
   try {
-    const db = supabaseAdmin();
-    const { data: files, error: listErr } = await db.storage.from("reports").list(signupId);
-    if (listErr || !files?.some((f) => `${signupId}/${f.name}` === path)) return { ok: false };
-
-    const { error } = await db
-      .from("signups")
-      .update({ report_path: path })
-      .eq("id", signupId)
-      .is("report_path", null);
-    return { ok: !error };
+    const { data, error } = await supabasePublic().rpc("attach_report", { p_id: signupId, p_path: path });
+    return { ok: !error && data === true };
   } catch {
     return { ok: false };
   }

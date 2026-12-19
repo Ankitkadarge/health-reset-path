@@ -98,19 +98,20 @@ export function SignupForm({ lang, t, conditions }: Props) {
 
       let uploadFailed = false;
       if (hasFile && res.signupId) {
-        if (!res.upload) uploadFailed = true;
+        if (!res.uploadPath) uploadFailed = true;
         else {
           setPhase("uploading");
           try {
             const sb = createClient(
               process.env.NEXT_PUBLIC_SUPABASE_URL!,
               process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+              { auth: { persistSession: false, autoRefreshToken: false } },
             );
             const { error } = await sb.storage
               .from("reports")
-              .uploadToSignedUrl(res.upload.path, res.upload.token, file, { contentType: type! });
+              .upload(res.uploadPath, file, { contentType: type!, upsert: false });
             if (error) throw error;
-            const c = await confirmReport(res.signupId, res.upload.path);
+            const c = await confirmReport(res.signupId, res.uploadPath);
             uploadFailed = !c.ok;
           } catch {
             uploadFailed = true;
