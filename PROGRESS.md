@@ -94,3 +94,11 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 ### Next
 - Saathi's WhatsApp welcome after sign-up, and moving Saathi's log from the local file into Supabase (Today board).
 - Kannada versions of the 5 WhatsApp templates: written, need a native speaker check before submitting.
+
+## Client accounts (Sun 20 Dec)
+- `/[lang]/login`: sign up or log in with email and password (Hindi, English, Kannada). `/app` and `/login` open the English pages; the language switch keeps the page.
+- `/[lang]/app`: the client's approved plan (message from the care team, weekly goal, medicine reminders as prescribed, 7-day meals, walking, habits), their details, and Stop messages / Delete my data.
+- Database: `profiles` (one row per account, created automatically on sign-up; each person sees only their own row). Only staff can link an account to a sign-up (trigger), from the staff client page ("Client account" box). A linked client can read only their own sign-up and APPROVED plans, never drafts or the intake. Stop/Delete set the sign-up to `opted_out` and record `deletion_requested_at`; staff see a red notice.
+- Tested: every database rule by simulating clients A and B, staff and a clinician (all held). Pages build and show on a phone; signed-out /app sends people to sign-up.
+- Not tested: a real client sign-up (Supabase refuses made-up addresses; needs a real email) and a client viewing an approved plan.
+- Founder: Supabase's built-in email only reaches members of your Supabase team, so client sign-ups need either "Confirm email" turned off or your own email sender (SMTP). Also add `https://reset-your-health.vercel.app/**` to Redirect URLs.
