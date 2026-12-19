@@ -66,3 +66,31 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Product renamed **The Reset Path → Reset Your Health** in everything people see (site, consent, templates, Saathi's and the planner's instructions, CLAUDE.md, the mission skill). Consent version bumped to `v2-2026-12-20`. Kept as-is on purpose: the folder name, package names and the Supabase project name `reset-path` (nobody sees them, renaming breaks paths).
 - Saathi mascot: original drawing of a woman in a green saree holding a phone (`web/app/[lang]/Mascot.tsx`). No nurse uniform, per safety rule 3.
 - If the WhatsApp templates were already submitted to Meta, the welcome template must be resubmitted with the new names.
+
+## Night of Sun 20 Dec: live, staff pages, Kannada Saathi
+
+### Done
+- **Live and public:** https://reset-your-health.vercel.app (production is public; preview links still need a Vercel login). Server code runs in Mumbai (`bom1`).
+- **Sign-up works without the Supabase secret key.** The form calls two database functions (`submit_signup`, `attach_report`) with the public key. Reports upload straight into the sign-up's own folder, allowed for 15 minutes only. The public cannot read anything. Limit: 40 sign-ups per 10 minutes.
+  Tested: database checks (14), live upload checks, and the real form in a browser (English, Kannada locally; Hindi on the live site).
+- **Staff pages at /staff** (hidden from search engines): one-time email-link sign-in, sign-up list with status filter, client page (details, open blood report, change status, delete client for DELETE requests), full intake form, "Draft a plan with AI", clinician approve/reject with notes.
+  The database enforces safety rule 1: only a staff member with role `clinician` and a registration number can approve or reject; the approver's name, registration number and time are stamped by the database; approved plans cannot be edited. The founder is `admin` (can do everything except approve).
+- **Privacy page** in Hindi, English and Kannada (`/en/privacy` etc.), linked from the footer.
+- **Saathi speaks Kannada:** detection, red-flag words, Kannada digits in sugar readings, fixed replies (STOP, DELETE, restart, emergency). 46 tests pass.
+- **Fixed:** the Diya→Saathi rename had broken two Hinglish emergency lines ("bata saathi gaya hai" → "bata diya gaya hai"). Also "30 मिनट" / "30 ನಿಮಿಷ" no longer counts as a sugar reading of 30.
+- Test data: 4 sign-ups named "Rajendra (TEST)" with phone numbers +91 90000 0000x and tiny fake PDF reports. One (+919000000002) has the full Rajendra intake filled in, ready for "Draft a plan with AI". Delete them from /staff when done.
+
+### Founder: to do in the morning (about 10 minutes)
+1. **Supabase sign-in links:** Supabase dashboard → Authentication → URL Configuration. Site URL: `https://reset-your-health.vercel.app`. Redirect URLs: add `https://reset-your-health.vercel.app/staff` and `http://localhost:3210/staff`. Then sign in at /staff with ajkadarge@gmail.com.
+2. **AI key on Vercel:** make a NEW OpenAI key (the old one was pasted in chat), put it in `.env.local` and `web/.env.local`, and in Vercel → Project → Settings → Environment Variables add `OPENAI_API_KEY` (Sensitive, Production). Redeploy.
+3. **Clinician:** send their email, name and registration number; they are added to the `staff` table as `clinician`.
+4. Meta WhatsApp setup (unchanged from Day 2). Until then, contact new sign-ups yourself: the thank-you page says Saathi will message them.
+
+### Not yet tested
+- Staff sign-in by email link (needs step 1; the pages were checked signed-out, and the database rules were tested by simulating each role).
+- "Draft a plan with AI" from the staff page (needs step 2; the planner itself was tested on Day 1, and the plan view was checked with a real Day 1 draft).
+- Hindi and Kannada text (site, privacy page, Saathi's Kannada replies and red-flag words): AI-written, needs a native speaker.
+
+### Next
+- Saathi's WhatsApp welcome after sign-up, and moving Saathi's log from the local file into Supabase (Today board).
+- Kannada versions of the 5 WhatsApp templates.
