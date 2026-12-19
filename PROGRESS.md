@@ -81,13 +81,13 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Test data: 4 sign-ups named "Rajendra (TEST)" with phone numbers +91 90000 0000x and tiny fake PDF reports. One (+919000000002) has the full Rajendra intake filled in, ready for "Draft a plan with AI". Delete them from /staff when done.
 
 ### Founder: to do in the morning (about 10 minutes)
-1. **Supabase sign-in links:** Supabase dashboard → Authentication → URL Configuration. Site URL: `https://reset-your-health.vercel.app`. Redirect URLs: add `https://reset-your-health.vercel.app/staff` and `http://localhost:3210/staff`. Then sign in at /staff with ajkadarge@gmail.com.
+1. DONE (21 Dec). **Supabase sign-in links:** Supabase dashboard → Authentication → URL Configuration. Site URL: `https://reset-your-health.vercel.app`. Redirect URLs: add `https://reset-your-health.vercel.app/staff` and `http://localhost:3210/staff`. Then sign in at /staff with ajkadarge@gmail.com.
 2. **AI key on Vercel:** make a NEW OpenAI key (the old one was pasted in chat), put it in `.env.local` and `web/.env.local`, and in Vercel → Project → Settings → Environment Variables add `OPENAI_API_KEY` (Sensitive, Production). Redeploy.
 3. **Clinician:** send their email, name and registration number; they are added to the `staff` table as `clinician`.
 4. Meta WhatsApp setup (unchanged from Day 2). Until then, contact new sign-ups yourself: the thank-you page says Saathi will message them.
 
 ### Not yet tested
-- Staff sign-in by email link (needs step 1; the pages were checked signed-out, and the database rules were tested by simulating each role).
+- ~~Staff sign-in by email link~~: tested by the founder on 21 Dec, works on the live site.
 - "Draft a plan with AI" from the staff page (needs step 2; the planner itself was tested on Day 1, and the plan view was checked with a real Day 1 draft).
 - Hindi and Kannada text (site, privacy page, Saathi's Kannada replies and red-flag words): AI-written, needs a native speaker.
 
