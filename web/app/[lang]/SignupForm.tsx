@@ -241,7 +241,7 @@ export function SignupForm({ lang, t, conditions }: Props) {
         </label>
       </div>
 
-      <button className="button button-wide" type="submit" disabled={busy}>
+      <button className="button button-primary button-wide" type="submit" disabled={busy}>
         {phase === "sending" ? t.sending : phase === "uploading" ? t.uploading : t.submit}
       </button>
     </form>

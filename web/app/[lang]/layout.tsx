@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Baloo_2, Baloo_Tamma_2, Noto_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
+import { Amaranth, Baloo_2, Baloo_Tamma_2, Noto_Sans_Devanagari, Noto_Sans_Kannada, Source_Sans_3 } from "next/font/google";
 import { DICTS, LANGS, isLang } from "@/lib/i18n";
+import "../tokens.css";
 import "../globals.css";
 
-// Headings: Baloo (Ek Type), drawn for Indian scripts. Body: Noto Sans.
-// Browsers only download the script files a page actually uses.
-const baloo = Baloo_2({ subsets: ["latin", "devanagari"], variable: "--f-head", display: "swap" });
+// Headings: Amaranth 700. Body: Source Sans 3. Neither has Hindi or Kannada letters,
+// so Baloo (headings) and Noto (body) cover those scripts. Browsers only download
+// the script files a page actually uses.
+const amaranth = Amaranth({ subsets: ["latin"], weight: ["400", "700"], variable: "--f-amaranth", display: "swap" });
+const source = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "800", "900"], variable: "--f-source", display: "swap" });
+const baloo = Baloo_2({ subsets: ["devanagari"], variable: "--f-head", display: "swap", preload: false });
 const balooKn = Baloo_Tamma_2({ subsets: ["kannada"], variable: "--f-head-kn", display: "swap", preload: false });
-const noto = Noto_Sans({ subsets: ["latin"], variable: "--f-body", display: "swap" });
 const notoDeva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-body-hi", display: "swap", preload: false });
 const notoKn = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-body-kn", display: "swap", preload: false });
 
@@ -27,12 +30,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
-export const viewport: Viewport = { themeColor: "#1d6b57" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const fonts = [baloo, balooKn, noto, notoDeva, notoKn].map((f) => f.variable).join(" ");
+  const fonts = [amaranth, source, baloo, balooKn, notoDeva, notoKn].map((f) => f.variable).join(" ");
   return (
     <html lang={lang} className={fonts}>
       <body>{children}</body>

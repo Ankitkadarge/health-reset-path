@@ -1,0 +1,76 @@
+/* Design tokens. The only place colours, radii, shadows and motion values live. */
+:root {
+  /* Brand */
+  --orange: #EC6602;        /* large headlines, icons, active bars, focus ring */
+  --orange-dark: #CF4B00;   /* primary button fill, small orange text, icons inside buttons */
+  --orange-hover: #BA4400;  /* primary button hover/active */
+  --orange-50: #F9B591;  --orange-25: #FDDDCB;
+  --petrol: #009999;  --petrol-dark: #02787D;  --petrol-50: #87D2D2;  --petrol-25: #C8E6E6;  /* secondary accent, use rarely */
+
+  /* Neutrals */
+  --black: #000000;
+  --gray-90: #1A1A1A;
+  --gray-80: #333333;
+  --gray-75: #404040;
+  --gray-70: #4D4D4D;
+  --gray-60: #666666;
+  --gray-50: #808080;
+  --gray-40: #999999;
+  --gray-30: #B3B3B3;
+  --gray-25: #BFBFBF;
+  --gray-20: #CCCCCC;
+  --gray-10: #E6E6E6;
+  --gray-7:  #EDEDED;
+  --gray-5:  #F2F2F2;
+  --white:   #FFFFFF;
+
+  /* Status and extra accents */
+  --red: #E7001D;    --red-dark: #D9001D;   --red-50: #F3808D;   --red-25: #F9BFC7;
+  --green: #009A38;  --green-dark: #197C3A; --green-50: #80CD9C; --green-25: #BFE6CD;
+  --yellow: #FFD200; --yellow-50: #FFE980;  --yellow-25: #FFF3BF;
+  --berry: #7A162D;  --berry-50: #C69B9E;   --berry-25: #E9D1D4;
+  --blue: #2B2483;   --blue-50: #9592C1;    --blue-25: #CAC8E0;
+  --cyan: #3ABFED;   --cyan-50: #9DDFF6;    --cyan-25: #CEEFFB;
+
+  /* Fonts. next/font gives each family a generated name, exposed as the --f-* variables.
+     Amaranth and Source Sans 3 have no Hindi or Kannada letters, so Baloo and Noto
+     follow them in each stack and the browser uses them only for those scripts. */
+  --font-headline: var(--f-amaranth), "Amaranth", var(--f-head), var(--f-head-kn), "Arial Black", Calibri, sans-serif;
+  --font-body: var(--f-source), "Source Sans 3", var(--f-body-hi), var(--f-body-kn), "Open Sans", Roboto, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radius */
+  --radius-0: 0;  --radius-check: 2px;  --radius-label: 3px;  --radius-search: 20px;  --radius-pill: 100px;  --radius-round: 50%;
+
+  /* Elevation */
+  --ring-hairline: 0 0 0 1px rgba(0,0,0,.1);
+  --shadow-hover: 0 2px 4px rgba(0,0,0,.2), 0 -1px 2px rgba(0,0,0,.1);
+  --shadow-popover: 0 4px 8px rgba(0,0,0,.1), 0 -1px 4px rgba(0,0,0,.05);
+  --shadow-navbar: 0 4px 7.2px rgba(27,27,27,.2);
+  --focus-ring: 0 0 0 3px rgba(236,102,2,.5);
+  --backdrop: rgba(26,26,26,.5);
+
+  /* Motion */
+  --t-base: all .21s ease-out;
+  --t-color: color .21s ease-out;
+  --t-tab: left .15s cubic-bezier(.35,0,.25,1), width .15s cubic-bezier(.35,0,.25,1);
+
+  /* Space (30px rhythm) */
+  --s-5: 5px; --s-10: 10px; --s-15: 15px; --s-20: 20px; --s-30: 30px; --s-60: 60px; --s-90: 90px; --s-120: 120px;
+
+  /* Layers */
+  --z-floating: 2222;  --z-modal: 4444;  --z-dropdown: 8888;  --z-tooltip: 9999;
+
+  /* Old names from the first design, pointed at the new tokens */
+  --ink: var(--gray-90);  --muted: var(--gray-60);  --paper: var(--white);  --card: var(--white);
+  --leaf: var(--orange-dark);  --leaf-dark: var(--orange-hover);  --leaf-wash: var(--orange-25);
+  --haldi: var(--orange);  --line: var(--gray-30);  --danger: var(--red);
+  --head: var(--font-headline);  --body: var(--font-body);  --gap: var(--s-30);  --section: var(--s-90);
+
+  /* Token gaps (not in the design system; listed in the final report) */
+  --mascot-skin: #B97A57;        /* Saathi's skin: no skin tone exists in the palette */
+  --mascot-skin-shade: #A0674A;
+  --mascot-hair: #2A1A16;
+  --mascot-blush: #C9855F;
+  --mascot-lip: #7A3B2E;
+  --lh-indic-heading: 1.35;      /* Hindi/Kannada headings need more line height than the Latin scale */
+}

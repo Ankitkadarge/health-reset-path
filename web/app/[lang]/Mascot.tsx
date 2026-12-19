@@ -2,18 +2,21 @@
 // holding her phone. Deliberately no medical uniform: Saathi is a companion,
 // not a nurse or doctor (CLAUDE.md safety rule 3).
 
+// Colours come from the design tokens (web/app/tokens.css).
 const C = {
-  skin: "#b97a57",
-  skinShade: "#a0674a",
-  hair: "#2a1a16",
-  saree: "#1d6b57",
-  sareeDark: "#154f40",
-  border: "#e3a21a",
-  blouse: "#e3a21a",
-  ink: "#14303a",
-  screen: "#d8ede3",
-  bindi: "#b3261e",
-  lip: "#7a3b2e",
+  skin: "var(--mascot-skin)",
+  skinShade: "var(--mascot-skin-shade)",
+  hair: "var(--mascot-hair)",
+  saree: "var(--petrol-dark)",
+  sareeDark: "var(--petrol)",
+  border: "var(--orange)",
+  blouse: "var(--orange-50)",
+  ink: "var(--gray-90)",
+  screen: "var(--gray-7)",
+  bindi: "var(--red)",
+  lip: "var(--mascot-lip)",
+  blush: "var(--mascot-blush)",
+  white: "var(--white)",
 };
 
 function Face({ cx, cy, s }: { cx: number; cy: number; s: number }) {
@@ -27,8 +30,8 @@ function Face({ cx, cy, s }: { cx: number; cy: number; s: number }) {
       {/* eyes: gentle closed-smile arcs */}
       <path d="M-5.6 0.6Q-4 -0.9 -2.4 0.6M2.4 0.6Q4 -0.9 5.6 0.6" stroke={C.hair} strokeWidth="1.1" fill="none" strokeLinecap="round" />
       <path d="M-3.2 5Q0 7.6 3.2 5" stroke={C.lip} strokeWidth="1.2" fill="none" strokeLinecap="round" />
-      <circle cx="-6.6" cy="3.4" r="1.6" fill="#c9855f" opacity="0.6" />
-      <circle cx="6.6" cy="3.4" r="1.6" fill="#c9855f" opacity="0.6" />
+      <circle cx="-6.6" cy="3.4" r="1.6" fill={C.blush} opacity="0.6" />
+      <circle cx="6.6" cy="3.4" r="1.6" fill={C.blush} opacity="0.6" />
       {/* jhumka earrings */}
       <circle cx="-10.2" cy="3.2" r="1.3" fill={C.border} />
       <circle cx="10.2" cy="3.2" r="1.3" fill={C.border} />
@@ -87,9 +90,9 @@ export function SaathiFigure({ className }: { className?: string }) {
       <g transform="rotate(-12 84 146)">
         <rect x="72" y="124" width="26" height="44" rx="5" fill={C.ink} />
         <rect x="75" y="129" width="20" height="33" rx="2.5" fill={C.screen} />
-        <rect x="77" y="132" width="12" height="5" rx="2.5" fill="#fff" />
+        <rect x="77" y="132" width="12" height="5" rx="2.5" fill={C.white} />
         <rect x="81" y="140" width="12" height="5" rx="2.5" fill={C.saree} opacity="0.55" />
-        <rect x="77" y="148" width="10" height="5" rx="2.5" fill="#fff" />
+        <rect x="77" y="148" width="10" height="5" rx="2.5" fill={C.white} />
       </g>
       {/* fingers over the phone edge */}
       <ellipse cx="76" cy="156" rx="7" ry="8" fill={C.skin} />

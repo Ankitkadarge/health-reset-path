@@ -21,79 +21,87 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <header className="top wrap">
-        <Link href={`/${lang}`} className="brand">
-          <Lamp />
-          <span>Reset Your Health</span>
-        </Link>
-        <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
-          {LANGS.map((l) => (
-            <Link key={l} href={`/${l}`} lang={l} hrefLang={l} aria-current={l === lang ? "page" : undefined}>
-              {LANG_NAMES[l]}
-            </Link>
-          ))}
-        </nav>
+      <header className="top">
+        <div className="wrap top-inner">
+          <Link href={`/${lang}`} className="brand">
+            <Lamp />
+            <span>Reset Your Health</span>
+          </Link>
+          <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
+            {LANGS.map((l) => (
+              <Link key={l} href={`/${l}`} lang={l} hrefLang={l} aria-current={l === lang ? "page" : undefined}>
+                {LANG_NAMES[l]}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </header>
 
       <main>
-        <section className="hero wrap">
-          <div className="hero-text">
-            <h1>{t.hero.title}</h1>
-            <p className="lead">{t.hero.lead}</p>
-            <div className="hero-actions">
-              <a className="button" href="#join">{t.cta}</a>
-              <span className="no-app">{t.hero.noApp}</span>
+        <section className="band band-hero">
+          <div className="wrap hero">
+            <div className="hero-text">
+              <h1>{t.hero.title}</h1>
+              <p className="lead">{t.hero.lead}</p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="#join">{t.cta}</a>
+                <span className="no-app">{t.hero.noApp}</span>
+              </div>
+            </div>
+
+            <div className="chat-wrap">
+              <SaathiFigure className="saathi-figure" />
+              <figure className="chat" aria-label={t.hero.chatLabel}>
+                <figcaption className="chat-head">
+                  <span className="chat-avatar"><SaathiAvatar size={40} /></span>
+                  <span>{t.saathi}</span>
+                </figcaption>
+                <ol className="chat-body">
+                  {t.hero.chat.map((b, i) => (
+                    <li key={i} className={`bubble bubble-${b.from}`} style={{ "--i": i } as React.CSSProperties}>
+                      {b.text}
+                    </li>
+                  ))}
+                </ol>
+              </figure>
             </div>
           </div>
+        </section>
 
-          <div className="chat-wrap">
-          <SaathiFigure className="saathi-figure" />
-          <figure className="chat" aria-label={t.hero.chatLabel}>
-            <figcaption className="chat-head">
-              <span className="chat-avatar"><SaathiAvatar size={40} /></span>
-              <span>{t.saathi}</span>
-            </figcaption>
-            <ol className="chat-body">
-              {t.hero.chat.map((b, i) => (
-                <li key={i} className={`bubble bubble-${b.from}`} style={{ "--i": i } as React.CSSProperties}>
-                  {b.text}
+        <section className="band" aria-labelledby="steps-title">
+          <div className="wrap steps">
+            <h2 id="steps-title">{t.steps.title}</h2>
+            <ol>
+              {t.steps.items.map((s, i) => (
+                <li key={i} className="card">
+                  <span className="step-n" aria-hidden="true">{i + 1}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
                 </li>
               ))}
             </ol>
-          </figure>
           </div>
         </section>
 
-        <section className="steps wrap" aria-labelledby="steps-title">
-          <h2 id="steps-title">{t.steps.title}</h2>
-          <ol>
-            {t.steps.items.map((s, i) => (
-              <li key={i}>
-                <span className="step-n" aria-hidden="true">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="who wrap" aria-labelledby="who-title">
-          <div>
-            <h2 id="who-title">{t.who.title}</h2>
-            <ul className="tags">
-              {CONDITIONS.filter((c) => c !== "other").map((c) => (
-                <li key={c}>{t.conditions[c]}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="who-notes">
-            <p>{t.who.note}</p>
-            <p>{t.who.programme}</p>
+        <section className="band band-tint" aria-labelledby="who-title">
+          <div className="wrap who">
+            <div>
+              <h2 id="who-title">{t.who.title}</h2>
+              <ul className="tags">
+                {CONDITIONS.filter((c) => c !== "other").map((c) => (
+                  <li key={c}>{t.conditions[c]}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="who-notes">
+              <p>{t.who.note}</p>
+              <p>{t.who.programme}</p>
+            </div>
           </div>
         </section>
 
-        <section className="safety" aria-labelledby="safety-title">
-          <div className="wrap">
+        <section className="band band-dark" aria-labelledby="safety-title">
+          <div className="wrap safety">
             <h2 id="safety-title">{t.safety.title}</h2>
             <ul>
               {t.safety.items.map((s, i) => (
@@ -103,18 +111,22 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        <section id="join" className="join wrap" aria-labelledby="join-title">
-          <div className="join-intro">
-            <h2 id="join-title">{t.form.title}</h2>
-            <p>{t.form.lead}</p>
+        <section id="join" className="band" aria-labelledby="join-title">
+          <div className="wrap join">
+            <div className="join-intro">
+              <h2 id="join-title">{t.form.title}</h2>
+              <p>{t.form.lead}</p>
+            </div>
+            <SignupForm lang={lang} t={t.form} conditions={t.conditions} />
           </div>
-          <SignupForm lang={lang} t={t.form} conditions={t.conditions} />
         </section>
       </main>
 
-      <footer className="foot wrap">
-        <p>{t.footer}</p>
-        <p className="foot-small">© Reset Your Health</p>
+      <footer className="foot">
+        <div className="wrap">
+          <p>{t.footer}</p>
+          <p className="foot-small">© Reset Your Health</p>
+        </div>
       </footer>
     </>
   );
