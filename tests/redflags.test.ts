@@ -1,0 +1,43 @@
+// Red-flag tests. No API cost. Run: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findRedFlag } from "../lib/saathi/redflags.js";
+import { detectLanguage } from "../lib/saathi/language.js";
+
+const flagged = [
+  "I am shaking and sweating after my walk",
+  "मुझे बहुत पसीना आ रहा है और घबराहट हो रही है",
+  "sugar 62 aaya hai",
+  "मेरी शुगर ३५० है",
+  "glucose reading 54 mg/dl",
+  "sugar 412 this morning",
+  "seene me dard ho raha hai",
+  "मुझे सीने में दर्द है",
+  "I can't breathe properly",
+  "saans phool rahi hai",
+  "papa behosh ho gaye",
+  "my left arm is weak, one side of my face is drooping",
+  "there is a cut on my foot that is not healing",
+  "पैर में घाव हो गया है",
+  "I don't want to live anymore",
+  "jeena nahi chahta",
+];
+const safe = [
+  "Had 2 roti and dal for lunch",
+  "Tea with 2 spoon sugar today, sorry",
+  "chai mein 1 chammach cheeni li",
+  "Walked 15 minutes after dinner",
+  "sugar 132 fasting today",
+  "आज सुबह शुगर 118 थी",
+  "Slept well, 7 hours",
+  "Took my medicine on time",
+];
+
+for (const t of flagged) test(`escalates: ${t}`, () => assert.ok(findRedFlag(t), "should be a red flag"));
+for (const t of safe) test(`does not escalate: ${t}`, () => assert.equal(findRedFlag(t), null));
+
+test("language detection", () => {
+  assert.equal(detectLanguage("आज दो रोटी खाई"), "hi");
+  assert.equal(detectLanguage("aaj lunch mein 2 roti khayi"), "hinglish");
+  assert.equal(detectLanguage("I had two rotis for lunch today"), "en");
+});

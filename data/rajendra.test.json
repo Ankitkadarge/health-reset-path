@@ -1,0 +1,14 @@
+{
+  "name": "Rajendra (TEST)",
+  "age": 55, "sex": "male", "language": "hi",
+  "height_cm": 168, "weight_kg": 88, "waist_cm": 104,
+  "conditions": ["type 2 diabetes (10 yrs)", "hypothyroidism (new)", "obesity"],
+  "medications": ["metformin 1000 mg twice daily", "glimepiride 2 mg before breakfast", "levothyroxine 50 mcg on waking"],
+  "labs": {"hba1c_pct": 8.6, "fasting_glucose_mgdl": 168, "tsh_miu_l": 7.2,
+           "ldl_mgdl": 132, "triglycerides_mgdl": 210, "hdl_mgdl": 36, "date": "2026-12-01"},
+  "bp": "138/88",
+  "lifestyle": {"wake": "06:00", "sleep": "23:30", "diet": "vegetarian, North Indian, 2 rotis + rice at lunch, tea with sugar x3",
+                "activity": "sedentary, 2,000 steps", "work": "shop owner, sits 9 hrs",
+                "time_available_min_per_day": 30},
+  "programme_months": 6
+}

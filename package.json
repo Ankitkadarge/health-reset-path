@@ -1,0 +1,25 @@
+{
+  "name": "the-reset-path",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "draft": "node --env-file-if-exists=.env.local --import tsx scripts/draft-plan.ts",
+    "typecheck": "tsc",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "chat": "node --env-file-if-exists=.env.local --import tsx scripts/chat.ts",
+    "whatsapp": "node --env-file-if-exists=.env.local --import tsx server/whatsapp.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "openai": "^7.79.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

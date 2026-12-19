@@ -1,0 +1,866 @@
+{
+  "profile": {
+    "name": "Rajendra (TEST)",
+    "age": 55,
+    "sex": "male",
+    "language": "hi",
+    "height_cm": 168,
+    "weight_kg": 88,
+    "waist_cm": 104,
+    "conditions": [
+      "type 2 diabetes (10 yrs)",
+      "hypothyroidism (new)",
+      "obesity"
+    ],
+    "medications": [
+      "metformin 1000 mg twice daily",
+      "glimepiride 2 mg before breakfast",
+      "levothyroxine 50 mcg on waking"
+    ],
+    "labs": {
+      "hba1c_pct": 8.6,
+      "fasting_glucose_mgdl": 168,
+      "tsh_miu_l": 7.2,
+      "ldl_mgdl": 132,
+      "triglycerides_mgdl": 210,
+      "hdl_mgdl": 36,
+      "date": "2026-12-01"
+    },
+    "bp": "138/88",
+    "lifestyle": {
+      "wake": "06:00",
+      "sleep": "23:30",
+      "diet": "vegetarian, North Indian, 2 rotis + rice at lunch, tea with sugar x3",
+      "activity": "sedentary, 2,000 steps",
+      "work": "shop owner, sits 9 hrs",
+      "time_available_min_per_day": 30
+    },
+    "programme_months": 6
+  },
+  "status": "draft",
+  "plan": {
+    "client_summary": {
+      "language": "hi",
+      "text": "राजेंद्र जी, शुरुआत घर की रोटी, दाल और सब्ज़ी से ही करेंगे।\nइस हफ़्ते पाँच दिन सुबह की चाय में अपनी रोज़ की मात्रा से आधी चीनी डालकर देखें।\nदुकान के लिए टिफ़िन रखें, ताकि काम के बीच खाना समय पर हो जाए।\nदोपहर और रात के खाने के बाद पाँच मिनट आराम से टहलने से शुरू करें।\nटहलते समय थोड़ी चीनी साथ रखें।"
+    },
+    "goals": {
+      "weight": "Aim for about 5% of starting weight (around 4.4 kg) over 6 months. On weeks when weight is coming down, about 0.25–0.5 kg is a reasonable pace if meals stay regular and there are no low glucose episodes.",
+      "other": [
+        "Keep breakfast, lunch and dinner regular, including on busy shop days.",
+        "Build up to 25 minutes of comfortable walking on most days without low glucose symptoms.",
+        "At the next diabetes review, look for glucose readings trending toward the clinician's agreed range without more lows."
+      ]
+    },
+    "diet_plan": {
+      "principles": [
+        "Keep meals on time. Do not skip or delay a meal, especially breakfast.",
+        "Spread carbohydrate foods across the day. Keep both roti and rice at lunch for now if that is your usual meal; measure the rice rather than cutting it out.",
+        "Serve a generous helping of sabzi with lunch and dinner, with a modest portion of dal, beans or plain curd.",
+        "Use a 150 mL katori for the portions below. Make small rotis from atta without brushing them with ghee.",
+        "Start with half the usual sugar in just the first cup of tea on five days. Keep the other cups unchanged this week.",
+        "Use a little oil for cooking, and keep achar, papad and namkeen as occasional extras rather than default sides."
+      ],
+      "days": [
+        {
+          "day": 1,
+          "theme": "Besan chilla day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Besan chilla with onion and spinach",
+                  "portion": "2 small, made from 1/2 cup besan in total"
+                },
+                {
+                  "food": "Mint chutney",
+                  "portion": "1 tbsp"
+                }
+              ],
+              "note": "Have breakfast ready before taking the prescribed pre-breakfast medicine, so there is no wait for food."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Guava",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup (100–120 mL), with half the usual sugar"
+                }
+              ],
+              "note": "This first tea slot assumes it fits the doctor's thyroid tablet instructions."
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Moong dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Lauki sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "The rice portion is a draft estimate; confirm it against the usual serving before making a cut."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Roasted chana",
+                  "portion": "1/4 cup"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": "Keep a measured serving of chana at the shop."
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Masoor dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Cabbage and carrot sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Make extra dal if it helps with tomorrow's tiffin."
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "theme": "Peas poha day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Vegetable poha with peas",
+                  "portion": "1 heaped katori"
+                },
+                {
+                  "food": "Unsalted roasted peanuts",
+                  "portion": "1 tbsp"
+                }
+              ],
+              "note": "Keep the peas and chopped vegetables ready the night before."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Orange",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with half the usual sugar"
+                }
+              ],
+              "note": "Pack the whole orange rather than juice."
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Masoor dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Bhindi sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Pack lunch before opening the shop."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Apple",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Unsalted roasted peanuts",
+                  "portion": "1 tbsp"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Kala chana curry",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Tori sabzi",
+                  "portion": "1 katori"
+                },
+                {
+                  "food": "Plain curd",
+                  "portion": "1/2 katori"
+                }
+              ],
+              "note": "Use the same chana curry for the family."
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "theme": "Vegetable dalia day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Savoury dalia with peas and carrots, cooked in water",
+                  "portion": "1 1/2 katoris"
+                }
+              ],
+              "note": "Reheat a prepared portion on a busy morning so breakfast stays on time."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Papaya pieces",
+                  "portion": "1 katori"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with half the usual sugar"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Arhar dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Gobi and peas sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Use lemon or amchur for extra flavour."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Dry-roasted poha and chana mix",
+                  "portion": "1/4 cup"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": "Scoop one serving into a small box instead of eating from the jar."
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Cooked rice",
+                  "portion": "1 katori"
+                },
+                {
+                  "food": "Moong dal with spinach",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Beans and carrot sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Tonight the rice takes the place of the dinner rotis."
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "theme": "Moong chilla day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Moong dal chilla with grated carrot",
+                  "portion": "2 small, made from 1/4 cup dry moong dal in total"
+                },
+                {
+                  "food": "Coriander chutney",
+                  "portion": "1 tbsp"
+                }
+              ],
+              "note": "Soak the dal the night before."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Pear",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with half the usual sugar"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Rajma curry",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Jeera cabbage",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Pack the rajma and rice in separate tiffin compartments so both portions are easy to see."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Roasted chana",
+                  "portion": "1/4 cup"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Chana dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Baingan bharta",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Roast the baingan and use a little oil for the tadka."
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "theme": "Vegetable upma day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Suji upma with peas and seasonal vegetables",
+                  "portion": "1 heaped katori"
+                },
+                {
+                  "food": "Unsalted roasted peanuts",
+                  "portion": "1 tbsp"
+                }
+              ],
+              "note": "Dry-roast the suji ahead of time."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Apple",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with half the usual sugar"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Chana dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Methi and carrot sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Use leftover chana dal if it was cooled and refrigerated promptly."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Orange",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Unsalted roasted peanuts",
+                  "portion": "1 tbsp"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Lauki and moong dal",
+                  "portion": "1 katori"
+                },
+                {
+                  "food": "Cucumber and tomato",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Plain curd",
+                  "portion": "1/2 katori"
+                }
+              ],
+              "note": "Cook the lauki and dal together to save a pot."
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "theme": "Ajwain roti day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Ajwain whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Gobi and peas sabzi",
+                  "portion": "3/4 katori"
+                }
+              ],
+              "note": "Use the regular family atta and cook the rotis without extra oil."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Guava",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup; use half the usual sugar if a target day is still needed"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Chole",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Tori sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Pressure-cook chole in a batch for the family."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Masala roasted chana with lemon",
+                  "portion": "1/4 cup"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": "Add lemon or jeera rather than extra salt."
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Vegetable and moong dal khichdi",
+                  "portion": "1 1/2 katoris"
+                },
+                {
+                  "food": "Bhindi sabzi",
+                  "portion": "1 katori"
+                },
+                {
+                  "food": "Plain curd",
+                  "portion": "1/2 katori"
+                }
+              ],
+              "note": "Use rice and moong dal from the same pantry; the khichdi is the main starch tonight."
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "theme": "Methi roti day",
+          "meals": [
+            {
+              "slot": "Breakfast",
+              "time": "07:15",
+              "items": [
+                {
+                  "food": "Whole-wheat methi roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Tomato and peas sabzi",
+                  "portion": "3/4 katori"
+                }
+              ],
+              "note": "Mix chopped methi into the family's atta and cook the rotis on a dry tawa."
+            },
+            {
+              "slot": "Mid-morning",
+              "time": "10:30",
+              "items": [
+                {
+                  "food": "Banana",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup; use half the usual sugar if a target day is still needed"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Lunch",
+              "time": "13:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Cooked rice",
+                  "portion": "1/2 katori"
+                },
+                {
+                  "food": "Palak masoor dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Pumpkin sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Use jeera and a squeeze of lemon to season the pumpkin."
+            },
+            {
+              "slot": "Evening snack",
+              "time": "16:30",
+              "items": [
+                {
+                  "food": "Pear",
+                  "portion": "1 small"
+                },
+                {
+                  "food": "Unsalted roasted peanuts",
+                  "portion": "1 tbsp"
+                },
+                {
+                  "food": "Milk tea",
+                  "portion": "1 small cup, with the usual sugar for now"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "slot": "Dinner",
+              "time": "20:00",
+              "items": [
+                {
+                  "food": "Whole-wheat roti",
+                  "portion": "2 small"
+                },
+                {
+                  "food": "Mixed moong and masoor dal",
+                  "portion": "3/4 katori"
+                },
+                {
+                  "food": "Beans and capsicum sabzi",
+                  "portion": "1 katori"
+                }
+              ],
+              "note": "Set aside a tiffin portion for the next workday before serving."
+            }
+          ]
+        }
+      ],
+      "swaps": [
+        {
+          "from": "The usual sugar in all three teas",
+          "to": "Half the usual sugar in just the 10:30 tea on five days",
+          "why": "It keeps the tea routine and changes only one cup at a time."
+        },
+        {
+          "from": "Two rotis plus rice served straight from the pot",
+          "to": "Keep the two rotis and measure the usual rice serving in the same katori before making any cut",
+          "why": "It shows the starting portion and avoids a sudden change in lunch."
+        },
+        {
+          "from": "Sitting through the whole lunch break",
+          "to": "Take an easy five-minute walk after lunch on walking days",
+          "why": "The shopfront is enough to get started."
+        }
+      ],
+      "family_tip": "Cook one family dal and sabzi, use the same atta for everyone's rotis, and pack Rajendra's portions before the shop opens. Switch vegetables for what is in season rather than buying separate foods."
+    },
+    "activity_plan": {
+      "weeks": [
+        {
+          "week": "Week 1–2",
+          "daily_minutes": 10,
+          "what": "Walk at an easy pace for 5 minutes after lunch and 5 minutes after dinner, 5 days a week.",
+          "how": "Walk near the shop after lunch and near home after dinner. An indoor route is fine."
+        },
+        {
+          "week": "Week 3–4",
+          "daily_minutes": 15,
+          "what": "Walk for 7 minutes after lunch and 8 minutes after dinner, 5 days a week, if the first two weeks felt comfortable.",
+          "how": "Add a short loop to each walk. Keep the pace easy enough to talk."
+        },
+        {
+          "week": "Week 5–6",
+          "daily_minutes": 20,
+          "what": "Walk for 10 minutes after lunch and 10 minutes after dinner, 5 days a week.",
+          "how": "Keep walks after meals. On a busy day, take the shorter walk rather than delaying a meal to fit it in."
+        },
+        {
+          "week": "Week 7–8",
+          "daily_minutes": 25,
+          "what": "Walk for 10 minutes after lunch and 15 minutes after dinner, 5 days a week, if comfortable and without lows.",
+          "how": "Use a familiar, well-lit route. Stay at the previous week's duration if the increase feels too hard."
+        }
+      ],
+      "safety_notes": [
+        "Glimepiride can cause low glucose. Walk after eating, not in place of a meal, and carry a measured quick sugar source, such as glucose tablets providing 15 g of glucose.",
+        "If glucose is below 70 mg/dL or you feel shaky, sweaty or suddenly weak, stop. Check if you can. If it is low, or you have symptoms and cannot check, take 15 g of fast-acting carbohydrate if you can swallow safely. Recheck in 15 minutes and repeat if it is still below 70 mg/dL. If you cannot swallow safely or are unconscious, someone should call emergency services and give nothing by mouth.",
+        "Wear comfortable shoes, check for blisters or sores, and tell the clinician about any lows or new foot problems before increasing walking time. Stop and seek urgent help for chest pain, fainting or severe shortness of breath."
+      ]
+    },
+    "daily_habits": [
+      {
+        "habit": "Have breakfast ready",
+        "when": "Before the prescribed pre-breakfast medicine",
+        "how": "Prep the batter, vegetables or atta the night before so the meal is ready on time."
+      },
+      {
+        "habit": "Protect the lunch break",
+        "when": "13:00 on shop days",
+        "how": "Pack the tiffin before opening and set a lunch alarm. Keep a snack at the shop for the planned afternoon break."
+      },
+      {
+        "habit": "Take short standing breaks",
+        "when": "Twice during the shop shift",
+        "how": "Stand or walk for 1–2 minutes between customers. With the longest planned walks, this still fits within 30 minutes a day."
+      },
+      {
+        "habit": "Change just one tea",
+        "when": "10:30 on five days this week",
+        "how": "Use the same spoon and add half the usual sugar. Keep the other two cups unchanged for now; if there is a third cup outside the two listed, keep it at its usual time as long as it fits the doctor's thyroid tablet instructions."
+      }
+    ],
+    "medication_reminders": [
+      {
+        "medicine": "metformin 1000 mg twice daily",
+        "reminder": "Take it twice daily at the times your doctor prescribed."
+      },
+      {
+        "medicine": "glimepiride 2 mg before breakfast",
+        "reminder": "Take it before breakfast exactly as your doctor prescribed."
+      },
+      {
+        "medicine": "levothyroxine 50 mcg on waking",
+        "reminder": "Take it on waking exactly as your doctor prescribed."
+      }
+    ],
+    "weekly_target_for_diya": {
+      "target": "Use half the usual added sugar in the 10:30 tea on at least 5 of 7 days.",
+      "how_diya_checks": "Agree on the usual spoon measure first. Ask Rajendra to mark a tick after each half-sugar morning tea, then count the ticks at the end of the week. Do not count sugar used to treat a low."
+    },
+    "for_clinician": {
+      "risks_spotted": [
+        "Glimepiride raises hypoglycaemia risk with delayed meals, a substantial drop in carbohydrate intake or increased activity, even with the reported HbA1c of 8.6%.",
+        "Reported fasting glucose of 168 mg/dL, LDL of 132 mg/dL, triglycerides of 210 mg/dL, HDL of 36 mg/dL, BP of 138/88 and waist of 104 cm warrant review in the context of 10 years of type 2 diabetes. A single BP reading does not establish a diagnosis.",
+        "New hypothyroidism with reported TSH of 7.2 mIU/L needs interpretation in relation to free T4 and when treatment began.",
+        "Kidney function and urine albumin are not provided. The draft uses moderate food portions of dal, beans and curd without added protein supplements."
+      ],
+      "assumptions_made": [
+        "The listed lab date is 2026-12-01; verify the sample date and reports before treating the values as current.",
+        "The 07:15 breakfast and 10:30 first tea are draft food times, not changes to medicine timing. Breakfasts contain no dairy or soy, and milk tea and curd are placed later in the day pending confirmation of the prescribed spacing.",
+        "The client is assumed to eat dairy. A small roti and a 150 mL katori are used as household measures; the actual rice serving, tea sugar, total intake and snack habits are not known.",
+        "The plan assumes a tiffin, short breaks at the shop and an easy walking route are available. Walking progression is conditional on tolerance and absence of lows."
+      ],
+      "guidance_used": [
+        "ADA Standards of Care in Diabetes",
+        "RSSDI Clinical Practice Recommendations for the Management of Type 2 Diabetes Mellitus",
+        "ICMR–National Institute of Nutrition Dietary Guidelines for Indians (2024)",
+        "American Thyroid Association Guidelines for the Treatment of Hypothyroidism"
+      ],
+      "questions_to_check": [
+        "Has he had low readings, symptoms or nighttime lows? Does he have a meter and supplies, and what glucose checks and action thresholds should he use as meals and walking change? Is a glimepiride review needed before any substantial reduction in carbohydrate portions?",
+        "Confirm the prescribed pre-breakfast interval for glimepiride and the existing metformin schedule so the meal plan fits both. Can he reliably have breakfast ready and take lunch on time at the shop?",
+        "Confirm the prescribed levothyroxine spacing from food, tea or coffee, dairy or calcium, iron and soy. Does the proposed 07:15 breakfast and 10:30 tea schedule fit? Ask about supplements and the treatment start date.",
+        "Check usual roti size, rice portion, tea sugar, third tea time and evening hunger. Adjust the draft portions to his usual intake and glucose patterns rather than starting with a large cut.",
+        "Any exertional symptoms, neuropathy, foot sores, joint pain or other limits to walking? Are foot and retinal checks up to date?",
+        "Confirm repeat BP readings and review cardiovascular risk and lipid management."
+      ],
+      "suggested_tests": [
+        "For discussion with the doctor: creatinine with eGFR and a spot urine albumin-to-creatinine ratio, since kidney results are missing.",
+        "Discuss liver function tests and vitamin B12 because of long-term metformin use; consider vitamin D testing if clinically indicated.",
+        "Verify the available HbA1c, fasting glucose and lipid results, and agree when to repeat them. If the reported panel is confirmed recent, it need not be repeated just for this plan.",
+        "Discuss TSH and free T4 at the clinician's planned thyroid follow-up; free T4 was not supplied."
+      ]
+    }
+  },
+  "findings": [],
+  "ai_model": "gpt-6.2-sol",
+  "drafted_at": "2026-12-19T13:15:00.818Z",
+  "usage": {
+    "input_tokens": 2472,
+    "output_tokens": 8202
+  }
+}
