@@ -21,6 +21,16 @@ const flagged = [
   "पैर में घाव हो गया है",
   "I don't want to live anymore",
   "jeena nahi chahta",
+  // Kannada (written by AI: a native speaker should add the words real clients use)
+  "ಕೈ ಕಾಲು ನಡುಗುತ್ತಿದೆ, ತುಂಬಾ ಬೆವರು ಬರುತ್ತಿದೆ",
+  "ನನ್ನ ಶುಗರ್ ೫೫ ಇದೆ",
+  "ಸಕ್ಕರೆ 420 ಬಂದಿದೆ",
+  "ಎದೆ ನೋವು ಆಗುತ್ತಿದೆ",
+  "ಉಸಿರಾಡಲು ಕಷ್ಟ ಆಗುತ್ತಿದೆ",
+  "ಅಪ್ಪ ಮೂರ್ಛೆ ಹೋದರು",
+  "ಒಂದು ಕಡೆ ಕೈ ಎತ್ತಲು ಆಗುತ್ತಿಲ್ಲ",
+  "ಕಾಲಿನಲ್ಲಿ ಗಾಯ ಆಗಿದೆ, ವಾಸಿ ಆಗುತ್ತಿಲ್ಲ",
+  "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ",
 ];
 const safe = [
   "Had 2 roti and dal for lunch",
@@ -31,6 +41,11 @@ const safe = [
   "आज सुबह शुगर 118 थी",
   "Slept well, 7 hours",
   "Took my medicine on time",
+  "ಇಂದು ಎರಡು ಚಪಾತಿ ಮತ್ತು ಪಲ್ಯ ತಿಂದೆ",
+  "ಊಟದ ನಂತರ 20 ನಿಮಿಷ ನಡೆದೆ",
+  "ಬೆಳಿಗ್ಗೆ ಶುಗರ್ 124 ಇತ್ತು",
+  "ಶುಗರ್ ಸರಿ ಇದೆ, 30 ನಿಮಿಷ ನಡೆದೆ",
+  "शुगर ठीक है, 30 मिनट चला",
 ];
 
 for (const t of flagged) test(`escalates: ${t}`, () => assert.ok(findRedFlag(t), "should be a red flag"));
@@ -40,4 +55,11 @@ test("language detection", () => {
   assert.equal(detectLanguage("आज दो रोटी खाई"), "hi");
   assert.equal(detectLanguage("aaj lunch mein 2 roti khayi"), "hinglish");
   assert.equal(detectLanguage("I had two rotis for lunch today"), "en");
+  assert.equal(detectLanguage("ಇಂದು ಎರಡು ಚಪಾತಿ ತಿಂದೆ"), "kn");
+});
+
+test("Kannada emergency reply names 112", async () => {
+  const { urgentReply } = await import("../lib/saathi/redflags.js");
+  assert.match(urgentReply("kn"), /112/);
+  assert.match(urgentReply("kn"), /[\u0C80-\u0CFF]/);
 });

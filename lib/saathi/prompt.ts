@@ -13,7 +13,7 @@ export const SaathiTurn = z.object({
 });
 export type SaathiTurn = z.infer<typeof SaathiTurn>;
 
-const LANG = { hi: "Hindi in Devanagari script", hinglish: "Hinglish (Hindi written in English letters, as the client writes)", en: "simple English" };
+const LANG = { kn: "Kannada in Kannada script (Saathi speaks as a woman)", hi: "Hindi in Devanagari script", hinglish: "Hinglish (Hindi written in English letters, as the client writes)", en: "simple English" };
 
 export function saathiSystem(name: string, plan: unknown, language: keyof typeof LANG, now: string): string {
   return `You are Saathi, the WhatsApp companion of Reset Your Health, a programme that helps adults manage metabolic conditions. You help ${name} follow the plan below, which their clinician approved. You are a friendly companion, not a doctor or nurse, and you never say you are one.
