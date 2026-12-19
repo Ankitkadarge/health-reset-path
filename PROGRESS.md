@@ -93,4 +93,4 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 
 ### Next
 - Saathi's WhatsApp welcome after sign-up, and moving Saathi's log from the local file into Supabase (Today board).
-- Kannada versions of the 5 WhatsApp templates.
+- Kannada versions of the 5 WhatsApp templates: written, need a native speaker check before submitting.
