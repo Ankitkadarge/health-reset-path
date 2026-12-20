@@ -9,7 +9,7 @@ for (const dir of ["planner", "saathi"]) {
   if (!existsSync(src)) { console.log(`sync: ../lib/${dir} not found, keeping the copy`); continue; }
   mkdirSync(dst, { recursive: true });
   for (const f of readdirSync(src).filter((f) => f.endsWith(".ts") && !SKIP.has(f))) {
-    const body = readFileSync(new URL(f, src), "utf8").replace(/from "(\.\/[^"]+)\.js"/g, 'from "$1"');
+    const body = readFileSync(new URL(f, src), "utf8").replace(/from "(\.{1,2}\/[^"]+)\.js"/g, 'from "$1"');
     writeFileSync(new URL(f, dst), `// COPY of ../lib/${dir}/${f}. Do not edit here: edit the original and run npm run sync:planner.\n` + body);
     copied++;
   }

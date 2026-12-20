@@ -23,7 +23,7 @@ const Day = z.object({
 export const PlanDraft = z.object({
   client_summary: z.object({
     language: z.string().describe("ISO code of the client's language, e.g. 'hi'"),
-    text: z.string().describe("4 to 6 short lines in the client's own language, warm and simple, to send on WhatsApp once a clinician approves. No medical claims."),
+    text: z.string().describe("4 to 6 short lines in the client's own language, warm and simple, shown to the client in the app once a clinician approves. No medical claims."),
   }),
   goals: z.object({
     weight: z.string().describe("Gradual goal, e.g. '0.5 kg a week, aiming for 5% of body weight in 6 months'"),

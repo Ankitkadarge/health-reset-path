@@ -7,6 +7,11 @@ export type Finding = { level: "block" | "warn"; message: string };
 const BANNED = [/\bcure[sd]?\b/i, /guarantee/i, /reverse (your )?diabetes/i, /get off (your )?medication/i, /stop (taking )?(your )?medicine/i];
 const SULFONYLUREA_OR_INSULIN = /glimepiride|gliclazide|glibenclamide|glipizide|tolbutamide|insulin/i;
 
+/** True if a client-facing text uses wording the programme never uses (cure, guaranteed, reverse diabetes...). */
+export function hasBannedWording(text: string): boolean {
+  return BANNED.some((p) => p.test(text));
+}
+
 function allText(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(allText);

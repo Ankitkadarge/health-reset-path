@@ -798,3 +798,408 @@ input[type="file"]::file-selector-button:hover {
     transition: none !important;
   }
 }
+
+/* ---------- Landing: programmes, metabolic syndrome, evidence ---------- */
+/* Landing-page sections added with the web app (no WhatsApp). Class names are new and
+   specific, because this file also styles the staff pages. */
+
+/* Shared pieces */
+.section-intro {
+  max-width: 760px;
+  font-size: 20px;
+  line-height: 30px;
+}
+.mini-title {
+  font-size: 22px;
+  line-height: 30px;
+  margin-bottom: var(--s-15);
+}
+@media (min-width: 1200px) {
+  .mini-title { font-size: 24px; }
+}
+
+/* Citation under a fact: small, gray, never orange */
+.source-line {
+  margin: var(--s-15) 0 0;
+  color: var(--gray-60);
+  font-size: 14px;
+  line-height: 20px;
+}
+.source-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.source-line a:hover {
+  color: var(--gray-90);
+}
+.band-dark .source-line {
+  color: var(--gray-30);
+}
+.band-dark .source-line a:hover {
+  color: var(--white);
+}
+
+/* Tick list: the same orange tick as the safety list */
+.tick-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-15);
+}
+.tick-list li {
+  position: relative;
+  padding-left: var(--s-30);
+}
+.tick-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 15px;
+  height: 8px;
+  border-left: 3px solid var(--orange);
+  border-bottom: 3px solid var(--orange);
+  transform: rotate(-45deg);
+}
+
+/* Key figures: big number (hidden from screen readers) over a full sentence */
+.figures {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-20) var(--s-30);
+}
+@media (min-width: 576px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.figures li {
+  padding-top: var(--s-15);
+  border-top: 2px solid var(--orange);
+}
+.figure-value {
+  display: block;
+  margin-bottom: var(--s-5);
+  color: var(--orange-dark);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 40px;
+}
+@media (min-width: 1200px) {
+  .figure-value { font-size: 40px; line-height: 45px; }
+}
+:lang(hi) .figure-value,
+:lang(kn) .figure-value {
+  line-height: var(--lh-indic-heading);
+}
+.figure-text {
+  display: block;
+}
+
+/* Hero: bigger main button, log-in link, "nothing to install" */
+.button-lg {
+  height: auto;
+  min-height: 50px;
+  padding: var(--s-10) var(--s-30);
+  font-size: 20px;
+  line-height: 25px;
+}
+.hero-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.hero-login:hover {
+  color: var(--orange-25);
+}
+.hero-text .no-app {
+  margin: var(--s-15) 0 0;
+}
+
+/* What is metabolic syndrome? (tint band)
+   Phones: intro, risk, definition card, India. From 992px the card sits on the right. */
+.mets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "risk" "check" "india";
+  gap: var(--s-30);
+}
+.mets-intro { grid-area: intro; }
+.mets-risk { grid-area: risk; }
+.mets-check { grid-area: check; }
+.mets-india { grid-area: india; }
+.mets-intro p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 992px) {
+  .mets {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "intro check" "risk check" "india check";
+    gap: var(--s-30) var(--s-60);
+  }
+  .mets-check { align-self: start; }
+}
+.mets-check p {
+  margin-bottom: var(--s-20);
+}
+.mets-check .criteria-label {
+  margin-bottom: var(--s-5);
+  color: var(--orange-dark);
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 700;
+}
+.mets-check .criteria-essential {
+  padding-bottom: var(--s-20);
+  border-bottom: 1px solid var(--gray-10);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.criteria-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s-30);
+  display: grid;
+  gap: var(--s-10);
+}
+.criteria-list li {
+  position: relative;
+  padding-left: var(--s-30);
+}
+.criteria-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--orange);
+}
+.mets-check .note-box {
+  margin: 0;
+  padding: var(--s-15) var(--s-20);
+  border-left: 4px solid var(--orange);
+  background: var(--gray-5);
+  font-weight: 600;
+}
+
+/* How it works with 4 steps: 1, then 2, then 4 columns */
+@media (min-width: 768px) {
+  .steps.steps-4 ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .steps.steps-4 ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Why daily support (dark band) */
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30);
+}
+@media (min-width: 992px) {
+  .why {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "intro answer" "facts answer";
+    column-gap: var(--s-60);
+  }
+  .why-intro { grid-area: intro; }
+  .why-facts { grid-area: facts; }
+  .why-answer { grid-area: answer; align-self: start; }
+}
+.why-intro p {
+  margin-bottom: 0;
+  color: var(--white);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 600;
+}
+.why-facts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-30);
+}
+@media (min-width: 1200px) {
+  .why-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.why-facts li {
+  padding-top: var(--s-20);
+  border-top: 1px solid var(--gray-70);
+}
+/* Orange only at heading size on the dark band */
+.why-facts h3 {
+  color: var(--orange);
+  font-size: 24px;
+  line-height: 30px;
+  margin-bottom: var(--s-10);
+}
+.why-facts p,
+.why-answer p {
+  margin-bottom: 0;
+}
+.why-answer {
+  padding: var(--s-30);
+  background: var(--black);
+  box-shadow: inset 0 4px 0 var(--orange);
+}
+.why-answer h3 {
+  color: var(--white);
+  font-size: 24px;
+  line-height: 30px;
+  margin-bottom: var(--s-20);
+}
+.why-answer .tick-list {
+  margin-bottom: var(--s-30);
+}
+
+/* What the programme helps you work on */
+.goals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30) var(--s-60);
+  align-items: start;
+}
+@media (min-width: 1200px) {
+  .goals { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+.goals-intro .goals-own {
+  margin-bottom: 0;
+  padding-left: var(--s-15);
+  border-left: 4px solid var(--orange);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 30px;
+}
+.goals-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30);
+}
+@media (min-width: 768px) {
+  .goals-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.goals-list li {
+  padding-top: var(--s-20);
+  border-top: 1px solid var(--gray-20);
+}
+.goals-list h3 {
+  font-size: 22px;
+  line-height: 30px;
+  margin-bottom: var(--s-5);
+}
+.goals-list h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--s-10);
+  background: var(--orange);
+  vertical-align: middle;
+}
+.goals-list p {
+  margin-bottom: 0;
+}
+
+/* Who it's for: link to the programmes */
+.who-notes a {
+  color: var(--gray-90);
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.who-notes a:hover {
+  color: var(--orange-hover);
+}
+
+/* Programmes: 3 square cards, then what every programme includes */
+.programme-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s-60);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30);
+}
+@media (min-width: 992px) {
+  .programme-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.programme {
+  position: relative;
+}
+.programme .programme-months {
+  display: block;
+  margin-bottom: var(--s-5);
+  color: var(--orange-dark);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 700;
+}
+.programme p {
+  margin-bottom: var(--s-30);
+}
+.programme .button {
+  margin-top: auto;
+  height: auto;
+  min-height: 48px;
+}
+.programme-rec {
+  box-shadow: inset 0 4px 0 var(--orange), var(--ring-hairline);
+}
+/* Sits on the card's top edge, so all three titles stay level */
+.programme .programme-badge {
+  position: absolute;
+  top: 0;
+  left: var(--s-30);
+  margin: 0;
+  padding: 0 var(--s-10);
+  transform: translateY(-50%);
+  border-radius: var(--radius-label);
+  background: var(--orange-dark);
+  color: var(--white);
+  font-size: 14px;
+  line-height: 25px;
+  font-weight: 700;
+}
+.programme-includes {
+  padding: var(--s-30);
+  background: var(--gray-7);
+}
+.programme-includes h3 {
+  font-size: 24px;
+  line-height: 30px;
+  margin-bottom: var(--s-20);
+}
+@media (min-width: 768px) {
+  .programme-includes .tick-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-30);
+  }
+}
+@media (min-width: 1200px) {
+  .programme-includes .tick-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Footer links: light enough to read on the dark footer */
+.foot a {
+  color: var(--gray-20);
+  text-decoration: underline;
+}
+.foot a:hover {
+  color: var(--white);
+}

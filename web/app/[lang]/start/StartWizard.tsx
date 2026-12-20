@@ -1,0 +1,374 @@
+"use client";
+// The enrolment wizard: consent → about you → health → blood tests → your day → account, then send.
+// Answers stay in this browser (localStorage) until they are sent, so a confirmation email or a closed tab loses nothing.
+// The server checks everything again; the browser checks are only for friendly messages.
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { supabaseClientArea } from "@/lib/supabase-browser";
+import { fill } from "@/lib/client-i18n";
+import { CONDITIONS, LANGS, LANG_NAMES, type Lang } from "@/lib/i18n";
+import { ACTIVITY, ALCOHOL, DIET_TYPES, MONTHS, SEXES, SMOKING, emptyAnswers, enrolSchema, labsMissingOrOld, type EnrolField } from "@/lib/enrol-schema";
+import { MAX_REPORT_BYTES, REPORT_TYPES } from "@/lib/signup-schema";
+import type { StartDict } from "@/lib/start-i18n";
+import { confirmReport } from "@/app/actions";
+import { enrollAction } from "./actions";
+
+type Answers = Record<EnrolField, string | string[] | boolean>;
+const STORE = "hrp-start-v1";
+const STEPS = ["consent", "about", "health", "labs", "life", "account"] as const;
+type Step = (typeof STEPS)[number];
+const LAB_KEYS = ["hba1c_pct", "fasting_glucose_mgdl", "tsh_miu_l", "ldl_mgdl", "hdl_mgdl", "triglycerides_mgdl", "creatinine_mgdl", "egfr"] as const;
+const STEP_FIELDS: Record<Step, EnrolField[]> = {
+  consent: ["consent"],
+  about: ["name", "phone", "age", "sex", "language", "programme_months"],
+  health: ["conditions", "other_condition", "history", "medications", "allergies", "height_cm", "weight_kg", "waist_cm", "bp"],
+  labs: ["labs_date", ...LAB_KEYS],
+  life: ["wake", "sleep", "region", "diet_type", "meal_breakfast", "meal_lunch", "meal_snack", "meal_dinner", "tea_coffee", "activity", "activity_note", "work", "minutes_per_day", "smoking", "alcohol", "goal", "notes"],
+  account: [],
+};
+
+export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
+  const [a, setA] = useState<Answers>(() => emptyAnswers(lang, "6"));
+  const [step, setStep] = useState<Step>("consent");
+  const [errs, setErrs] = useState<Partial<Record<EnrolField, string>>>({});
+  const [restored, setRestored] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileErr, setFileErr] = useState("");
+  const [session, setSession] = useState<{ token: string; email: string } | null>(null);
+  const [enrolled, setEnrolled] = useState(false);
+  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [alert, setAlert] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState("");
+  const [done, setDone] = useState<null | { updated: boolean; uploadFailed: boolean }>(null);
+  const top = useRef<HTMLDivElement>(null);
+
+  // Restore saved answers, and pick up a sign-in (also the one that arrives from a confirmation email link).
+  useEffect(() => {
+    let saved: { a?: Partial<Answers>; step?: Step } | null = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { /* ignore */ }
+    // The programme picked on the landing page (?months=3|6|12), unless saved answers already have one.
+    const months = new URLSearchParams(location.search).get("months") ?? "";
+    const picked = (MONTHS as readonly string[]).includes(months) ? { programme_months: months } : {};
+    setA((cur) => ({ ...cur, ...picked, ...(saved?.a ?? {}) }));
+    if (saved?.step && STEPS.includes(saved.step)) setStep(saved.step);
+    setRestored(true);
+
+    const sb = supabaseClientArea();
+    const onSession = async (s: { access_token: string; user: { id: string; email?: string } } | null) => {
+      setSession(s ? { token: s.access_token, email: s.user.email ?? "" } : null);
+      if (!s) return;
+      const { data } = await sb.from("profiles").select("signup_id").eq("id", s.user.id).maybeSingle();
+      setEnrolled(!!data?.signup_id);
+      if (saved?.a?.consent) setStep("account"); // came back from the email link: everything is filled in
+    };
+    sb.auth.getSession().then(({ data }) => onSession(data.session));
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => { if (s) onSession(s); else setSession(null); });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step }));
+  }, [a, step, restored, done]);
+
+  const set = (k: EnrolField, v: string | string[] | boolean) => { setA((cur) => ({ ...cur, [k]: v })); setErrs((e) => ({ ...e, [k]: undefined })); };
+  const val = (k: EnrolField) => String(a[k] ?? "");
+
+  function check(fields: EnrolField[]): boolean {
+    const r = enrolSchema.safeParse(a);
+    const found: Partial<Record<EnrolField, string>> = {};
+    if (!r.success) for (const i of r.error.issues) {
+      const k = String(i.path[0]) as EnrolField;
+      if (!fields.includes(k) || found[k]) continue;
+      found[k] = k === "consent" ? t.errors.consent : k === "age" ? t.errors.age
+        : i.message === "phone" ? t.errors.phone : i.message === "number" ? t.errors.number : i.message === "time" ? t.errors.time
+        : i.message === "bp" ? t.errors.bp : t.errors.required;
+    }
+    setErrs(found);
+    return Object.keys(found).length === 0;
+  }
+
+  const index = STEPS.indexOf(step);
+  const go = (s: Step) => { setStep(s); setAlert(""); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  function next(e: React.FormEvent) {
+    e.preventDefault();
+    if (step === "labs" && fileErr) return;
+    if (!check(STEP_FIELDS[step])) { setAlert(t.errors.fix); return; }
+    go(STEPS[index + 1]);
+  }
+
+  function pickFile(f: File | null) {
+    setFileErr("");
+    if (f && (!(f.type in REPORT_TYPES) || f.size > MAX_REPORT_BYTES)) { setFile(null); setFileErr(t.errors.file); return; }
+    setFile(f);
+  }
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    setAlert("");
+    // Check every step once more; jump to the first one that needs fixing.
+    for (const s of STEPS) if (!check(STEP_FIELDS[s])) { go(s); setAlert(t.errors.fix); return; }
+    setBusy(true);
+    try {
+      let token = session?.token;
+      const sb = supabaseClientArea();
+      if (!token) {
+        const mail = email.trim().toLowerCase();
+        if (!mail || !password) { setAlert(t.errors.required); return; }
+        if (mode === "signup") {
+          if (password.length < 8) { setAlert(t.errors.weakPassword); return; }
+          const { data, error } = await sb.auth.signUp({ email: mail, password,
+            options: { data: { name: val("name").slice(0, 100), language: val("language") }, emailRedirectTo: `${location.origin}/${lang}/start` } });
+          if (error) { const m = error.message.toLowerCase(); setAlert(m.includes("already") ? t.errors.exists : m.includes("password") ? t.errors.weakPassword : t.errors.generic); return; }
+          if (!data.session) { setSentTo(mail); return; } // email confirmation is on: the answers wait here
+          token = data.session.access_token;
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email: mail, password });
+          if (error || !data.session) { setAlert(error?.message.toLowerCase().includes("invalid") ? t.errors.badLogin : t.errors.generic); return; }
+          token = data.session.access_token;
+        }
+      }
+
+      const r = await enrollAction(token, a);
+      if (!r.ok) {
+        if (r.fields?.length) { const s = STEPS.find((x) => STEP_FIELDS[x].some((f) => r.fields!.includes(f))); if (s) { check(STEP_FIELDS[s]); go(s); } }
+        setAlert(r.error === "phone_taken" ? t.errors.phoneTaken : r.error === "already_active" ? t.errors.alreadyActive : r.error === "busy" ? t.errors.busy
+          : r.error === "signin" ? t.errors.signin : r.error === "bad" ? t.errors.fix : t.errors.generic);
+        if (r.error === "already_active") setEnrolled(true);
+        return;
+      }
+
+      let uploadFailed = false;
+      if (file && !r.updated) {
+        const path = `${r.signup_id}/report.${REPORT_TYPES[file.type]}`;
+        const up = await sb.storage.from("reports").upload(path, file, { contentType: file.type, upsert: false });
+        uploadFailed = !!up.error || !(await confirmReport(r.signup_id, path)).ok;
+      }
+      localStorage.removeItem(STORE);
+      setDone({ updated: r.updated, uploadFailed });
+    } catch {
+      setAlert(t.errors.generic);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="form-done start-done" role="status" tabIndex={-1}>
+        <p className="form-done-main">{t.doneTitle}</p>
+        <p>{done.updated ? t.doneUpdated : t.doneText}</p>
+        {done.uploadFailed && <p>{t.uploadFailed}</p>}
+        <p><Link className="button button-primary" href={`/${lang}/app`}>{t.openApp}</Link></p>
+      </div>
+    );
+  }
+
+  // Small building blocks, so every field looks and behaves the same.
+  const err = (k: EnrolField) => errs[k] && <p className="field-error" id={`e-${k}`}>{errs[k]}</p>;
+  const input = (k: EnrolField, label: string, o: { hint?: string; type?: string; inputMode?: "numeric" | "decimal" | "tel" | "text"; short?: boolean; auto?: string; max?: number } = {}) => (
+    <div className={`field${o.short ? " field-short" : ""}`}>
+      <label htmlFor={`f-${k}`}>{label}</label>
+      <input id={`f-${k}`} type={o.type ?? "text"} inputMode={o.inputMode} autoComplete={o.auto ?? "off"} maxLength={o.max ?? 300}
+        value={val(k)} onChange={(e) => set(k, e.target.value)} aria-invalid={!!errs[k] || undefined}
+        aria-describedby={[o.hint && `h-${k}`, errs[k] && `e-${k}`].filter(Boolean).join(" ") || undefined} />
+      {o.hint && <p className="hint" id={`h-${k}`}>{o.hint}</p>}
+      {err(k)}
+    </div>
+  );
+  const area = (k: EnrolField, label: string, hint?: string, max = 1000) => (
+    <div className="field">
+      <label htmlFor={`f-${k}`}>{label}</label>
+      <textarea id={`f-${k}`} rows={3} maxLength={max} value={val(k)} onChange={(e) => set(k, e.target.value)}
+        aria-invalid={!!errs[k] || undefined} aria-describedby={[hint && `h-${k}`, errs[k] && `e-${k}`].filter(Boolean).join(" ") || undefined} />
+      {hint && <p className="hint" id={`h-${k}`}>{hint}</p>}
+      {err(k)}
+    </div>
+  );
+  const radios = (k: EnrolField, label: string, options: readonly string[], names: Record<string, string>, row = false) => (
+    <fieldset className="field">
+      <legend>{label}</legend>
+      <div className={`choices${row ? " choices-row" : ""}`}>
+        {options.map((o) => (
+          <label className="choice" key={o}>
+            <input type="radio" name={k} value={o} checked={val(k) === o} onChange={() => set(k, o)} />
+            <span>{names[o]}</span>
+          </label>
+        ))}
+      </div>
+      {err(k)}
+    </fieldset>
+  );
+
+  const labsOld = labsMissingOrOld(val("labs_date"), LAB_KEYS.map((k) => val(k))) && !file;
+  const conditions = (a.conditions as string[]) ?? [];
+
+  return (
+    <div className="wizard" ref={top}>
+      <h1>{t.title}</h1>
+      <p className="wizard-intro">{t.intro}</p>
+      {enrolled && step !== "account" && <p className="form-done">{t.errors.alreadyActive} <Link href={`/${lang}/app`}>{t.openApp}</Link></p>}
+      <ol className="wizard-steps" aria-label={fill(t.stepOf, { n: String(index + 1), total: String(STEPS.length) })}>
+        {STEPS.map((s, i) => (
+          <li key={s} aria-current={s === step ? "step" : undefined} className={i < index ? "done" : undefined}>
+            <span className="wizard-num">{i + 1}</span><span className="wizard-name">{t.steps[s]}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="wizard-count">{fill(t.stepOf, { n: String(index + 1), total: String(STEPS.length) })}: <strong>{t.steps[step]}</strong></p>
+
+      <form className="form" onSubmit={step === "account" ? send : next} noValidate>
+        {alert && <p className="form-alert" role="alert">{alert}</p>}
+
+        {step === "consent" && (<>
+          <p>{t.consentIntro}</p>
+          <ul className="consent-points">{t.consentPoints.map((p) => <li key={p}>{p}</li>)}</ul>
+          <div className="field">
+            <label className="consent">
+              <input type="checkbox" checked={a.consent === true} onChange={(e) => set("consent", e.target.checked)} aria-invalid={!!errs.consent || undefined} />
+              <span>{t.consentCheck}</span>
+            </label>
+            {err("consent")}
+          </div>
+        </>)}
+
+        {step === "about" && (<>
+          {input("name", t.name, { auto: "name", max: 100 })}
+          <div className="field">
+            <label htmlFor="f-phone">{t.phone}</label>
+            <div className="phone">
+              <span aria-hidden="true">+91</span>
+              <input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={val("phone")}
+                onChange={(e) => set("phone", e.target.value)} aria-invalid={!!errs.phone || undefined} aria-describedby="h-phone" />
+            </div>
+            <p className="hint" id="h-phone">{t.phoneHint}</p>
+            {err("phone")}
+          </div>
+          {input("age", t.age, { inputMode: "numeric", short: true, max: 3 })}
+          {radios("sex", t.sex, SEXES, t.sexes, true)}
+          {radios("language", t.language, LANGS, LANG_NAMES, true)}
+          <fieldset className="field">
+            <legend>{t.programme}</legend>
+            <div className="programme-picks">
+              {MONTHS.map((m) => (
+                <label className="choice programme-pick" key={m}>
+                  <input type="radio" name="programme_months" value={m} checked={val("programme_months") === m} onChange={() => set("programme_months", m)} />
+                  <span><strong>{t.months[m].title}</strong><br />{t.months[m].text}</span>
+                </label>
+              ))}
+            </div>
+            {err("programme_months")}
+          </fieldset>
+        </>)}
+
+        {step === "health" && (<>
+          <fieldset className="field">
+            <legend>{t.conditions}</legend>
+            <div className="choices">
+              {CONDITIONS.map((c) => (
+                <label className="choice" key={c}>
+                  <input type="checkbox" checked={conditions.includes(c)}
+                    onChange={(e) => set("conditions", e.target.checked ? [...conditions, c] : conditions.filter((x) => x !== c))} />
+                  <span>{t.conditionNames[c]}</span>
+                </label>
+              ))}
+            </div>
+            {err("conditions")}
+          </fieldset>
+          {conditions.includes("other") && input("other_condition", t.otherCondition, { max: 200 })}
+          {area("medications", t.medications, t.medicationsHint, 2000)}
+          {input("allergies", t.allergies, { max: 500 })}
+          <div className="grid-fields">
+            {input("height_cm", t.height, { inputMode: "decimal", max: 6 })}
+            {input("weight_kg", t.weight, { inputMode: "decimal", max: 6 })}
+            {input("waist_cm", t.waist, { inputMode: "decimal", hint: t.waistHint, max: 6 })}
+            {input("bp", `${t.bp} ${t.optional}`, { hint: t.bpHint, max: 15 })}
+          </div>
+          {area("history", t.history, t.historyHint)}
+        </>)}
+
+        {step === "labs" && (<>
+          <p>{t.labsIntro}</p>
+          {input("labs_date", t.labsDate, { type: "date", short: false })}
+          <div className="grid-fields">
+            {LAB_KEYS.map((k) => <div key={k}>{input(k, t.labNames[k], { inputMode: "decimal", max: 8 })}</div>)}
+          </div>
+          <div className="field">
+            <label htmlFor="f-report">{t.upload}</label>
+            <input id="f-report" type="file" accept={Object.keys(REPORT_TYPES).join(",")} onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+              aria-describedby="h-report" aria-invalid={!!fileErr || undefined} />
+            <p className="hint" id="h-report">{t.uploadHint}</p>
+            {fileErr && <p className="field-error">{fileErr}</p>}
+          </div>
+          {labsOld && (
+            <aside className="card suggested-tests">
+              <h3>{t.suggestedTitle}</h3>
+              <p>{t.suggestedIntro}</p>
+              <ul>{t.suggestedTests.map((x) => <li key={x}>{x}</li>)}</ul>
+            </aside>
+          )}
+        </>)}
+
+        {step === "life" && (<>
+          <div className="grid-fields">
+            {input("wake", t.wake, { type: "time" })}
+            {input("sleep", t.sleep, { type: "time" })}
+          </div>
+          {radios("diet_type", t.dietType, DIET_TYPES, t.dietTypes, true)}
+          {input("region", t.region, { hint: t.regionHint, max: 80 })}
+          <fieldset className="field">
+            <legend>{t.mealsTitle}</legend>
+            <p className="hint hint-top">{t.mealHint}</p>
+            {input("meal_breakfast", t.mealBreakfast)}
+            {input("meal_lunch", t.mealLunch)}
+            {input("meal_snack", t.mealSnack)}
+            {input("meal_dinner", t.mealDinner)}
+            {input("tea_coffee", t.teaCoffee, { max: 200 })}
+          </fieldset>
+          {radios("activity", t.activity, ACTIVITY, t.activityLevels)}
+          {input("activity_note", t.activityNote)}
+          {input("work", t.work, { hint: t.workHint, max: 200 })}
+          {input("minutes_per_day", t.minutes, { inputMode: "numeric", short: true, max: 3 })}
+          {radios("smoking", t.smoking, SMOKING, t.smokingOptions, true)}
+          {radios("alcohol", t.alcohol, ALCOHOL, t.alcoholOptions, true)}
+          {area("goal", t.goal, t.goalHint, 300)}
+          {area("notes", t.notes)}
+        </>)}
+
+        {step === "account" && (<>
+          {sentTo ? <p className="form-done" role="status">{fill(t.checkEmail, { email: sentTo })}</p> : session ? (
+            <p>{fill(t.signedInAs, { email: session.email })}{" "}
+              <button type="button" className="link-button" onClick={() => supabaseClientArea().auth.signOut()}>{t.notYou}</button></p>
+          ) : (<>
+            <p>{t.accountIntro}</p>
+            <h2 className="wizard-sub">{mode === "signup" ? t.createAccount : t.haveAccount}</h2>
+            <div className="field">
+              <label htmlFor="f-email">{t.email}</label>
+              <input id="f-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="f-pass">{t.password}</label>
+              <input id="f-pass" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password}
+                onChange={(e) => setPassword(e.target.value)} aria-describedby={mode === "signup" ? "h-pass" : undefined} />
+              {mode === "signup" && <p className="hint" id="h-pass">{t.passwordHint}</p>}
+            </div>
+            <p><button type="button" className="link-button" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setAlert(""); }}>
+              {mode === "signup" ? t.toLogin : t.toSignup}</button></p>
+          </>)}
+        </>)}
+
+        <div className="wizard-nav">
+          {index > 0 && <button type="button" className="button" onClick={() => go(STEPS[index - 1])} disabled={busy}>{t.back}</button>}
+          {!(step === "account" && sentTo) && (
+            <button className="button button-primary" disabled={busy}>
+              {step === "account" ? (busy ? t.submitting : t.submit) : t.next}
+            </button>
+          )}
+        </div>
+        <p className="hint wizard-saved">{t.saved}</p>
+      </form>
+    </div>
+  );
+}

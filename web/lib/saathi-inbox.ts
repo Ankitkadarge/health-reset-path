@@ -1,7 +1,8 @@
-// Saathi's inbox: one incoming WhatsApp message (from Meta or Twilio) in, reply out, everything saved.
-// Saathi only answers numbers that signed up on the website, and only coaches against an APPROVED plan.
+// Saathi's inbox: one client message in (from the web app chat, or WhatsApp if it is connected), reply out, everything saved.
+// Saathi only answers clients who signed up, and only coaches against an APPROVED plan.
 import "server-only";
-import { respond, type Incoming } from "@/lib/saathi/saathi";
+import { respond, type Context, type Incoming } from "@/lib/saathi/saathi";
+import type { CheckinLite } from "@/lib/planner/adherence";
 import { supabasePublic } from "@/lib/supabase-server";
 import { sendText } from "@/lib/whatsapp";
 
@@ -14,7 +15,34 @@ export type InboundMessage = {
   getImage?: () => Promise<{ mime: string; base64: string } | null>;
 };
 
-export type Ctx = { signup_id: string; name: string; language: string; status: string; urgent_open: boolean; plan: unknown | null; recent: { direction: "in" | "out"; body: string }[] };
+/** What the database tells Saathi about a client (saathi_context / saathi_context_for). */
+export type Ctx = {
+  signup_id: string; name: string; language: string; status: string; urgent_open: boolean; plan: unknown | null;
+  recent: { direction: "in" | "out"; body: string }[];
+  last_client_message_at?: string | null;
+  programme_months?: number | null; programme_day?: number | null;
+  plan_version?: number | null; plan_approved_at?: string | null;
+  plan_changes?: { summary?: string; list?: string[]; for_client?: { language?: string; text?: string } } | null;
+  profile?: Record<string, unknown> | null;
+  checkins?: CheckinLite[];
+  review?: { status: string; trigger: string; created_at: string } | null;
+  opener_today?: boolean;
+};
+
+/** The database's view of a client, in the shape Saathi's brain takes. */
+export function toSaathiContext(ctx: Ctx): Context {
+  return {
+    name: ctx.name, language: ctx.language, plan: ctx.plan,
+    consent: ctx.status === "opted_out" ? "withdrawn" : "given",
+    urgent_open: ctx.urgent_open,
+    history: (ctx.recent ?? []).map((r) => ({ from: r.direction === "in" ? "client" : "saathi", text: r.body })),
+    programme: { months: ctx.programme_months ?? null, day: ctx.programme_day ?? null, plan_version: ctx.plan_version ?? null, plan_approved_at: ctx.plan_approved_at ?? null },
+    profile: ctx.profile ?? null,
+    checkins: ctx.checkins ?? [],
+    plan_changes: ctx.plan_changes?.list?.length ? ctx.plan_changes.list : null,
+    review: ctx.review ?? null,
+  };
+}
 
 const UNSUPPORTED: Record<string, string> = {
   hi: "साथी अभी सिर्फ़ लिखे हुए संदेश और फ़ोटो पढ़ सकती है। 🙏",
@@ -46,6 +74,10 @@ export async function handleInbound(m: InboundMessage) {
   const out = await saathiTurn(ctx, { text: m.text, image, kind: m.type, wa_message_id: m.id });
   const sent = await sendText(m.from, out.reply);
   if (!sent.ok) console.error("WhatsApp send failed:", sent.error);
+  if (out.request_review) {
+    const { runReview } = await import("@/lib/agents");
+    await runReview(ctx.signup_id, "client", out.request_review.note).catch((e) => console.error("Review failed:", e));
+  }
 }
 
 /** One turn with Saathi, from any channel (WhatsApp or the web chat): decide the reply, save everything, return the reply.
@@ -53,7 +85,7 @@ export async function handleInbound(m: InboundMessage) {
 export async function saathiTurn(
   ctx: Ctx,
   m: { text: string; image?: Incoming["image"] | null; kind: string; wa_message_id?: string },
-): Promise<{ reply: string; kind: string }> {
+): Promise<{ reply: string; kind: string; request_review?: { note: string } }> {
   const key = process.env.SAATHI_BOT_KEY!;
   const db = supabasePublic();
   const lang = ["hi", "kn", "en"].includes(ctx.language) ? ctx.language : "en";
@@ -69,15 +101,7 @@ export async function saathiTurn(
 
   let out;
   try {
-    out = await respond(
-      {
-        name: ctx.name, language: ctx.language, plan: ctx.plan,
-        consent: ctx.status === "opted_out" ? "withdrawn" : "given",
-        urgent_open: ctx.urgent_open,
-        history: ctx.recent.map((r) => ({ from: r.direction === "in" ? "client" : "saathi", text: r.body })),
-      },
-      incoming,
-    );
+    out = await respond(toSaathiContext(ctx), incoming);
   } catch (e) {
     // The AI failed. Red flags were already checked before the AI, so this is a normal message: tell a human.
     console.error("Saathi AI failed:", e instanceof Error ? e.message : e);
@@ -98,6 +122,6 @@ export async function saathiTurn(
     ...(e.consent === "withdrawn" && { status: "opted_out" }),
     ...(e.consent === "given" && { status: ctx.plan ? "active" : "in_intake" }),
   });
-  console.log(`Saathi: ${out.kind}${out.turn ? ` (${out.turn.intent})` : ""}`);
-  return { reply: out.reply, kind: out.kind };
+  console.log(`Saathi: ${out.kind}${out.turn ? ` (${out.turn.intent}${e.checkin?.barrier ? `, reason: ${e.checkin.barrier}` : ""})` : ""}`);
+  return { reply: out.reply, kind: out.kind, ...(e.request_review && { request_review: e.request_review }) };
 }

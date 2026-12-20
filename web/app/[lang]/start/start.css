@@ -1,0 +1,46 @@
+/* Enrolment wizard (/start). Uses the design tokens only. */
+.start { max-width: 760px; }
+.wizard h1 { margin-bottom: var(--s-10); }
+.wizard-intro { color: var(--gray-60); margin: 0 0 var(--s-30); }
+.wizard-sub { font-size: 20px; line-height: 25px; margin: var(--s-20) 0; }
+
+/* Step bar: numbers on phones, numbers and names on wider screens */
+.wizard-steps { display: flex; gap: var(--s-5); list-style: none; margin: 0 0 var(--s-10); padding: 0; }
+.wizard-steps li { flex: 1; display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-10); border-top: 4px solid var(--gray-20); color: var(--gray-60); font-size: 14px; line-height: 20px; }
+.wizard-steps li.done { border-top-color: var(--orange-50); }
+.wizard-steps li[aria-current="step"] { border-top-color: var(--orange); color: var(--gray-90); font-weight: 600; }
+.wizard-num { font-weight: 700; }
+.wizard-name { display: none; }
+@media (min-width: 768px) { .wizard-name { display: block; } .wizard-num { display: none; } }
+.wizard-count { margin: 0 0 var(--s-20); color: var(--gray-60); font-size: 14px; }
+@media (min-width: 768px) { .wizard-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+.wizard .form { margin-bottom: var(--s-30); }
+.wizard-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-15); margin-top: var(--s-30); }
+.wizard-nav .button-primary { margin-left: auto; }
+.wizard-saved { padding: var(--s-15) 0 0; }
+
+.consent-points { margin: 0 0 var(--s-30); padding-left: var(--s-20); }
+.consent-points li { margin-bottom: var(--s-10); }
+
+.programme-picks { display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 576px) { .programme-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.programme-pick { align-items: flex-start; min-height: 0; padding: var(--s-15); }
+.programme-pick input { margin-top: 3px; }
+
+.grid-fields { display: grid; gap: 0 var(--s-20); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 576px) { .grid-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.hint-top { padding: 0 0 var(--s-15); }
+
+/* Text areas and dates look like the other inputs */
+.field textarea {
+  order: 2; width: 100%; min-height: 90px; padding: var(--s-15); border: 0; border-bottom: 1px solid var(--gray-60);
+  border-radius: var(--radius-0); background: var(--gray-7); color: var(--gray-90); font: inherit; resize: vertical; transition: var(--t-base);
+}
+.field textarea:focus { outline: none; border-bottom-color: var(--gray-90); }
+.field textarea[aria-invalid="true"] { border-bottom-color: var(--red); }
+
+.suggested-tests { margin-top: var(--s-10); border-left: 4px solid var(--petrol); }
+.suggested-tests ul { margin: 0; padding-left: var(--s-20); }
+.start-done .button { margin-top: var(--s-10); }
