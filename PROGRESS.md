@@ -63,7 +63,7 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 
 ### Renames (Sun 20 Dec)
 - Companion renamed **Diya → Saathi** (speaks as a woman: साथी / ಸಾಥಿ). Code moved to `lib/saathi/`. Old samples and the test chat log keep the old name as records.
-- Product renamed **The Reset Path → Reset Your Health** in everything people see (site, consent, templates, Saathi's and the planner's instructions, CLAUDE.md, the mission skill). Consent version bumped to `v2-2026-12-20`. Kept as-is on purpose: the folder name, package names and the Supabase project name `reset-path` (nobody sees them, renaming breaks paths).
+- Product renamed **The Reset Path → Reset Your Health** (19 Dec), then **Reset Your Health → Health Reset Path** (20 Dec; consent text now v3-2026-12-20) in everything people see (site, consent, templates, Saathi's and the planner's instructions, CLAUDE.md, the mission skill). Consent version bumped to `v2-2026-12-20`. Kept as-is on purpose: the folder name, package names and the Supabase project name `reset-path` (nobody sees them, renaming breaks paths).
 - Saathi mascot: original drawing of a woman in a green saree holding a phone (`web/app/[lang]/Mascot.tsx`). No nurse uniform, per safety rule 3.
 - If the WhatsApp templates were already submitted to Meta, the welcome template must be resubmitted with the new names.
 

@@ -7,7 +7,7 @@ import { AuthForm } from "./AuthForm";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/login">): Promise<Metadata> {
   const { lang } = await params;
-  return isLang(lang) ? { title: `${CLIENT[lang].loginTitle} · Reset Your Health`, robots: { index: false } } : {};
+  return isLang(lang) ? { title: `${CLIENT[lang].loginTitle} · Health Reset Path`, robots: { index: false } } : {};
 }
 
 export default async function LoginPage({ params }: PageProps<"/[lang]/login">) {

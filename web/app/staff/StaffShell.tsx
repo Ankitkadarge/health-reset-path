@@ -42,7 +42,7 @@ export function StaffShell({ children }: { children: (me: Me, session: Session) 
   return (
     <>
       <header className="staff-top">
-        <Link className="staff-brand" href="/staff">Reset Your Health · Staff</Link>
+        <Link className="staff-brand" href="/staff">Health Reset Path · Staff</Link>
         {state.kind === "ready" && (
           <span className="staff-who">
             {state.me.name} ({state.me.role})

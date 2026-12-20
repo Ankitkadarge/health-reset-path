@@ -7,7 +7,7 @@ import { ClientHome } from "./ClientHome";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/app">): Promise<Metadata> {
   const { lang } = await params;
-  return isLang(lang) ? { title: `${CLIENT[lang].app.planTitle} · Reset Your Health`, robots: { index: false } } : {};
+  return isLang(lang) ? { title: `${CLIENT[lang].app.planTitle} · Health Reset Path`, robots: { index: false } } : {};
 }
 
 export default async function AppPage({ params }: PageProps<"/[lang]/app">) {

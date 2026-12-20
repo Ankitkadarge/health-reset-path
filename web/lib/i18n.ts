@@ -21,7 +21,7 @@ export type Condition = (typeof CONDITIONS)[number];
 export const LANG_NAMES: Record<Lang, string> = { hi: "हिन्दी", en: "English", kn: "ಕನ್ನಡ" };
 
 // Bump this whenever the consent wording changes; it is stored with each sign-up.
-export const CONSENT_VERSION = "v2-2026-12-20";
+export const CONSENT_VERSION = "v3-2026-12-20";
 
 type Bubble = { from: "saathi" | "me"; text: string };
 
@@ -70,7 +70,7 @@ export type Dict = {
 
 const en: Dict = {
   meta: {
-    title: "Reset Your Health · Daily support for diabetes, thyroid and weight",
+    title: "Health Reset Path · Daily support for diabetes, thyroid and weight",
     description:
       "A clinician-approved diet and activity plan, and Saathi checking in with you on WhatsApp every day in Hindi, Kannada or English.",
   },
@@ -144,7 +144,7 @@ const en: Dict = {
     report: "Latest blood report (optional)",
     reportHint: "A photo or PDF, up to 10 MB. HbA1c, sugar, thyroid or cholesterol tests help most.",
     consent:
-      "I agree that Reset Your Health can keep these details and my report safely to prepare my plan, and that Saathi can message me on WhatsApp about the programme. Only the care team and the clinician who approves my plan will see them. I can stop messages at any time by sending STOP, or ask for my data to be deleted by sending DELETE.",
+      "I agree that Health Reset Path can keep these details and my report safely to prepare my plan, and that Saathi can message me on WhatsApp about the programme. Only the care team and the clinician who approves my plan will see them. I can stop messages at any time by sending STOP, or ask for my data to be deleted by sending DELETE.",
     submit: "Join the programme",
     sending: "Sending…",
     uploading: "Uploading your report…",
@@ -164,12 +164,12 @@ const en: Dict = {
     },
   },
   footer:
-    "Reset Your Health supports your doctor's care. It does not replace it. In an emergency, call 112.",
+    "Health Reset Path supports your doctor's care. It does not replace it. In an emergency, call 112.",
 };
 
 const hi: Dict = {
   meta: {
-    title: "Reset Your Health · डायबिटीज़, थायरॉइड और वज़न के लिए रोज़ का साथ",
+    title: "Health Reset Path · डायबिटीज़, थायरॉइड और वज़न के लिए रोज़ का साथ",
     description:
       "डॉक्टर से मंज़ूर डाइट और व्यायाम योजना, और साथी जो हर दिन WhatsApp पर हिन्दी, कन्नड़ या अंग्रेज़ी में आपका हाल पूछती है।",
   },
@@ -243,7 +243,7 @@ const hi: Dict = {
     report: "ताज़ा ब्लड रिपोर्ट (ज़रूरी नहीं)",
     reportHint: "फ़ोटो या PDF, 10 MB तक। HbA1c, शुगर, थायरॉइड या कोलेस्ट्रॉल की जाँच सबसे काम की है।",
     consent:
-      "मैं सहमत हूँ कि Reset Your Health मेरी योजना बनाने के लिए मेरी यह जानकारी और रिपोर्ट सुरक्षित रखे, और साथी प्रोग्राम के बारे में मुझे WhatsApp पर मैसेज करे। इसे सिर्फ़ केयर टीम और मेरी योजना मंज़ूर करने वाले डॉक्टर देखेंगे। मैं कभी भी STOP भेजकर मैसेज बंद कर सकता/सकती हूँ, या DELETE भेजकर अपनी जानकारी मिटवा सकता/सकती हूँ।",
+      "मैं सहमत हूँ कि Health Reset Path मेरी योजना बनाने के लिए मेरी यह जानकारी और रिपोर्ट सुरक्षित रखे, और साथी प्रोग्राम के बारे में मुझे WhatsApp पर मैसेज करे। इसे सिर्फ़ केयर टीम और मेरी योजना मंज़ूर करने वाले डॉक्टर देखेंगे। मैं कभी भी STOP भेजकर मैसेज बंद कर सकता/सकती हूँ, या DELETE भेजकर अपनी जानकारी मिटवा सकता/सकती हूँ।",
     submit: "प्रोग्राम से जुड़ें",
     sending: "भेजा जा रहा है…",
     uploading: "आपकी रिपोर्ट अपलोड हो रही है…",
@@ -263,12 +263,12 @@ const hi: Dict = {
     },
   },
   footer:
-    "Reset Your Health आपके डॉक्टर के इलाज में साथ देता है, उसकी जगह नहीं लेता। इमरजेंसी में 112 पर कॉल करें।",
+    "Health Reset Path आपके डॉक्टर के इलाज में साथ देता है, उसकी जगह नहीं लेता। इमरजेंसी में 112 पर कॉल करें।",
 };
 
 const kn: Dict = {
   meta: {
-    title: "Reset Your Health · ಮಧುಮೇಹ, ಥೈರಾಯ್ಡ್ ಮತ್ತು ತೂಕಕ್ಕೆ ಪ್ರತಿದಿನದ ಬೆಂಬಲ",
+    title: "Health Reset Path · ಮಧುಮೇಹ, ಥೈರಾಯ್ಡ್ ಮತ್ತು ತೂಕಕ್ಕೆ ಪ್ರತಿದಿನದ ಬೆಂಬಲ",
     description:
       "ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆ, ಮತ್ತು ಪ್ರತಿದಿನ WhatsApp ನಲ್ಲಿ ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸುವ ಸಾಥಿ.",
   },
@@ -342,7 +342,7 @@ const kn: Dict = {
     report: "ಇತ್ತೀಚಿನ ರಕ್ತ ಪರೀಕ್ಷೆಯ ವರದಿ (ಐಚ್ಛಿಕ)",
     reportHint: "ಫೋಟೋ ಅಥವಾ PDF, 10 MB ವರೆಗೆ. HbA1c, ಸಕ್ಕರೆ, ಥೈರಾಯ್ಡ್ ಅಥವಾ ಕೊಲೆಸ್ಟ್ರಾಲ್ ಪರೀಕ್ಷೆಗಳು ಹೆಚ್ಚು ಉಪಯುಕ್ತ.",
     consent:
-      "ನನ್ನ ಯೋಜನೆಯನ್ನು ತಯಾರಿಸಲು Reset Your Health ನನ್ನ ಈ ಮಾಹಿತಿ ಮತ್ತು ವರದಿಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಲು, ಮತ್ತು ಸಾಥಿ ಕಾರ್ಯಕ್ರಮದ ಬಗ್ಗೆ ನನಗೆ WhatsApp ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸಲು ನಾನು ಒಪ್ಪುತ್ತೇನೆ. ಇದನ್ನು ಆರೈಕೆ ತಂಡ ಮತ್ತು ನನ್ನ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸುವ ವೈದ್ಯರು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. STOP ಎಂದು ಕಳುಹಿಸಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಬಹುದು, ಅಥವಾ DELETE ಎಂದು ಕಳುಹಿಸಿ ನನ್ನ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಲು ಕೇಳಬಹುದು.",
+      "ನನ್ನ ಯೋಜನೆಯನ್ನು ತಯಾರಿಸಲು Health Reset Path ನನ್ನ ಈ ಮಾಹಿತಿ ಮತ್ತು ವರದಿಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಲು, ಮತ್ತು ಸಾಥಿ ಕಾರ್ಯಕ್ರಮದ ಬಗ್ಗೆ ನನಗೆ WhatsApp ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸಲು ನಾನು ಒಪ್ಪುತ್ತೇನೆ. ಇದನ್ನು ಆರೈಕೆ ತಂಡ ಮತ್ತು ನನ್ನ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸುವ ವೈದ್ಯರು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. STOP ಎಂದು ಕಳುಹಿಸಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಬಹುದು, ಅಥವಾ DELETE ಎಂದು ಕಳುಹಿಸಿ ನನ್ನ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಲು ಕೇಳಬಹುದು.",
     submit: "ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಸೇರಿ",
     sending: "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…",
     uploading: "ನಿಮ್ಮ ವರದಿ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
@@ -362,7 +362,7 @@ const kn: Dict = {
     },
   },
   footer:
-    "Reset Your Health ನಿಮ್ಮ ವೈದ್ಯರ ಚಿಕಿತ್ಸೆಗೆ ಬೆಂಬಲ ನೀಡುತ್ತದೆ, ಅದರ ಬದಲಿಯಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Health Reset Path ನಿಮ್ಮ ವೈದ್ಯರ ಚಿಕಿತ್ಸೆಗೆ ಬೆಂಬಲ ನೀಡುತ್ತದೆ, ಅದರ ಬದಲಿಯಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
 };
 
 export const DICTS: Record<Lang, Dict> = { hi, en, kn };

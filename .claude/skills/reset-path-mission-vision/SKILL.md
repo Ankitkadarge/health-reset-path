@@ -1,15 +1,15 @@
 ---
 name: reset-path-mission-vision
-description: Draft, refine or adapt mission and vision statements, taglines and core values for Reset Your Health, a program on metabolic syndrome and non-communicable diseases.
+description: Draft, refine or adapt mission and vision statements, taglines and core values for Health Reset Path, a program on metabolic syndrome and non-communicable diseases.
 ---
 
-# Reset Your Health: Mission and Vision Writer
+# Health Reset Path: Mission and Vision Writer
 
-Use this skill whenever the user asks for a mission statement, vision statement, tagline, core values, "about us" text, or brand foundation copy for **Reset Your Health**.
+Use this skill whenever the user asks for a mission statement, vision statement, tagline, core values, "about us" text, or brand foundation copy for **Health Reset Path**.
 
 ## 1. Program context (always use this)
 
-- **Program name:** Reset Your Health
+- **Program name:** Health Reset Path
 - **Focus:** Non-communicable diseases (NCDs) rooted in metabolic dysfunction: metabolic syndrome, hormonal imbalance (e.g. insulin resistance, thyroid, PCOS), chronic inflammation, and weight management.
 - **Core problem:** Metabolic syndrome is one of the world's biggest health burdens. Depending on the definition used, roughly 12.5% to 31.4% of adults worldwide have it (Noubiap et al., Diabetes Res Clin Pract, 2022), which works out to around a billion or more people, and it is rising.
 - **Core goal:** Prevent the complications of metabolic syndrome (type 2 diabetes, heart disease, stroke, fatty liver, kidney disease) and help people live healthier, happier lives.
@@ -41,12 +41,12 @@ Use this skill whenever the user asks for a mission statement, vision statement,
 - Never position the program as a replacement for doctors or medication.
 - Use person-first language: "people living with obesity", not "obese people".
 - Only use statistics that come from a cited source. Prefer "more than a billion adults" or "up to 1 in 3 adults" over unverified figures such as "1.5 billion". If the user insists on a specific number, ask for its source.
-- Keep the brand name exactly as **Reset Your Health**.
+- Keep the brand name exactly as **Health Reset Path**.
 
 ## 5. Reference drafts (starting point, adapt as needed)
 
 **Mission (recommended):**
-Reset Your Health helps people with or at risk of metabolic syndrome prevent its complications by restoring hormonal balance, reducing inflammation and building lasting healthy habits, so they can live longer, healthier and happier lives.
+Health Reset Path helps people with or at risk of metabolic syndrome prevent its complications by restoring hormonal balance, reducing inflammation and building lasting healthy habits, so they can live longer, healthier and happier lives.
 
 **Mission (warm):**
 We walk alongside you to reset your metabolism, rebalance your hormones and reclaim your energy, one sustainable step at a time.

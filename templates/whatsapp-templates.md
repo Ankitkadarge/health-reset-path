@@ -49,13 +49,13 @@ Language: Kannada (kn)
 
 ## 5. `plan_ready_welcome`
 Language: Hindi (hi)
-> नमस्ते {{1}} जी, मैं Reset Your Health से साथी हूँ। आपके डॉक्टर ने आपकी योजना मंज़ूर कर दी है। शुरू करने के लिए "हाँ" लिखें। संदेश बंद करने के लिए STOP लिखें।
+> नमस्ते {{1}} जी, मैं Health Reset Path से साथी हूँ। आपके डॉक्टर ने आपकी योजना मंज़ूर कर दी है। शुरू करने के लिए "हाँ" लिखें। संदेश बंद करने के लिए STOP लिखें।
 
 Language: English (en)
-> Hello {{1}}, I am Saathi, your companion from Reset Your Health. Your clinician has approved your plan. Reply "yes" to begin. Reply STOP at any time to stop messages.
+> Hello {{1}}, I am Saathi, your companion from Health Reset Path. Your clinician has approved your plan. Reply "yes" to begin. Reply STOP at any time to stop messages.
 
 Language: Kannada (kn)
-> ನಮಸ್ಕಾರ {{1}} ಅವರೇ, ನಾನು Reset Your Health ನಿಂದ ಸಾಥಿ, ನಿಮ್ಮ ಜೊತೆಗಾರ್ತಿ. ನಿಮ್ಮ ವೈದ್ಯರು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸಿದ್ದಾರೆ. ಶುರು ಮಾಡಲು "ಹೌದು" ಎಂದು ಬರೆಯಿರಿ. ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ STOP ಎಂದು ಬರೆಯಿರಿ.
+> ನಮಸ್ಕಾರ {{1}} ಅವರೇ, ನಾನು Health Reset Path ನಿಂದ ಸಾಥಿ, ನಿಮ್ಮ ಜೊತೆಗಾರ್ತಿ. ನಿಮ್ಮ ವೈದ್ಯರು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸಿದ್ದಾರೆ. ಶುರು ಮಾಡಲು "ಹೌದು" ಎಂದು ಬರೆಯಿರಿ. ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ STOP ಎಂದು ಬರೆಯಿರಿ.
 
 ## Notes
 - Kannada versions were written by AI: have a native speaker check them before submitting.

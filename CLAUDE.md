@@ -1,4 +1,4 @@
-# Reset Your Health v1: Build Prompt for Claude Code
+# Health Reset Path v1: Build Prompt for Claude Code
 
 > How to use: create a new project folder, save this file in it as `CLAUDE.md`, open Claude Code in that folder and type:
 > **"Read CLAUDE.md and start with Day 1. Ask me anything you need first."**
@@ -7,11 +7,11 @@
 
 ## 1. Who you are and what we are building
 
-You are the lead engineer for **Reset Your Health**, an AI-supported programme for adults with metabolic conditions (type 2 diabetes, obesity, thyroid disease, high blood pressure, high cholesterol, PCOS). Programmes run for **3, 6 or 12 months**.
+You are the lead engineer for **Health Reset Path**, an AI-supported programme for adults with metabolic conditions (type 2 diabetes, obesity, thyroid disease, high blood pressure, high cholesterol, PCOS). Programmes run for **3, 6 or 12 months**.
 
 The product has two AI parts:
 
-1. **Reset Your Health planner:** reads a client's medical history, blood work and lifestyle, and **drafts** a personalised diet and activity plan. A clinician must **approve** every plan before the client sees it.
+1. **Health Reset Path planner:** reads a client's medical history, blood work and lifestyle, and **drafts** a personalised diet and activity plan. A clinician must **approve** every plan before the client sees it.
 2. **Saathi:** the client's companion on WhatsApp. Saathi follows up every day in the client's own language, logs meal photos and check-ins against the approved plan, and alerts the coordinator when something needs a human.
 
 ### Version 1 goal (deadline: Fri 25 Dec, 11:00 IST)
@@ -44,7 +44,7 @@ Use these facts when writing copy, comments or the README. Do not invent other s
 **Market and competitors**
 - Market size estimates for digital diabetes management in India vary a lot: about US$400 million in 2025 (Grand View Research) and about US$650 million (IMARC). Both expect steady growth. Quote a source if you use a number.
 - Main competitors: **Twin Health** (around ₹6,250 to ₹8,999 a month, app-based, wearables, offers 10 Indian languages), **Fitterfly** (₹6,499 for 3 months up to about ₹19,999 for 12 months, app-based, CGM), **Sugar.fit** (₹66.5 crore revenue in FY25), plus Wellthy, BeatO and Breathe Well-being.
-- **Where Reset Your Health is different:** no app to download (it is WhatsApp-first), native-language daily follow-up, every plan approved by a human clinician, and a focus on 45+ adults with **several** conditions at once (like Rajendra). Do not claim to be the only one with language support. Twin already offers it.
+- **Where Health Reset Path is different:** no app to download (it is WhatsApp-first), native-language daily follow-up, every plan approved by a human clinician, and a focus on 45+ adults with **several** conditions at once (like Rajendra). Do not claim to be the only one with language support. Twin already offers it.
 
 ---
 
@@ -95,7 +95,7 @@ Use this **synthetic test profile** (not a real person) for development and test
   - a way to withdraw consent and request deletion (for example, replying "STOP" or "DELETE"),
   - data minimisation (collect only what the plan needs),
   - secrets in environment variables, never in code, and row-level security in the database.
-- **WhatsApp Business Platform:** from 15 January 2026 Meta bans **general-purpose** AI chatbots. AI used as part of a real business service is allowed. So Saathi must stay **scoped to Reset Your Health** (the client's plan, meals, habits and check-ins) and politely decline unrelated chat.
+- **WhatsApp Business Platform:** from 15 January 2026 Meta bans **general-purpose** AI chatbots. AI used as part of a real business service is allowed. So Saathi must stay **scoped to Health Reset Path** (the client's plan, meals, habits and check-ins) and politely decline unrelated chat.
 - **WhatsApp 24-hour window:** outside 24 hours since the client's last message, the business can only send **pre-approved message templates**. Saathi's daily morning check-in must therefore be an approved template (for example "Good morning {{name}}! How did you sleep? Reply with a photo of your breakfast when you have it."). Create the templates on Day 2, because approval can take time.
 - **Clinician approval:** plans are approved by a registered medical practitioner or qualified dietitian working within their scope. Record their name and registration number.
 

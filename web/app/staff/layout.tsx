@@ -11,7 +11,7 @@ const amaranth = Amaranth({ subsets: ["latin"], weight: ["400", "700"], variable
 const source = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "800"], variable: "--f-source" });
 
 export const metadata: Metadata = {
-  title: "Staff · Reset Your Health",
+  title: "Staff · Health Reset Path",
   robots: { index: false, follow: false },
 };
 

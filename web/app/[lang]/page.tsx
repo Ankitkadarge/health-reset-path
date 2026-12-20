@@ -7,7 +7,7 @@ import { CLIENT } from "@/lib/client-i18n";
 import { SignupForm } from "./SignupForm";
 
 function Lamp({ size = 28 }: { size?: number }) {
-  // Reset Your Health mark: a clay lamp.
+  // Health Reset Path mark: a clay lamp.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="lamp">
       <path className="lamp-flame" d="M16 3c3 4.5 4.6 7.4 4.6 10a4.6 4.6 0 0 1-9.2 0C11.4 10.4 13 7.5 16 3Z" />
@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <div className="wrap top-inner">
           <Link href={`/${lang}`} className="brand">
             <Lamp />
-            <span>Reset Your Health</span>
+            <span>Health Reset Path</span>
           </Link>
           <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
             {LANGS.map((l) => (
@@ -128,7 +128,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <div className="wrap">
           <p>{t.footer}</p>
           <p className="foot-small">
-            © Reset Your Health · <Link href={`/${lang}/privacy`}>{PRIVACY[lang].link}</Link> ·{" "}
+            © Health Reset Path · <Link href={`/${lang}/privacy`}>{PRIVACY[lang].link}</Link> ·{" "}
             <Link href={`/${lang}/login`}>{CLIENT[lang].loginLink}</Link>
           </p>
         </div>

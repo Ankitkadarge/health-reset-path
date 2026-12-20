@@ -18,7 +18,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "Last updated 20 December 2026.",
     back: "Back to the home page",
     sections: [
-      { h: "Who we are", p: ["Reset Your Health is a programme that helps adults follow a diet and activity plan approved by a clinician, with daily support from Saathi on WhatsApp."] },
+      { h: "Who we are", p: ["Health Reset Path is a programme that helps adults follow a diet and activity plan approved by a clinician, with daily support from Saathi on WhatsApp."] },
       { h: "What we collect", p: [
         "When you sign up: your name, WhatsApp number, language, age, the health conditions you tick, and a blood report if you choose to upload one.",
         "Later, only with you: your medicines, test results, daily routine, and the messages and meal photos you send Saathi.",
@@ -43,7 +43,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "अंतिम बदलाव 20 दिसंबर 2026।",
     back: "होम पेज पर वापस जाएँ",
     sections: [
-      { h: "हम कौन हैं", p: ["Reset Your Health एक कार्यक्रम है जो वयस्कों को डॉक्टर द्वारा मंज़ूर डाइट और व्यायाम योजना अपनाने में मदद करता है। WhatsApp पर साथी रोज़ आपका साथ देती है।"] },
+      { h: "हम कौन हैं", p: ["Health Reset Path एक कार्यक्रम है जो वयस्कों को डॉक्टर द्वारा मंज़ूर डाइट और व्यायाम योजना अपनाने में मदद करता है। WhatsApp पर साथी रोज़ आपका साथ देती है।"] },
       { h: "हम क्या जानकारी लेते हैं", p: [
         "साइन अप करते समय: आपका नाम, WhatsApp नंबर, भाषा, उम्र, आपके चुने हुए स्वास्थ्य मुद्दे, और अगर आप चाहें तो ब्लड रिपोर्ट।",
         "बाद में, सिर्फ़ आपसे बात करके: आपकी दवाइयाँ, जाँच के नतीजे, दिनचर्या, और साथी को भेजे गए संदेश और खाने की फ़ोटो।",
@@ -68,7 +68,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "ಕೊನೆಯ ಬದಲಾವಣೆ 20 ಡಿಸೆಂಬರ್ 2026.",
     back: "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
     sections: [
-      { h: "ನಾವು ಯಾರು", p: ["Reset Your Health ಒಂದು ಕಾರ್ಯಕ್ರಮ. ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ಪಾಲಿಸಲು ಇದು ವಯಸ್ಕರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. WhatsApp ನಲ್ಲಿ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಜೊತೆಗಿರುತ್ತಾಳೆ."] },
+      { h: "ನಾವು ಯಾರು", p: ["Health Reset Path ಒಂದು ಕಾರ್ಯಕ್ರಮ. ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ಪಾಲಿಸಲು ಇದು ವಯಸ್ಕರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. WhatsApp ನಲ್ಲಿ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಜೊತೆಗಿರುತ್ತಾಳೆ."] },
       { h: "ನಾವು ಯಾವ ಮಾಹಿತಿ ಪಡೆಯುತ್ತೇವೆ", p: [
         "ಸೇರುವಾಗ: ನಿಮ್ಮ ಹೆಸರು, WhatsApp ಸಂಖ್ಯೆ, ಭಾಷೆ, ವಯಸ್ಸು, ನೀವು ಆರಿಸಿದ ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗಳು, ಮತ್ತು ನೀವು ಬಯಸಿದರೆ ರಕ್ತ ಪರೀಕ್ಷೆಯ ವರದಿ.",
         "ನಂತರ, ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಿ ಮಾತ್ರ: ನಿಮ್ಮ ಔಷಧಿಗಳು, ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶಗಳು, ದಿನಚರಿ, ಮತ್ತು ಸಾಥಿಗೆ ಕಳುಹಿಸುವ ಸಂದೇಶಗಳು ಮತ್ತು ಊಟದ ಫೋಟೋಗಳು.",

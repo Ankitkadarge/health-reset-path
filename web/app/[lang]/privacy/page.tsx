@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">)
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: `${PRIVACY[lang].title} · Reset Your Health`,
+    title: `${PRIVACY[lang].title} · Health Reset Path`,
     alternates: { languages: Object.fromEntries(LANGS.map((l) => [l, `/${l}/privacy`])) },
   };
 }
@@ -21,7 +21,7 @@ export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) 
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <Link href={`/${lang}`} className="brand"><span>Reset Your Health</span></Link>
+          <Link href={`/${lang}`} className="brand"><span>Health Reset Path</span></Link>
           <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
             {LANGS.map((l) => (
               <Link key={l} href={`/${l}/privacy`} lang={l} hrefLang={l} aria-current={l === lang ? "page" : undefined}>
