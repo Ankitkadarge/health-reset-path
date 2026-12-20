@@ -154,6 +154,9 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 
+### Logo (20 Dec)
+- The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
+
 ### If time runs short, cut
 - Kannada (keep Hindi and English).
 - Meal-photo review (keep text check-ins).

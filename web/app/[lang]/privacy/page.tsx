@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LANGS, LANG_NAMES, isLang } from "@/lib/i18n";
 import { PRIVACY } from "@/lib/privacy";
+import { Brand } from "../Brand";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">): Promise<Metadata> {
   const { lang } = await params;
@@ -21,7 +22,7 @@ export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) 
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <Link href={`/${lang}`} className="brand"><span>Health Reset Path</span></Link>
+          <Brand lang={lang} />
           <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
             {LANGS.map((l) => (
               <Link key={l} href={`/${l}/privacy`} lang={l} hrefLang={l} aria-current={l === lang ? "page" : undefined}>

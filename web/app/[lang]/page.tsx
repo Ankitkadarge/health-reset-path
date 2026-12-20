@@ -13,19 +13,10 @@ import {
   type SourceKey,
 } from "@/lib/i18n";
 import { PRIVACY } from "@/lib/privacy";
+import { Brand } from "./Brand";
 
 // The programme card we suggest for most people (shown as "Recommended", never as "most popular").
 const RECOMMENDED_MONTHS = 6;
-
-function Lamp({ size = 28 }: { size?: number }) {
-  // Health Reset Path mark: a clay lamp.
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="lamp">
-      <path className="lamp-flame" d="M16 3c3 4.5 4.6 7.4 4.6 10a4.6 4.6 0 0 1-9.2 0C11.4 10.4 13 7.5 16 3Z" />
-      <path className="lamp-bowl" d="M3 18h26c-1.2 6-6.4 10-13 10S4.2 24 3 18Z" />
-    </svg>
-  );
-}
 
 // Small citation line under a fact. Citations stay in English on every language page.
 function Source({ k, label }: { k: SourceKey; label: string }) {
@@ -70,10 +61,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <Link href={`/${lang}`} className="brand">
-            <Lamp />
-            <span>Health Reset Path</span>
-          </Link>
+          <Brand lang={lang} />
           <nav className="langs" aria-label="Language / भाषा / ಭಾಷೆ">
             {LANGS.map((l) => (
               <Link key={l} href={`/${l}`} lang={l} hrefLang={l} aria-current={l === lang ? "page" : undefined}>
