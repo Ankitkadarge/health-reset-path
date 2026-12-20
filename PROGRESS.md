@@ -166,6 +166,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - Icons are drawn line art, not emoji, because emoji look different on every phone. Most come from Lucide (free ISC licence, notice in `web/THIRD_PARTY_NOTICES.md`); the scale, kadhai and salt shaker are our own. File: `web/app/[lang]/Icon.tsx`.
 - New text: the loop label in Hindi and Kannada (AI-written, add it to the native speaker check). The hero sentence is split into three parts; the words did not change.
 - Checked on a phone, a tablet and a computer in all three languages.
+- Second round (20 Dec, evening): icons on the 7 condition tags (new thyroid and "borderline sugar" drawings), a 4-box picture of the risks that make up metabolic syndrome, and icons on the India numbers, the 2 "why daily support" facts, the doctor note and the programme-length line. The 4 short risk labels reuse words already in each language.
 
 ### If time runs short, cut
 - Kannada (keep Hindi and English).

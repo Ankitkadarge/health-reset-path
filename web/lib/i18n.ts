@@ -65,6 +65,8 @@ export type Dict = {
   mets: {
     title: string;
     intro: string[];
+    // The 4 risks named in intro[0], as short labels under their pictures (same order: waist, sugar, BP, blood fats)
+    parts: [string, string, string, string];
     riskTitle: string;
     risk: Figure[];
     checkTitle: string;
@@ -166,6 +168,7 @@ const en: Dict = {
       "Metabolic syndrome is not one illness. It is a group of health risks that tend to come together: extra fat around the waist, high blood sugar, high blood pressure and unhealthy levels of fat in the blood.",
       "These risks are linked to insulin resistance, when the body does not respond well to its own insulin. Fat around the waist plays a big part.",
     ],
+    parts: ["Extra fat around the waist", "High blood sugar", "High blood pressure", "Unhealthy blood fats"],
     riskTitle: "Why it matters",
     risk: [
       { value: "About 2×", text: "People with metabolic syndrome are about twice as likely to develop heart disease." },
@@ -385,6 +388,7 @@ const hi: Dict = {
       "मेटाबॉलिक सिंड्रोम कोई एक बीमारी नहीं है। यह सेहत के कुछ ख़तरों का समूह है, जो अक्सर एक साथ होते हैं: कमर के आसपास ज़्यादा चर्बी, बढ़ी हुई शुगर, हाई ब्लड प्रेशर और ख़ून में चर्बी (कोलेस्ट्रॉल) की गड़बड़ी।",
       "ये ख़तरे इंसुलिन रेज़िस्टेंस से जुड़े हैं, यानी जब शरीर पर अपने ही इंसुलिन का ठीक से असर नहीं होता। कमर के आसपास की चर्बी इसमें बड़ी भूमिका निभाती है।",
     ],
+    parts: ["कमर के आसपास ज़्यादा चर्बी", "बढ़ी हुई शुगर", "हाई ब्लड प्रेशर", "ख़ून में चर्बी की गड़बड़ी"],
     riskTitle: "यह क्यों ज़रूरी है",
     risk: [
       { value: "लगभग 2 गुना", text: "मेटाबॉलिक सिंड्रोम वाले लोगों को दिल की बीमारी होने का ख़तरा लगभग दोगुना होता है।" },
@@ -604,6 +608,7 @@ const kn: Dict = {
       "ಮೆಟಬಾಲಿಕ್ ಸಿಂಡ್ರೋಮ್ ಒಂದೇ ಕಾಯಿಲೆ ಅಲ್ಲ. ಇದು ಸಾಮಾನ್ಯವಾಗಿ ಒಟ್ಟಿಗೆ ಬರುವ ಕೆಲವು ಆರೋಗ್ಯ ಅಪಾಯಗಳ ಗುಂಪು: ಸೊಂಟದ ಸುತ್ತ ಹೆಚ್ಚಿನ ಕೊಬ್ಬು, ಹೆಚ್ಚಿನ ರಕ್ತದ ಸಕ್ಕರೆ, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ ಮತ್ತು ರಕ್ತದಲ್ಲಿನ ಕೊಬ್ಬಿನ (ಕೊಲೆಸ್ಟ್ರಾಲ್) ಏರುಪೇರು.",
       "ಈ ಅಪಾಯಗಳು ಇನ್ಸುಲಿನ್ ರೆಸಿಸ್ಟೆನ್ಸ್‌ಗೆ ಸಂಬಂಧಿಸಿವೆ, ಅಂದರೆ ದೇಹವು ತನ್ನದೇ ಇನ್ಸುಲಿನ್‌ಗೆ ಸರಿಯಾಗಿ ಸ್ಪಂದಿಸದಿರುವುದು. ಸೊಂಟದ ಸುತ್ತಲಿನ ಕೊಬ್ಬು ಇದರಲ್ಲಿ ದೊಡ್ಡ ಪಾತ್ರ ವಹಿಸುತ್ತದೆ.",
     ],
+    parts: ["ಸೊಂಟದ ಸುತ್ತ ಹೆಚ್ಚಿನ ಕೊಬ್ಬು", "ಹೆಚ್ಚಿನ ರಕ್ತದ ಸಕ್ಕರೆ", "ಅಧಿಕ ರಕ್ತದೊತ್ತಡ", "ರಕ್ತದಲ್ಲಿನ ಕೊಬ್ಬಿನ ಏರುಪೇರು"],
     riskTitle: "ಇದು ಏಕೆ ಮುಖ್ಯ",
     risk: [
       { value: "ಸುಮಾರು 2 ಪಟ್ಟು", text: "ಮೆಟಬಾಲಿಕ್ ಸಿಂಡ್ರೋಮ್ ಇರುವವರಿಗೆ ಹೃದಯ ಕಾಯಿಲೆ ಬರುವ ಸಾಧ್ಯತೆ ಸುಮಾರು ಎರಡು ಪಟ್ಟು ಹೆಚ್ಚು." },

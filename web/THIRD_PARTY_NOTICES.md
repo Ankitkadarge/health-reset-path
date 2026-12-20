@@ -2,7 +2,7 @@
 
 The landing-page icons in `app/[lang]/Icon.tsx` are copied from Lucide (https://lucide.dev).
 The icons "lock" and "smartphone" come from Feather, which Lucide includes under the MIT licence.
-The "scale", "kadhai" and "salt" icons are our own.
+The "scale", "kadhai", "salt", "thyroid" and "sugarLevel" icons are our own.
 
 ## Lucide licence
 

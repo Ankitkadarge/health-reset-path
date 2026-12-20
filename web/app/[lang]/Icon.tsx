@@ -1,11 +1,12 @@
 // Line icons for the landing page, drawn on a 24px grid with round ends.
 // Most are from Lucide (https://lucide.dev, ISC licence; "lock" and "smartphone" come from
 // Feather, MIT licence). The licence texts are in web/THIRD_PARTY_NOTICES.md.
-// "scale", "kadhai" and "salt" are our own, drawn in the same style.
+// "scale", "kadhai", "salt", "thyroid" and "sugarLevel" are our own, drawn in the same style.
 //
 // Icons are decoration: the words beside each one say the same thing, so every icon is
 // hidden from screen readers. The same icon always means the same thing on the page
-// (drop = blood sugar, stethoscope = clinician, chat = Saathi, test tube = blood test).
+// (drop = blood sugar, drop with a wave = borderline sugar, stethoscope = clinician,
+// chat = Saathi, test tube = blood test, scale = weight).
 
 const SHAPES = {
   // How it works
@@ -130,6 +131,26 @@ const SHAPES = {
       <path d="M12 18h.01" />
     </>
   ),
+  months: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M16 2v3" />
+      <path d="M3 9h18" />
+      <path d="M8 2v3" />
+      <path d="M17 13h-6" />
+      <path d="M13 17H7" />
+      <path d="M7 13h.01" />
+      <path d="M17 17h.01" />
+    </>
+  ),
+  // One-way messages sent to everyone
+  broadcast: (
+    <>
+      <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+      <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />
+      <path d="M8 6v8" />
+    </>
+  ),
 
   // Health measures
   heart: (
@@ -139,6 +160,25 @@ const SHAPES = {
     </>
   ),
   sugar: <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" />,
+  // Our own: a drop with a wave in it, for prediabetes (sugar above normal, not yet diabetes)
+  sugarLevel: (
+    <>
+      <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" />
+      <path d="M7.5 16c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0" />
+    </>
+  ),
+  // Our own: the butterfly-shaped thyroid gland
+  thyroid: (
+    <path d="M10.5 13.5C10.5 10 8.5 4.5 6 4 4 3.6 3 6.5 3 10.5c0 5 1.8 9 4.5 9 1.8 0 3-1.2 3-2.7h3c0 1.5 1.2 2.7 3 2.7 2.7 0 4.5-4 4.5-9 0-4-1-6.9-3-6.5-2.5.5-4.5 6-4.5 9.5z" />
+  ),
+  // Women's health (PCOS)
+  female: (
+    <>
+      <path d="M12 15v7" />
+      <path d="M9 19h6" />
+      <circle cx="12" cy="9" r="6" />
+    </>
+  ),
   bloodTest: (
     <>
       <path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2" />

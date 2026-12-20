@@ -9,6 +9,7 @@ import {
   PROGRAMME_MONTHS,
   SOURCES,
   isLang,
+  type Condition,
   type Dict,
   type SourceKey,
 } from "@/lib/i18n";
@@ -21,13 +22,26 @@ const RECOMMENDED_MONTHS = 6;
 
 // One icon per list item, in the order the lists have in lib/i18n.ts (the same in every language).
 const HERO_ICONS: IconName[] = ["clinician", "chat"];
+const PART_ICONS: IconName[] = ["waist", "sugar", "pressure", "bloodTest"];
 const RISK_ICONS: IconName[] = ["heart", "sugar"];
+const INDIA_ICONS: IconName[] = ["sugar", "sugarLevel"];
 const CRITERIA_ICONS: IconName[] = ["bloodTest", "bloodTest", "pressure", "sugar"];
 const STEP_ICONS: IconName[] = ["form", "clinician", "chat", "adjust"];
+const FACT_ICONS: IconName[] = ["pill", "broadcast"];
 const WHY_ICONS: IconName[] = ["twoWay", "person", "language", "team"];
 const GOAL_ICONS: IconName[] = ["walk", "scale", "fibre", "kadhai", "salt", "fish", "noSmoking"];
 const SAFETY_ICONS: IconName[] = ["approved", "pill", "call", "lock"];
 const INCLUDES_ICONS: IconName[] = ["approved", "chat", "calendar", "team", "bloodTest"];
+type ShownCondition = Exclude<Condition, "other">;
+const CONDITION_ICONS: Record<ShownCondition, IconName> = {
+  type2_diabetes: "sugar",
+  prediabetes: "sugarLevel",
+  obesity: "scale",
+  thyroid: "thyroid",
+  high_bp: "pressure",
+  high_cholesterol: "bloodTest",
+  pcos: "female",
+};
 
 // Small citation line under a fact. Citations stay in English on every language page.
 function Source({ k, label }: { k: SourceKey; label: string }) {
@@ -170,10 +184,18 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           <div className="wrap mets">
             <div className="mets-intro">
               <h2 id="mets-title">{t.mets.title}</h2>
-              {t.mets.intro.map((p, i) => (
-                <p key={i} className={i === 0 ? "section-intro" : undefined}>
-                  {p}
-                </p>
+              <p className="section-intro">{t.mets.intro[0]}</p>
+              {/* The 4 risks the sentence above names, as pictures. Screen readers already heard them. */}
+              <ul className="mets-parts" aria-hidden="true">
+                {t.mets.parts.map((label, i) => (
+                  <li key={i}>
+                    <Icon name={PART_ICONS[i]} />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
+              {t.mets.intro.slice(1).map((p, i) => (
+                <p key={i}>{p}</p>
               ))}
             </div>
 
@@ -193,12 +215,15 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               </p>
               <p className="criteria-label">{t.mets.plusLabel}</p>
               <IconList items={t.mets.plus} icons={CRITERIA_ICONS} className="criteria-list" />
-              <p className="note-box">{t.mets.note}</p>
+              <p className="note-box">
+                <Icon name="clinician" />
+                <span>{t.mets.note}</span>
+              </p>
             </div>
 
             <div className="mets-india">
               <h3 className="mini-title">{t.mets.indiaTitle}</h3>
-              <Figures items={t.mets.india} />
+              <Figures items={t.mets.india} icons={INDIA_ICONS} />
               <Source k="indiab" label={t.sourceLabel} />
             </div>
           </div>
@@ -238,6 +263,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <ul className="why-facts">
               {t.why.facts.map((f, i) => (
                 <li key={i}>
+                  <Icon name={FACT_ICONS[i]} />
                   <h3>{f.title}</h3>
                   <p>{f.body}</p>
                   <Source k={f.source} label={t.sourceLabel} />
@@ -280,15 +306,21 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <div>
               <h2 id="who-title">{t.who.title}</h2>
               <ul className="tags">
-                {CONDITIONS.filter((c) => c !== "other").map((c) => (
-                  <li key={c}>{t.conditions[c]}</li>
+                {CONDITIONS.filter((c): c is ShownCondition => c !== "other").map((c) => (
+                  <li key={c}>
+                    <Icon name={CONDITION_ICONS[c]} />
+                    {t.conditions[c]}
+                  </li>
                 ))}
               </ul>
             </div>
             <div className="who-notes">
               <p>{t.who.note}</p>
-              <p>
-                {t.who.programme} <a href="#join">{t.who.programmeLink}</a>
+              <p className="who-programme">
+                <Icon name="months" />
+                <span>
+                  {t.who.programme} <a href="#join">{t.who.programmeLink}</a>
+                </span>
               </p>
             </div>
           </div>
