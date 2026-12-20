@@ -1,6 +1,6 @@
 "use client";
 // Sign-in gate for staff pages. Sign-in is by a one-time email link: no passwords.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -14,6 +14,8 @@ type State =
 
 export function StaffShell({ children }: { children: (me: Me, session: Session) => ReactNode }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const waiting = useRef(false); // true while showing the sign-in box
+  useEffect(() => { waiting.current = state.kind === "signed-out"; }, [state.kind]);
 
   useEffect(() => {
     const sb = supabaseBrowser();
@@ -31,15 +33,19 @@ export function StaffShell({ children }: { children: (me: Me, session: Session) 
       else if (event === "TOKEN_REFRESHED" && session)
         setState((s) => (s.kind === "ready" ? { ...s, session } : s));
     });
-    // The email link opens in a NEW tab. When that tab signs in, it saves the sign-in in this browser;
-    // this tab hears about it here and switches to the staff page too.
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "ryh-staff") sb.auth.getSession().then(({ data }) => load(data.session));
-    };
+    // The email link opens in a NEW tab, which saves the sign-in in this browser.
+    // This waiting tab reloads when it notices that (another tab wrote it, or you came back to this tab).
+    const signedInElsewhere = () => Object.keys(localStorage).some((k) => k.startsWith("ryh-staff") && localStorage.getItem(k)?.includes("access_token"));
+    const check = () => { if (alive && document.visibilityState === "visible" && waiting.current && signedInElsewhere()) location.reload(); };
+    const onStorage = (e: StorageEvent) => { if (e.key?.startsWith("ryh-staff")) check(); };
     window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
     return () => {
       alive = false;
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
       sub.subscription.unsubscribe();
     };
   }, []);
