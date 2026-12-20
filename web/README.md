@@ -17,6 +17,21 @@ A person with metabolic conditions enrols on the website, the **planner** drafts
 | `/api/cron/daily` | Vercel Cron | The daily round at 07:00 India time (see below) |
 | `/api/whatsapp`, `/api/twilio` | Meta / Twilio | WhatsApp channel. Switched off for now; the code is ready |
 
+## On the home screen
+
+The site can be added to a phone's home screen and opens like an app, with no app store. Chrome on Android offers "Install"; iPhone and iPad use Share, then "Add to Home Screen". It opens without the browser bar.
+
+- Manifests:
+  - `app/[lang]/manifest.webmanifest/route.ts` is for clients. It opens `/{lang}/app`, with the label "Health Reset".
+  - `app/staff/manifest.webmanifest/route.ts` is for the care team. It opens `/staff`, with the label "HRP Staff".
+- Icons are in `public/icons/`, made from the logo on white, and listed in `lib/app-icons.ts`. The "maskable" one keeps the whole logo inside the circle that Android may crop to.
+- `app/[lang]/app/InstallCard.tsx` is the "Add to home screen" card in the client app, shown on phones and tablets only:
+  - Android: one button, when the browser offers to install.
+  - iPhone and iPad: 3 steps.
+  - It hides when the app is opened from the home screen, once it is added, and for 14 days after "Not now".
+- On iPhone the home-screen app keeps its own sign-in, so clients log in once more after adding it.
+- There is no service worker, so the app needs the internet, as the website does. Offline use and push reminders would need one.
+
 ## The AI agents
 
 1. **Planner** (`lib/planner/draft.ts`): drafts the first plan from the intake: a 7-day Indian meal plan in household measures, a gentle activity plan, 3 to 5 daily habits, medicine reminders *as prescribed*, a weekly target, and a "for the clinician" section (risks, assumptions, guidance used, questions). Automatic safety checks run on every draft (`checks.ts`).

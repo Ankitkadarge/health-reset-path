@@ -27,6 +27,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: t.meta.title,
     description: t.meta.description,
     alternates: { languages: Object.fromEntries(LANGS.map((l) => [l, `/${l}`])) },
+    // Lets phones keep the app on the home screen (see manifest.webmanifest/route.ts).
+    manifest: `/${lang}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "Health Reset", statusBarStyle: "default" },
   };
 }
 

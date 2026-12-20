@@ -147,7 +147,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - Hindi and Kannada text: AI-written, needs a native speaker.
 
 ### Founder to-dos
-1. Supabase: turn off "Confirm email" (or add SMTP) so new clients can sign up. Add `https://health-reset-path.vercel.app/**` to Redirect URLs.
+1. Supabase: ~~turn off "Confirm email"~~ done on 20 Dec, after sign-ups hit Supabase's built-in email limit. Before real launch, set up your own email sender (SMTP) and turn "Confirm email" back on. Add `https://health-reset-path.vercel.app/**` to Redirect URLs.
 2. ~~Vercel: add `CRON_SECRET`~~ Done (random value, production only).
 3. `/staff`: close the old test urgent alert on Rajendra (TEST).
 4. Supabase security advisor: `private.bot_keys` and `private.seen_messages` have row-level security off. Nobody outside the server can reach them, but turning it on is tidy: `ALTER TABLE "private"."bot_keys" ENABLE ROW LEVEL SECURITY; ALTER TABLE "private"."seen_messages" ENABLE ROW LEVEL SECURITY;`
@@ -168,7 +168,20 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - Checked on a phone, a tablet and a computer in all three languages.
 - Second round (20 Dec, evening, live): icons on the 7 condition tags (new thyroid and "borderline sugar" drawings), a 4-box picture of the risks that make up metabolic syndrome, and icons on the India numbers, the 2 "why daily support" facts, the doctor note and the programme-length line. The 4 short risk labels reuse words already in each language.
 
+### Care team (20 Dec)
+- A registered clinician is now on the staff list, so plans can be approved at `/staff`. The founder's own account became a coordinator, because only a clinician with a registration number can approve.
+
+### Home-screen app (20 Dec, on the branch, not live yet)
+- A client who closed the tab had to find the link again. Now the site can be **added to the phone's home screen** and opens like an app, without the browser bar, straight at their own page (`/{lang}/app`). The label under the icon is "Health Reset". No app store, nothing to download.
+- The care team can add `/staff` the same way. It gets its own icon labelled "HRP Staff" that opens the staff home.
+- The client app shows an **"Add to home screen" card** at the top on phones and tablets. On Android, one button opens the browser's own install box. On iPhone and iPad, 3 short steps show where Safari keeps "Add to Home Screen", with small drawings of the buttons. The card hides when the app is opened from the home screen, once it is added, and for 14 days after "Not now".
+- On iPhone the home-screen app keeps its own sign-in: clients log in once more after adding it. The card says so.
+- Checked: Chromium finds no installability problems on `/hi/app`, `/en/app`, `/kn/app` and `/staff`. The card was checked on an iPhone and an Android phone (emulated) in all three languages, including the button, "Not now" and "Added". It stays hidden on computers.
+- New text in Hindi and Kannada (the card): AI-written, add it to the native-speaker check.
+- Not built: offline use and push reminders. Both need a service worker, and push on iPhone works only from the home-screen app. This is a good next step for Saathi's daily reminders.
+
 ### If time runs short, cut
+- The "Add to home screen" card (the site can still be added from the browser menu).
 - Kannada (keep Hindi and English).
 - Meal-photo review (keep text check-ins).
 - Monthly reviews after day 30 (keep day 7, 15, 30 and the client's "My plan isn't working").

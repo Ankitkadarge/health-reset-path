@@ -15,6 +15,7 @@ import { TodayCard, type TodayDone } from "./TodayCard";
 import { SaathiChat } from "./SaathiChat";
 import { ProgressCard, type ReviewRow } from "./ProgressCard";
 import { PlanChangeForm } from "./PlanChangeForm";
+import { InstallCard } from "./InstallCard";
 import { openerAction } from "./actions";
 
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
@@ -107,6 +108,8 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         </div>
         <button className="link-button" onClick={logout}>{a.logout}</button>
       </div>
+
+      <InstallCard t={app.install} />
 
       {!signup ? (
         <section className="card join-card">

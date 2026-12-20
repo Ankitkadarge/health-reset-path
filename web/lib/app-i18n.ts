@@ -23,6 +23,14 @@ export type AppDict = {
   notWorkingDone: string; notWorkingBusy: string; notWorkingPick: string; cancel: string;
   reasons: Record<Reason, string>;
   detailsAndChoices: string;
+  // "Add to home screen" card. The home-screen label is "Health Reset" (short_name in the manifest).
+  // The quoted menu names are what phones set to English show; the icons help when the phone is in another language.
+  install: {
+    title: string; text: string; button: string;
+    ios: [string, string, string]; // {share} {more} {add}: iPhone and iPad
+    menu: [string, string, string]; // {menu}: Android browsers that don't offer the button
+    notNow: string; done: string; ok: string;
+  };
 };
 
 const en: AppDict = {
@@ -56,6 +64,24 @@ const en: AppDict = {
   cancel: "Cancel",
   reasons: { time: "No time", work: "Work", family_meals: "Family meals", eating_out: "Eating out", travel: "Travel", social: "Guests or functions", taste: "Don't like the food", hunger: "Still hungry", cost: "Cost", health: "Health problem", mood: "Stress or low mood", knowledge: "Not sure what to do", other: "Something else" },
   detailsAndChoices: "Your details and choices",
+  install: {
+    title: "Keep the app on your home screen",
+    text: "Next time, open it with one tap, like any other app. No app store needed.",
+    button: "Add to home screen",
+    ios: [
+      "Tap the Share button {share}. In Safari it may be under the three-dot button {more}.",
+      "Choose {add} “Add to Home Screen”, then tap “Add”.",
+      "Open Health Reset from your home screen and log in once.",
+    ],
+    menu: [
+      "Open the browser menu {menu}.",
+      "Choose “Add to Home screen” or “Install app”.",
+      "Open Health Reset from your home screen.",
+    ],
+    notNow: "Not now",
+    done: "Added. Look for Health Reset on your home screen.",
+    ok: "OK",
+  },
 };
 
 const hi: AppDict = {
@@ -89,6 +115,24 @@ const hi: AppDict = {
   cancel: "रहने दें",
   reasons: { time: "समय नहीं", work: "काम", family_meals: "घर का खाना", eating_out: "बाहर खाना", travel: "सफ़र", social: "मेहमान या समारोह", taste: "स्वाद पसंद नहीं", hunger: "भूख रह जाती है", cost: "ख़र्च", health: "तबियत", mood: "तनाव या मन उदास", knowledge: "समझ नहीं आता क्या करें", other: "कुछ और" },
   detailsAndChoices: "आपकी जानकारी और विकल्प",
+  install: {
+    title: "ऐप को अपनी होम स्क्रीन पर रखें",
+    text: "अगली बार किसी भी ऐप की तरह एक टैप में खोलें। ऐप स्टोर की ज़रूरत नहीं।",
+    button: "होम स्क्रीन पर जोड़ें",
+    ios: [
+      "शेयर बटन {share} दबाएँ। Safari में यह तीन बिंदु वाले बटन {more} के अंदर हो सकता है।",
+      "{add} “Add to Home Screen” चुनें, फिर “Add” दबाएँ।",
+      "होम स्क्रीन से Health Reset खोलें और एक बार लॉग इन करें।",
+    ],
+    menu: [
+      "ब्राउज़र का मेनू {menu} खोलें।",
+      "“Add to Home screen” या “Install app” चुनें।",
+      "होम स्क्रीन से Health Reset खोलें।",
+    ],
+    notNow: "अभी नहीं",
+    done: "जुड़ गया। अपनी होम स्क्रीन पर Health Reset देखें।",
+    ok: "ठीक है",
+  },
 };
 
 const kn: AppDict = {
@@ -122,6 +166,24 @@ const kn: AppDict = {
   cancel: "ಬೇಡ",
   reasons: { time: "ಸಮಯವಿಲ್ಲ", work: "ಕೆಲಸ", family_meals: "ಮನೆಯ ಊಟ", eating_out: "ಹೊರಗೆ ಊಟ", travel: "ಪ್ರಯಾಣ", social: "ಅತಿಥಿಗಳು ಅಥವಾ ಸಮಾರಂಭ", taste: "ರುಚಿ ಇಷ್ಟವಿಲ್ಲ", hunger: "ಹಸಿವು ಉಳಿಯುತ್ತದೆ", cost: "ಖರ್ಚು", health: "ಆರೋಗ್ಯ ತೊಂದರೆ", mood: "ಒತ್ತಡ ಅಥವಾ ಬೇಸರ", knowledge: "ಏನು ಮಾಡಬೇಕು ಗೊತ್ತಿಲ್ಲ", other: "ಬೇರೆ ಏನಾದರೂ" },
   detailsAndChoices: "ನಿಮ್ಮ ವಿವರಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳು",
+  install: {
+    title: "ಆಪ್ ಅನ್ನು ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಇರಿಸಿ",
+    text: "ಮುಂದಿನ ಸಲ ಬೇರೆ ಆಪ್‌ಗಳಂತೆ ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. ಆಪ್ ಸ್ಟೋರ್ ಬೇಕಿಲ್ಲ.",
+    button: "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ",
+    ios: [
+      "ಶೇರ್ ಬಟನ್ {share} ಒತ್ತಿ. Safari ಯಲ್ಲಿ ಇದು ಮೂರು ಚುಕ್ಕೆಗಳ ಬಟನ್ {more} ಒಳಗೆ ಇರಬಹುದು.",
+      "{add} “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ, ನಂತರ “Add” ಒತ್ತಿ.",
+      "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ Health Reset ತೆರೆಯಿರಿ ಮತ್ತು ಒಮ್ಮೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ.",
+    ],
+    menu: [
+      "ಬ್ರೌಸರ್ ಮೆನು {menu} ತೆರೆಯಿರಿ.",
+      "“Add to Home screen” ಅಥವಾ “Install app” ಆಯ್ಕೆಮಾಡಿ.",
+      "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ Health Reset ತೆರೆಯಿರಿ.",
+    ],
+    notNow: "ಈಗ ಬೇಡ",
+    done: "ಸೇರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ Health Reset ನೋಡಿ.",
+    ok: "ಸರಿ",
+  },
 };
 
 export const APP: Record<Lang, AppDict> = { en, hi, kn };

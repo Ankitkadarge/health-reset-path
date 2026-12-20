@@ -1,5 +1,8 @@
 /* The client app (/app): chat first, tabs for today, plan and progress. Tokens only. */
 .programme-day { margin: var(--s-5) 0 0; color: var(--gray-60); font-size: 14px; line-height: 20px; }
+/* The programme day sits under the greeting it belongs to, with the space below the pair. */
+.client-top { margin-bottom: var(--s-20); }
+.client-top h1 { margin-bottom: 0; }
 
 .app-tabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--s-20); background: var(--white); box-shadow: var(--ring-hairline); }
 .app-tab { min-height: 48px; padding: var(--s-10) var(--s-5); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gray-70); font: 600 16px/20px var(--font-body); cursor: pointer; transition: var(--t-base); }
@@ -50,3 +53,13 @@
 .client-more summary { font-weight: 600; cursor: pointer; }
 .client-more[open] summary { margin-bottom: var(--s-15); }
 .join-card .button { margin-top: var(--s-10); }
+
+/* "Add to home screen" card (InstallCard.tsx). The app icon has round corners, the way phones show it. */
+.account .card.install-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-15); align-items: start; padding: var(--s-20); font-size: 16px; line-height: 24px; }
+.install-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: var(--ring-hairline); }
+.install-card h2 { margin: 0 0 var(--s-5); font-size: 20px; line-height: 26px; }
+.install-card p { margin: 0; }
+.install-steps { margin: var(--s-10) 0 0; padding-left: var(--s-20); display: grid; gap: var(--s-5); }
+.install-steps .icon-inline { width: 20px; height: 20px; margin: 0 2px; vertical-align: -4px; color: inherit; }
+.install-actions { display: flex; flex-wrap: wrap; gap: var(--s-20); align-items: center; margin-top: var(--s-15); }
+.install-done { font-weight: 600; }

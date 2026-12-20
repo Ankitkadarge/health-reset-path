@@ -1,7 +1,7 @@
 // Staff pages: sign-up list, intake, plan drafts and clinician approval.
 // Hidden from search engines. Every piece of data is protected by the database
 // rules, not by this page: someone who is not on the staff list sees nothing.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amaranth, Source_Sans_3 } from "next/font/google";
 import "../tokens.css";
 import "../globals.css";
@@ -13,7 +13,12 @@ const source = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "800"]
 export const metadata: Metadata = {
   title: "Staff · Health Reset Path",
   robots: { index: false, follow: false },
+  // Staff can keep these pages on a home screen as their own app (see manifest.webmanifest/route.ts).
+  manifest: "/staff/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "HRP Staff", statusBarStyle: "black" },
 };
+
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   // The site's font lists also name the Hindi and Kannada fonts. Staff pages are English only,

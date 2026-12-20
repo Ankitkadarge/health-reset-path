@@ -1,4 +1,4 @@
-// Line icons for the landing page, drawn on a 24px grid with round ends.
+// Line icons for the landing page and the client app, drawn on a 24px grid with round ends.
 // Most are from Lucide (https://lucide.dev, ISC licence; "lock" and "smartphone" come from
 // Feather, MIT licence). The licence texts are in web/THIRD_PARTY_NOTICES.md.
 // "scale", "kadhai", "salt", "thyroid" and "sugarLevel" are our own, drawn in the same style.
@@ -266,6 +266,35 @@ const SHAPES = {
       <path d="M21 12a1 1 0 0 1 1 1v2a1 1 0 0 1-.5.866" />
       <path d="M22 8c0-2.5-2-2.5-2-5" />
       <path d="M7 12v4" />
+    </>
+  ),
+  // "Add to home screen" steps in the client app: the phone's own buttons, so people can spot them
+  share: (
+    <>
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <polyline points="16 6 12 2 8 6" />
+      <line x1="12" x2="12" y1="2" y2="15" />
+    </>
+  ),
+  addSquare: (
+    <>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M8 12h8" />
+      <path d="M12 8v8" />
+    </>
+  ),
+  moreDots: (
+    <>
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+      <circle cx="5" cy="12" r="1" />
+    </>
+  ),
+  menuDots: (
+    <>
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="19" r="1" />
     </>
   ),
 };
