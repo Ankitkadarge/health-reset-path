@@ -27,7 +27,7 @@ export type AppDict = {
   // The quoted menu names are what phones set to English show; the icons help when the phone is in another language.
   install: {
     title: string; text: string; button: string;
-    ios: [string, string, string]; // {share} {more} {add}: iPhone and iPad
+    ios: [string, string, string]; // {share} {page} {more} {add}: iPhone and iPad (Share moved into {page} on iOS 27, {more} on iOS 26)
     menu: [string, string, string]; // {menu}: Android browsers that don't offer the button
     notNow: string; done: string; ok: string;
   };
@@ -77,8 +77,8 @@ const en: AppDict = {
     text: "Next time, open it with one tap, like any other app. No app store needed.",
     button: "Add to home screen",
     ios: [
-      "Tap the Share button {share}. In Safari it may be under the three-dot button {more}.",
-      "Choose {add} “Add to Home Screen”, then tap “Add”.",
+      "Tap the Share button {share}. If you can't see it, tap {page} at the left of the web address, or the three-dot button {more}, then “Share”.",
+      "Choose {add} “Add to Home Screen” (scroll down if you don't see it), then tap “Add”.",
       "Open Health Reset from your home screen and log in once.",
     ],
     menu: [
@@ -142,8 +142,8 @@ const hi: AppDict = {
     text: "अगली बार किसी भी ऐप की तरह एक टैप में खोलें। ऐप स्टोर की ज़रूरत नहीं।",
     button: "होम स्क्रीन पर जोड़ें",
     ios: [
-      "शेयर बटन {share} दबाएँ। Safari में यह तीन बिंदु वाले बटन {more} के अंदर हो सकता है।",
-      "{add} “Add to Home Screen” चुनें, फिर “Add” दबाएँ।",
+      "शेयर बटन {share} दबाएँ। अगर यह न दिखे, तो वेब पते के बाईं ओर {page} या तीन बिंदु वाला बटन {more} दबाएँ, फिर “Share” चुनें।",
+      "{add} “Add to Home Screen” चुनें (न दिखे तो नीचे स्क्रॉल करें), फिर “Add” दबाएँ।",
       "होम स्क्रीन से Health Reset खोलें और एक बार लॉग इन करें।",
     ],
     menu: [
@@ -207,8 +207,8 @@ const kn: AppDict = {
     text: "ಮುಂದಿನ ಸಲ ಬೇರೆ ಆಪ್‌ಗಳಂತೆ ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. ಆಪ್ ಸ್ಟೋರ್ ಬೇಕಿಲ್ಲ.",
     button: "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ",
     ios: [
-      "ಶೇರ್ ಬಟನ್ {share} ಒತ್ತಿ. Safari ಯಲ್ಲಿ ಇದು ಮೂರು ಚುಕ್ಕೆಗಳ ಬಟನ್ {more} ಒಳಗೆ ಇರಬಹುದು.",
-      "{add} “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ, ನಂತರ “Add” ಒತ್ತಿ.",
+      "ಶೇರ್ ಬಟನ್ {share} ಒತ್ತಿ. ಅದು ಕಾಣದಿದ್ದರೆ, ವೆಬ್ ವಿಳಾಸದ ಎಡಭಾಗದಲ್ಲಿರುವ {page} ಅಥವಾ ಮೂರು ಚುಕ್ಕೆಗಳ ಬಟನ್ {more} ಒತ್ತಿ, ನಂತರ “Share” ಆಯ್ಕೆಮಾಡಿ.",
+      "{add} “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ (ಕಾಣದಿದ್ದರೆ ಕೆಳಗೆ ಸ್ಕ್ರೋಲ್ ಮಾಡಿ), ನಂತರ “Add” ಒತ್ತಿ.",
       "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ Health Reset ತೆರೆಯಿರಿ ಮತ್ತು ಒಮ್ಮೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ.",
     ],
     menu: [

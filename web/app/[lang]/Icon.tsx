@@ -297,6 +297,15 @@ const SHAPES = {
       <circle cx="12" cy="19" r="1" />
     </>
   ),
+  // Safari's page menu at the left of the web address on newer iPhones (iOS 27): Share moved in there.
+  // Our own drawing: three lines, the last one shorter, like the button itself.
+  pageMenu: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h11" />
+    </>
+  ),
   // Saathi's phone reminders
   bell: (
     <>

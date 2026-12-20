@@ -66,11 +66,11 @@ function showing(): boolean {
 export const useInstallCardShowing = () => useSyncExternalStore(subscribe, showing, () => false);
 
 // "{share}" and the like become small drawings of the phone's own buttons. The words beside them say the same.
-const BUTTONS: Record<string, IconName> = { share: "share", more: "moreDots", add: "addSquare", menu: "menuDots" };
+const BUTTONS: Record<string, IconName> = { share: "share", page: "pageMenu", more: "moreDots", add: "addSquare", menu: "menuDots" };
 function Step({ text }: { text: string }) {
   return (
     <>
-      {text.split(/\{(share|more|add|menu)\}/).map((part, i) =>
+      {text.split(/\{(share|page|more|add|menu)\}/).map((part, i) =>
         i % 2 ? <Icon key={i} name={BUTTONS[part]} className="icon-inline" /> : <Fragment key={i}>{part}</Fragment>,
       )}
     </>

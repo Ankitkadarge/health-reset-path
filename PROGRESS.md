@@ -178,7 +178,8 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - The client app shows an **"Add to home screen" card** at the top on phones and tablets. On Android, one button opens the browser's own install box. On iPhone and iPad, 3 short steps show where Safari keeps "Add to Home Screen", with small drawings of the buttons. The card hides when the app is opened from the home screen, once it is added, and for 14 days after "Not now".
 - On iPhone the home-screen app keeps its own sign-in: clients log in once more after adding it. The card says so.
 - Checked: Chromium finds no installability problems on `/hi/app`, `/en/app`, `/kn/app` and `/staff`. The card was checked on an iPhone and an Android phone (emulated) in all three languages, including the button, "Not now" and "Added". It stays hidden on computers.
-- New text in Hindi and Kannada (the card): AI-written, add it to the native-speaker check.
+- Fixed on 20 Dec, after the founder tried it on an iPhone: newer iPhones (iOS 27) moved Safari's Share into the menu at the left of the web address (≡), so the card's steps did not match. Step 1 now names that button, with a small drawing of it, and also the three-dot button from iOS 26. Step 2 says to scroll down if “Add to Home Screen” is not in view. Checked on an emulated iPhone in all three languages; the Android and computer cases are unchanged.
+- New text in Hindi and Kannada (the card, including the new step 1 and 2): AI-written, add it to the native-speaker check.
 - Not built: offline use. (Push reminders came next: see below.)
 
 ### Phone reminders from Saathi (20 Dec, live)
