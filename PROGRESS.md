@@ -171,7 +171,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 ### Care team (20 Dec)
 - A registered clinician is now on the staff list, so plans can be approved at `/staff`. The founder's own account became a coordinator, because only a clinician with a registration number can approve.
 
-### Home-screen app (20 Dec, on the branch, not live yet)
+### Home-screen app (20 Dec, live)
 - A client who closed the tab had to find the link again. Now the site can be **added to the phone's home screen** and opens like an app, without the browser bar, straight at their own page (`/{lang}/app`). The label under the icon is "Health Reset". No app store, nothing to download.
 - The care team can add `/staff` the same way. It gets its own icon labelled "HRP Staff" that opens the staff home.
 - The client app shows an **"Add to home screen" card** at the top on phones and tablets. On Android, one button opens the browser's own install box. On iPhone and iPad, 3 short steps show where Safari keeps "Add to Home Screen", with small drawings of the buttons. The card hides when the app is opened from the home screen, once it is added, and for 14 days after "Not now".
