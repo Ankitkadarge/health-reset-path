@@ -14,7 +14,7 @@ export type InboundMessage = {
   getImage?: () => Promise<{ mime: string; base64: string } | null>;
 };
 
-type Ctx = { signup_id: string; name: string; language: string; status: string; urgent_open: boolean; plan: unknown | null; recent: { direction: "in" | "out"; body: string }[] };
+export type Ctx = { signup_id: string; name: string; language: string; status: string; urgent_open: boolean; plan: unknown | null; recent: { direction: "in" | "out"; body: string }[] };
 
 const UNSUPPORTED: Record<string, string> = {
   hi: "साथी अभी सिर्फ़ लिखे हुए संदेश और फ़ोटो पढ़ सकती है। 🙏",
@@ -34,28 +34,37 @@ export async function handleInbound(m: InboundMessage) {
 
   const { data: fresh, error: claimErr } = await db.rpc("saathi_claim", { p_key: key, p_wa_message_id: m.id });
   if (claimErr) throw new Error(claimErr.message);
-  if (!fresh) return; // Meta sent this one before
+  if (!fresh) return; // sent to us before
 
   const { data, error } = await db.rpc("saathi_context", { p_key: key, p_phone: m.from });
   if (error) throw new Error(error.message);
   const ctx = data as Ctx | null;
   if (!ctx) { console.log(`Ignored a message from a number that has not signed up (ends ${m.from.slice(-4)})`); return; }
+
+  let image: Incoming["image"] | null = null;
+  if (m.type === "image" && m.getImage) image = await m.getImage();
+  const out = await saathiTurn(ctx, { text: m.text, image, kind: m.type, wa_message_id: m.id });
+  const sent = await sendText(m.from, out.reply);
+  if (!sent.ok) console.error("WhatsApp send failed:", sent.error);
+}
+
+/** One turn with Saathi, from any channel (WhatsApp or the web chat): decide the reply, save everything, return the reply.
+ *  Everything is saved BEFORE the reply goes out, so an urgent alert is on the staff page even if sending fails. */
+export async function saathiTurn(
+  ctx: Ctx,
+  m: { text: string; image?: Incoming["image"] | null; kind: string; wa_message_id?: string },
+): Promise<{ reply: string; kind: string }> {
+  const key = process.env.SAATHI_BOT_KEY!;
+  const db = supabasePublic();
   const lang = ["hi", "kn", "en"].includes(ctx.language) ? ctx.language : "en";
-
-  const text = m.text;
-  let incoming: Incoming | null = null;
-  if (m.type === "image" && m.getImage) {
-    const image = await m.getImage();
-    incoming = image ? { text, image } : { text };
-  } else if (text) incoming = { text };
-
+  const text = m.text.trim();
+  const incoming: Incoming | null = m.image ? { text, image: m.image } : text ? { text } : null;
   const record = (p: object) => db.rpc("saathi_record", { p_key: key, p_signup_id: ctx.signup_id, p }).then(({ error: e }) => { if (e) console.error("Could not save:", e.message); });
-  const inMsg = { direction: "in", body: (text || `[${m.type}]`).slice(0, 4096), kind: m.type, wa_message_id: m.id };
+  const inMsg = { direction: "in", body: (text || (m.image ? "[photo]" : `[${m.kind}]`)).slice(0, 4096), kind: m.kind, wa_message_id: m.wa_message_id ?? null };
 
   if (!incoming) {
     await record({ messages: [inMsg, { direction: "out", body: UNSUPPORTED[lang], kind: "unsupported" }], client_spoke: true });
-    await sendText(m.from, UNSUPPORTED[lang]);
-    return;
+    return { reply: UNSUPPORTED[lang], kind: "unsupported" };
   }
 
   let out;
@@ -74,12 +83,10 @@ export async function handleInbound(m: InboundMessage) {
     console.error("Saathi AI failed:", e instanceof Error ? e.message : e);
     await record({ messages: [inMsg, { direction: "out", body: TROUBLE[lang], kind: "error" }], client_spoke: true,
       alert: { severity: "review", reason: "Saathi could not reply (AI error). Please answer this client.", message_excerpt: text.slice(0, 200) } });
-    await sendText(m.from, TROUBLE[lang]);
-    return;
+    return { reply: TROUBLE[lang], kind: "error" };
   }
 
   const e = out.effects;
-  // Save first (so an urgent alert is on the staff page even if sending fails), then reply.
   await record({
     messages: [inMsg, { direction: "out", body: out.reply, kind: out.kind }],
     client_spoke: true,
@@ -91,7 +98,6 @@ export async function handleInbound(m: InboundMessage) {
     ...(e.consent === "withdrawn" && { status: "opted_out" }),
     ...(e.consent === "given" && { status: ctx.plan ? "active" : "in_intake" }),
   });
-  const sent = await sendText(m.from, out.reply);
-  if (!sent.ok) console.error("WhatsApp send failed:", sent.error);
   console.log(`Saathi: ${out.kind}${out.turn ? ` (${out.turn.intent})` : ""}`);
+  return { reply: out.reply, kind: out.kind };
 }

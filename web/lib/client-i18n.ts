@@ -48,6 +48,26 @@ export type ClientDict = {
     deleted: string;
     optedOut: string;
     emergency: string;
+    todayTitle: string;
+    todayDay: string;
+    quickTitle: string;
+    sleptWell: string;
+    sleptBad: string;
+    medsTaken: string;
+    medsMissed: string;
+    walkedLabel: string;
+    logWalk: string;
+    loggedToday: string;
+    chatTitle: string;
+    chatHint: string;
+    chatPlaceholder: string;
+    send: string;
+    addPhoto: string;
+    removePhoto: string;
+    chatEmpty: string;
+    errTooMany: string;
+    errPaused: string;
+    you: string;
   };
 };
 
@@ -104,6 +124,26 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "Your request is recorded. Our team will delete your information and confirm with you.",
       optedOut: "You have stopped messages.",
       emergency: "Saathi is an AI companion, not a doctor. In an emergency, call 112.",
+      todayTitle: "Today",
+      todayDay: "Day {n} of your plan",
+      quickTitle: "Quick check-in",
+      sleptWell: "😴 Slept well",
+      sleptBad: "😕 Slept badly",
+      medsTaken: "💊 Took my medicines as prescribed",
+      medsMissed: "💊 Missed a medicine",
+      walkedLabel: "Minutes walked today",
+      logWalk: "Save",
+      loggedToday: "Done today",
+      chatTitle: "Talk to Saathi",
+      chatHint: "Tell Saathi what you ate, send a photo of your meal, or ask about your plan.",
+      chatPlaceholder: "Type a message…",
+      send: "Send",
+      addPhoto: "📷 Photo",
+      removePhoto: "Remove photo",
+      chatEmpty: "No messages yet. Say hello to Saathi!",
+      errTooMany: "You have sent many messages this hour. Please try again a little later.",
+      errPaused: "You have stopped messages. Type START in the chat to begin again.",
+      you: "You",
     },
   },
   hi: {
@@ -158,6 +198,26 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "आपका अनुरोध दर्ज हो गया है। हमारी टीम आपकी जानकारी मिटाकर आपको बताएगी।",
       optedOut: "आपने संदेश बंद किए हुए हैं।",
       emergency: "साथी एक AI सहायक है, डॉक्टर नहीं। आपात स्थिति में 112 पर कॉल करें।",
+      todayTitle: "आज",
+      todayDay: "आपकी योजना का दिन {n}",
+      quickTitle: "झटपट जानकारी दें",
+      sleptWell: "😴 नींद अच्छी रही",
+      sleptBad: "😕 नींद ठीक नहीं रही",
+      medsTaken: "💊 दवाइयाँ डॉक्टर के बताए अनुसार लीं",
+      medsMissed: "💊 एक दवाई छूट गई",
+      walkedLabel: "आज कितने मिनट टहले",
+      logWalk: "सेव करें",
+      loggedToday: "आज हो गया",
+      chatTitle: "साथी से बात करें",
+      chatHint: "साथी को बताएँ आपने क्या खाया, खाने की फ़ोटो भेजें, या अपनी योजना के बारे में पूछें।",
+      chatPlaceholder: "संदेश लिखें…",
+      send: "भेजें",
+      addPhoto: "📷 फ़ोटो",
+      removePhoto: "फ़ोटो हटाएँ",
+      chatEmpty: "अभी कोई संदेश नहीं। साथी को नमस्ते कहें!",
+      errTooMany: "आपने इस घंटे बहुत संदेश भेजे हैं। कृपया थोड़ी देर बाद कोशिश करें।",
+      errPaused: "आपने संदेश बंद किए हुए हैं। फिर से शुरू करने के लिए चैट में START लिखें।",
+      you: "आप",
     },
   },
   kn: {
@@ -212,6 +272,26 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "ನಿಮ್ಮ ವಿನಂತಿ ದಾಖಲಾಗಿದೆ. ನಮ್ಮ ತಂಡ ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಿ ನಿಮಗೆ ತಿಳಿಸುತ್ತದೆ.",
       optedOut: "ನೀವು ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
       emergency: "ಸಾಥಿ ಒಬ್ಬ AI ಜೊತೆಗಾರ್ತಿ, ವೈದ್ಯರಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+      todayTitle: "ಇಂದು",
+      todayDay: "ನಿಮ್ಮ ಯೋಜನೆಯ ದಿನ {n}",
+      quickTitle: "ತ್ವರಿತ ಮಾಹಿತಿ",
+      sleptWell: "😴 ನಿದ್ದೆ ಚೆನ್ನಾಗಿತ್ತು",
+      sleptBad: "😕 ನಿದ್ದೆ ಸರಿಯಾಗಲಿಲ್ಲ",
+      medsTaken: "💊 ವೈದ್ಯರು ಹೇಳಿದಂತೆ ಔಷಧಿ ತೆಗೆದುಕೊಂಡೆ",
+      medsMissed: "💊 ಒಂದು ಔಷಧಿ ತಪ್ಪಿಹೋಯಿತು",
+      walkedLabel: "ಇಂದು ಎಷ್ಟು ನಿಮಿಷ ನಡೆದಿರಿ",
+      logWalk: "ಉಳಿಸಿ",
+      loggedToday: "ಇಂದು ಆಯಿತು",
+      chatTitle: "ಸಾಥಿಯೊಂದಿಗೆ ಮಾತನಾಡಿ",
+      chatHint: "ನೀವು ಏನು ತಿಂದಿರಿ ಎಂದು ಸಾಥಿಗೆ ತಿಳಿಸಿ, ಊಟದ ಫೋಟೋ ಕಳುಹಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಯೋಜನೆಯ ಬಗ್ಗೆ ಕೇಳಿ.",
+      chatPlaceholder: "ಸಂದೇಶ ಬರೆಯಿರಿ…",
+      send: "ಕಳುಹಿಸಿ",
+      addPhoto: "📷 ಫೋಟೋ",
+      removePhoto: "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+      chatEmpty: "ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ. ಸಾಥಿಗೆ ನಮಸ್ಕಾರ ಹೇಳಿ!",
+      errTooMany: "ಈ ಗಂಟೆಯಲ್ಲಿ ನೀವು ತುಂಬಾ ಸಂದೇಶ ಕಳುಹಿಸಿದ್ದೀರಿ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
+      errPaused: "ನೀವು ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿದ್ದೀರಿ. ಮತ್ತೆ ಶುರು ಮಾಡಲು ಚಾಟ್‌ನಲ್ಲಿ START ಎಂದು ಬರೆಯಿರಿ.",
+      you: "ನೀವು",
     },
   },
 };

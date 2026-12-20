@@ -399,6 +399,29 @@ hr {
 .account summary { cursor: pointer; font-weight: 600; }
 .link-button { background: none; border: 0; padding: 0; color: var(--orange-dark); text-decoration: underline; font: inherit; cursor: pointer; }
 
+/* Today card and chat with Saathi on /app */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.quick-row { display: flex; flex-wrap: wrap; gap: var(--s-10); align-items: center; margin: 0 0 var(--s-15); }
+.card-note { margin: 0 0 var(--s-15); color: var(--gray-60); font-size: 14px; line-height: 20px; }
+.quick-row input, .chat-form input {
+  height: 48px; padding: 0 var(--s-15); border: 0; border-bottom: 1px solid var(--gray-60); border-radius: var(--radius-0);
+  background: var(--gray-7); color: var(--gray-90); font: inherit;
+}
+.quick-row input:focus, .chat-form input:focus { outline: none; border-bottom-color: var(--gray-90); }
+.quick-row input[type="number"] { width: 6em; }
+.chat-empty { background: transparent !important; color: var(--gray-60); }
+.today-done { color: #1f7a33; font-weight: 600; }
+.client-chat { list-style: none; padding: var(--s-10); margin: 0 0 var(--s-15); background-clip: padding-box; display: grid; gap: var(--s-10); max-height: 60vh; overflow-y: auto; background: var(--gray-7); }
+.client-chat li { max-width: 85%; padding: var(--s-10) var(--s-15); background: #fff; }
+.client-chat li.from-me { justify-self: end; background: var(--orange-25); }
+.client-chat .who { font-size: 0.85em; font-weight: 600; }
+.client-chat p { margin: var(--s-5) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-10); align-items: center; }
+.chat-form input { min-width: 0; }
+.chat-photo { display: flex; gap: var(--s-15); align-items: center; margin: 0 0 var(--s-10); }
+.chat-photo img { width: 96px; height: 96px; object-fit: cover; }
+@media (max-width: 480px) { .chat-form { grid-template-columns: minmax(0, 1fr) auto; } .chat-form > button:first-of-type { grid-column: 1 / -1; justify-self: start; } }
+
 /* ---------- Cards (how it works) ---------- */
 .steps ol {
   list-style: none;

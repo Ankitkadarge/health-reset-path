@@ -8,6 +8,8 @@ import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
+import { TodayCard, type TodayDone } from "./TodayCard";
+import { SaathiChat } from "./SaathiChat";
 
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
 type Signup = { name: string; phone: string; language: Lang; status: string };
@@ -18,6 +20,8 @@ export function ClientHome({ lang, t }: { lang: Lang; t: ClientDict }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [note, setNote] = useState("");
+  const [version, setVersion] = useState(0); // goes up after a check-in or chat, to reload
+  const [done, setDone] = useState<TodayDone>({ sleep: false, medication: false, movement: false });
   const a = t.app;
 
   useEffect(() => {
@@ -40,6 +44,18 @@ export function ClientHome({ lang, t }: { lang: Lang; t: ClientDict }) {
     })();
     return () => { alive = false; };
   }, [lang, router]);
+
+  const signupId = state.kind === "ready" ? state.profile.signup_id : null;
+  useEffect(() => {
+    if (!signupId) return;
+    // Today's check-ins (India time) decide which one-tap buttons are already done.
+    const start = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) + "T00:00:00+05:30").toISOString();
+    supabaseClientArea().from("checkins").select("type").eq("signup_id", signupId).gte("created_at", start)
+      .then(({ data }) => {
+        const t = new Set(((data as { type: string }[]) ?? []).map((c) => c.type));
+        setDone({ sleep: t.has("sleep"), medication: t.has("medication"), movement: t.has("movement") });
+      });
+  }, [signupId, version]);
 
   async function request(kind: "stop" | "delete") {
     if (!window.confirm(kind === "stop" ? a.stopConfirm : a.delConfirm)) return;
@@ -64,6 +80,14 @@ export function ClientHome({ lang, t }: { lang: Lang; t: ClientDict }) {
         <h1>{fill(a.hello, { name })}</h1>
         <button className="link-button" onClick={logout}>{a.logout}</button>
       </div>
+
+      {signup && plan && (
+        <TodayCard lang={lang} a={a} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} done={done}
+          paused={signup.status === "opted_out"} onLogged={() => setVersion((v) => v + 1)} />
+      )}
+      {signup && profile.signup_id && (
+        <SaathiChat a={a} errors={t.errors} signupId={profile.signup_id} version={version} onActivity={() => setVersion((v) => v + 1)} />
+      )}
 
       {!signup ? (
         <section className="card">
