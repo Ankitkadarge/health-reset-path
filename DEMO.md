@@ -6,7 +6,7 @@ Use the synthetic **Rajendra (TEST)** profile from `CLAUDE.md`. Never type a rea
 
 1. **Supabase → Authentication → Sign In / Providers → Email:** turn **off** "Confirm email" (or set up your own email sender). Supabase's built-in email only reaches members of your Supabase team, so new clients would never get the link.
 2. **Supabase → Authentication → URL Configuration:** add `https://health-reset-path.vercel.app/**` to Redirect URLs.
-3. **Vercel → Settings → Environment Variables:** `OPENAI_API_KEY` and `SAATHI_BOT_KEY` are set. Add `CRON_SECRET` (any long random text) for the daily round.
+3. **Vercel → Settings → Environment Variables:** `OPENAI_API_KEY`, `SAATHI_BOT_KEY` and `CRON_SECRET` are already set. Nothing to do.
 4. **/staff:** close the old test urgent alert on Rajendra (TEST) (sugar 52). While it is open, Saathi pauses coaching for that client.
 5. Open two browser windows: one normal (the client), one private (the clinician, signed in at `/staff`).
 
@@ -48,4 +48,4 @@ Use the synthetic **Rajendra (TEST)** profile from `CLAUDE.md`. Never type a rea
 ## Afterwards
 
 - Close the urgent alert. To remove the test client, open it in `/staff` and press **Delete**.
-- Day 7, 15, 30 and monthly reviews, and "no check-in for 2 days" alerts, run by themselves every morning once `CRON_SECRET` is set.
+- Day 7, 15, 30 and monthly reviews, and "no check-in for 2 days" alerts, run by themselves every morning at 07:00 India time.
