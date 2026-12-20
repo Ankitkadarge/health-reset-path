@@ -270,8 +270,13 @@ function Plans({ signup, hasIntake, plans, me, session, onChange }: {
     setMsg("");
     start(async () => {
       const { data } = await supabaseBrowser().auth.getSession();
-      const res = await draftPlanAction(data.session?.access_token ?? session.access_token, signup.id);
-      if (!res.ok) setMsg(res.error);
+      try {
+        const res = await draftPlanAction(data.session?.access_token ?? session.access_token, signup.id);
+        if (!res.ok) setMsg(res.error);
+      } catch {
+        // Usually the site was updated while this page was open, or the draft ran out of time.
+        setMsg("The draft did not finish. Reload this page (Ctrl+F5) and try again. If it happens again, tell the developer.");
+      }
       onChange();
     });
   }
