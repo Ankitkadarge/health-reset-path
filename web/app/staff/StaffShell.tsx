@@ -31,8 +31,15 @@ export function StaffShell({ children }: { children: (me: Me, session: Session) 
       else if (event === "TOKEN_REFRESHED" && session)
         setState((s) => (s.kind === "ready" ? { ...s, session } : s));
     });
+    // The email link opens in a NEW tab. When that tab signs in, it saves the sign-in in this browser;
+    // this tab hears about it here and switches to the staff page too.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "ryh-staff") sb.auth.getSession().then(({ data }) => load(data.session));
+    };
+    window.addEventListener("storage", onStorage);
     return () => {
       alive = false;
+      window.removeEventListener("storage", onStorage);
       sub.subscription.unsubscribe();
     };
   }, []);
@@ -88,7 +95,8 @@ function SignIn() {
     return (
       <div className="notice">
         <h1>Check your email</h1>
-        <p>We sent a sign-in link to <strong>{email}</strong>. Open it on this device. It works once.</p>
+        <p>We sent a sign-in link to <strong>{email}</strong>. Open it on this device, in this browser. It works once.</p>
+        <p>The staff page opens in a new tab. This tab will switch too, or you can close it.</p>
       </div>
     );
 
