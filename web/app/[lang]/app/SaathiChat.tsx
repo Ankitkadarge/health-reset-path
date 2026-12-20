@@ -45,7 +45,7 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
     setMsgs((m) => [...(m ?? []), { id: `me-${Date.now()}`, direction: "in", body: said }]);
     const { data } = await supabaseClientArea().auth.getSession();
     const r = await chatAction(data.session?.access_token ?? "", text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined)
-      .catch(() => ({ ok: false as const, error: "bad" as const }));
+      .catch((err: unknown) => { console.error("chat send failed", err); return { ok: false as const, error: "bad" as const }; });
     setBusy(false);
     if (r.ok) {
       setText(""); setPhoto(null);
@@ -53,7 +53,7 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
       onActivity();
     } else {
       setMsgs((m) => (m ?? []).slice(0, -1));
-      setError(r.error === "too_many" ? a.errTooMany : errors.generic);
+      setError(r.error === "too_many" ? a.errTooMany : r.error === "signin" ? a.errSignin : errors.generic);
     }
   }
 

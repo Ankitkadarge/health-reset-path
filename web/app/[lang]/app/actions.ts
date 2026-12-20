@@ -31,8 +31,8 @@ export async function chatAction(accessToken: string, text: string, image?: { mi
   if (image && (!/^image\/(jpeg|png|webp)$/.test(image.mime) || typeof image.base64 !== "string" || image.base64.length > 1_500_000)) return { ok: false, error: "bad" };
   if (!text.trim() && !image) return { ok: false, error: "bad" };
   const ctx = await myContext(accessToken);
-  if ("ok" in ctx) return ctx;
-  if (ctx.sent_last_hour >= MAX_PER_HOUR) return { ok: false, error: "too_many" };
+  if ("ok" in ctx) { console.warn("chat refused:", ctx.ok ? "" : ctx.error); return ctx; }
+  if (ctx.sent_last_hour >= MAX_PER_HOUR) { console.warn("chat refused: too_many"); return { ok: false, error: "too_many" }; }
   const out = await saathiTurn(ctx, { text, image: image ?? null, kind: image ? "image" : "web" });
   return { ok: true, ...out };
 }

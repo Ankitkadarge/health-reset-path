@@ -66,6 +66,7 @@ export type ClientDict = {
     removePhoto: string;
     chatEmpty: string;
     errTooMany: string;
+    errSignin: string;
     errPaused: string;
     you: string;
   };
@@ -142,6 +143,7 @@ export const CLIENT: Record<Lang, ClientDict> = {
       removePhoto: "Remove photo",
       chatEmpty: "No messages yet. Say hello to Saathi!",
       errTooMany: "You have sent many messages this hour. Please try again a little later.",
+      errSignin: "You have been signed out. Please reload the page and log in again.",
       errPaused: "You have stopped messages. Type START in the chat to begin again.",
       you: "You",
     },
@@ -216,6 +218,7 @@ export const CLIENT: Record<Lang, ClientDict> = {
       removePhoto: "फ़ोटो हटाएँ",
       chatEmpty: "अभी कोई संदेश नहीं। साथी को नमस्ते कहें!",
       errTooMany: "आपने इस घंटे बहुत संदेश भेजे हैं। कृपया थोड़ी देर बाद कोशिश करें।",
+      errSignin: "आप साइन आउट हो गए हैं। कृपया पेज दोबारा खोलें और फिर से लॉग इन करें।",
       errPaused: "आपने संदेश बंद किए हुए हैं। फिर से शुरू करने के लिए चैट में START लिखें।",
       you: "आप",
     },
@@ -290,6 +293,7 @@ export const CLIENT: Record<Lang, ClientDict> = {
       removePhoto: "ಫೋಟೋ ತೆಗೆಯಿರಿ",
       chatEmpty: "ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ. ಸಾಥಿಗೆ ನಮಸ್ಕಾರ ಹೇಳಿ!",
       errTooMany: "ಈ ಗಂಟೆಯಲ್ಲಿ ನೀವು ತುಂಬಾ ಸಂದೇಶ ಕಳುಹಿಸಿದ್ದೀರಿ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
+      errSignin: "ನೀವು ಸೈನ್ ಔಟ್ ಆಗಿದ್ದೀರಿ. ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ.",
       errPaused: "ನೀವು ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿದ್ದೀರಿ. ಮತ್ತೆ ಶುರು ಮಾಡಲು ಚಾಟ್‌ನಲ್ಲಿ START ಎಂದು ಬರೆಯಿರಿ.",
       you: "ನೀವು",
     },
