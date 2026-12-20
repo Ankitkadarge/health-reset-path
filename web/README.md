@@ -15,6 +15,7 @@ A person with metabolic conditions enrols on the website, the **planner** drafts
 | `/staff` | Care team | Needs a human (alerts, urgent first), waiting for a clinician (draft plans), today board, all sign-ups |
 | `/staff/client?id=…` | Care team | One client: details, chat and check-ins, progress reviews with root causes, plan versions (edit, approve, reject), intake |
 | `/api/cron/daily` | Vercel Cron | The daily round at 07:00 India time (see below) |
+| `/api/cron/remind/morning`, `/api/cron/remind/evening` | Vercel Cron | Saathi's phone reminders, around 08:00 and 19:00 India time (see below) |
 | `/api/whatsapp`, `/api/twilio` | Meta / Twilio | WhatsApp channel. Switched off for now; the code is ready |
 
 ## On the home screen
@@ -30,7 +31,36 @@ The site can be added to a phone's home screen and opens like an app, with no ap
   - iPhone and iPad: 3 steps.
   - It hides when the app is opened from the home screen, once it is added, and for 14 days after "Not now".
 - On iPhone the home-screen app keeps its own sign-in, so clients log in once more after adding it.
-- There is no service worker, so the app needs the internet, as the website does. Offline use and push reminders would need one.
+- The service worker (`public/sw.js`) only shows Saathi's phone reminders. It caches nothing, so the app needs the internet, as the website does.
+
+## Phone reminders from Saathi
+
+Clients can turn on **daily reminders on their phone** (web push: no app store, no SMS). The app offers it in a card at the top once their plan is approved (after the "Add to home screen" card, never both at once), and there is an on/off line under "Your details and choices".
+
+Who gets what (`lib/saathi/reminders.ts`, counted in whole days, India time, since the client last opened the app, chatted or checked in):
+
+| Days quiet | Morning (about 08:00) | Evening (about 19:00) |
+|---|---|---|
+| 0 (already in the app today) | nothing | nothing |
+| 1 (the normal daily rhythm) | "Good morning! Your plan for today is ready" | "How did today go? Tell me in one tap" |
+| 2 | one gentle note ("No pressure") | nothing |
+| 3 or more | nothing: the care team already has an alert to call them | nothing |
+
+- The words show on the lock screen, so they never mention conditions, readings or medicines. Tapping opens the app in the client's language. A new reminder replaces an unread one.
+- Never sent after STOP or a deletion request, or while an urgent alert is open (coaching is paused then).
+- iPhone and iPad: reminders work only in the app opened from the home screen (Apple's rule, iOS 16.4 or newer). The app explains this.
+- One phone, one person: logging out stops that phone's reminders, and so does someone else signing in on it. A client can have up to 5 phones or browsers.
+- After turning on, a test note arrives straight away ("Reminders are on"), so the client sees it work. If the push service refuses it, the app says so and nothing is saved.
+- Files: `app/[lang]/app/Reminders.tsx` (card, setting, sign-out), `app/[lang]/app/reminders-actions.ts` (test note), `lib/push.ts` (sending), `app/api/cron/remind/[slot]/route.ts` (the twice-daily job), `public/sw.js` (shows the note), `public/icons/badge-96.png` (the small white logo Android shows in the status bar).
+- Database (`supabase/migrations/20261220210000_push_reminders.sql`): phones' push addresses in `private.push_subscriptions`, what was sent in `private.push_sent` (each person gets each slot at most once a day, even if the job runs twice). Clients reach them only through `push_subscribe`, `push_unsubscribe` and `push_mine` (their own rows); the job through `push_reminders_due`, `push_claim` and `push_drop` (needs `SAATHI_BOT_KEY`). Only the browsers' own push services are accepted as addresses (Google, Apple, Mozilla, Microsoft).
+- Vercel calls the job with `Authorization: Bearer $CRON_SECRET`. On the Hobby plan a daily job runs some time within its hour: the morning one between 07:30 and 08:30, the evening one between 18:30 and 19:30 India time.
+- Without the VAPID keys (below) the app does not offer reminders at all, and the job refuses to run.
+
+Making the keys, once (keep the private key secret, never in code):
+
+```bash
+npx web-push generate-vapid-keys
+```
 
 ## The AI agents
 
@@ -66,7 +96,10 @@ Without `CRON_SECRET` the address refuses every call.
 | `OPENAI_API_KEY` | The AI. Without it, plans are written by hand and Saathi uses fixed messages |
 | `OPENAI_MODEL` | Optional. Default `gpt-6.2-sol` |
 | `SAATHI_BOT_KEY` | The agents' key for the database functions |
-| `CRON_SECRET` | Any long random text. Vercel sends it to the daily round |
+| `CRON_SECRET` | Any long random text. Vercel sends it to the daily round and the reminder jobs |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Phone reminders: the public key (safe to be public; browsers need it). Built into the app, so set it **before** the build |
+| `VAPID_PRIVATE_KEY` | Phone reminders: the private key. Secret, server only |
+| `VAPID_SUBJECT` | Optional. How push services can reach us. Default `https://health-reset-path.vercel.app` |
 | `WHATSAPP_*`, `TWILIO_*`, `NEXT_PUBLIC_WHATSAPP_ENABLED` | Only when the WhatsApp channel is switched on |
 
 ## Run it on a computer

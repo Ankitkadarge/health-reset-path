@@ -149,7 +149,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 ### Founder to-dos
 1. Supabase: ~~turn off "Confirm email"~~ done on 20 Dec, after sign-ups hit Supabase's built-in email limit. Before real launch, set up your own email sender (SMTP) and turn "Confirm email" back on. Add `https://health-reset-path.vercel.app/**` to Redirect URLs.
 2. ~~Vercel: add `CRON_SECRET`~~ Done (random value, production only).
-3. `/staff`: close the old test urgent alert on Rajendra (TEST).
+3. `/staff`: close the old test urgent alert on Rajendra (TEST). While it is open, that test account also gets no phone reminders (coaching is paused).
 4. Supabase security advisor: `private.bot_keys` and `private.seen_messages` have row-level security off. Nobody outside the server can reach them, but turning it on is tidy: `ALTER TABLE "private"."bot_keys" ENABLE ROW LEVEL SECURITY; ALTER TABLE "private"."seen_messages" ENABLE ROW LEVEL SECURITY;`
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
@@ -178,9 +178,33 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - On iPhone the home-screen app keeps its own sign-in: clients log in once more after adding it. The card says so.
 - Checked: Chromium finds no installability problems on `/hi/app`, `/en/app`, `/kn/app` and `/staff`. The card was checked on an iPhone and an Android phone (emulated) in all three languages, including the button, "Not now" and "Added". It stays hidden on computers.
 - New text in Hindi and Kannada (the card): AI-written, add it to the native-speaker check.
-- Not built: offline use and push reminders. Both need a service worker, and push on iPhone works only from the home-screen app. This is a good next step for Saathi's daily reminders.
+- Not built: offline use. (Push reminders came next: see below.)
+
+### Phone reminders from Saathi (20 Dec, on the branch, not live yet)
+- Clients can turn on **daily reminders on their phone**. No app store and no SMS: the browser's own notifications (web push). A card at the top of the app offers it once the plan is approved (after the "Add to home screen" card, never both at once). There is also an on/off line under "Your details and choices".
+- When (counted in days since the client last opened the app, chatted or checked in):
+  - Active yesterday: a morning note (about 08:00) and, if they haven't been in by then, an evening note (about 19:00).
+  - 2 quiet days: one gentle morning note ("No pressure").
+  - Already in the app today, or 3 or more quiet days: nothing. Saathi never nags. After 2 days the care team already gets an alert to follow up in person.
+- Safe by design:
+  - The words show on the lock screen, so they never mention conditions, readings or medicines.
+  - Nothing is sent after STOP or a deletion request, or while an urgent alert is open.
+  - Logging out stops that phone's reminders.
+  - Each note is encrypted so only the phone can read it.
+- iPhone: works only in the app opened from the home screen (Apple's rule). The app explains this.
+- Right after turning on, a test note arrives ("Reminders are on"), so the client knows it works.
+- Privacy page: new paragraph "Phone reminders" (EN / HI / KN).
+- Tested:
+  - 84 automatic tests pass, 9 of them new for the reminder rules and wording (no banned words, no health words, short enough for a lock screen).
+  - The database part was tried on the live database inside a test that undoes itself: 35 checks passed and nothing was left behind. It covers who can call what, at most 5 phones per person, only real push services, wrong keys refused, the day counting, each reminder at most once a day, and STOP, urgent and deletion left out.
+  - Whole flow against a fake database and a fake push service: 51 checks passed. Who gets which note and in which language; each note encrypted and signed correctly; turning on and off; logout; a phone used by someone else before; notifications blocked; the iPhone message; the phone showing the note with the right words, icon and link.
+  - Type checks, lint and a production build are clean.
+- Not tested yet: a real phone getting a real notification. That needs the keys in Vercel and the deploy. Then try it on an Android phone and on an iPhone (from the home screen).
+- New text in Hindi and Kannada (reminders, the card, the privacy paragraph): AI-written, add it to the native-speaker check.
+- To go live, with the founder's OK: (1) make the keys and add them to Vercel (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`), (2) apply the database change `supabase/migrations/20261220210000_push_reminders.sql`, (3) deploy. The deploy adds two daily jobs to Vercel Cron (3 in total).
 
 ### If time runs short, cut
+- Phone reminders (the care team's "no check-in for 2 days" alert still works without them).
 - The "Add to home screen" card (the site can still be added from the browser menu).
 - Kannada (keep Hindi and English).
 - Meal-photo review (keep text check-ins).

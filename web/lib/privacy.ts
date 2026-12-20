@@ -30,6 +30,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
         "We never sell your information and never use it for advertising.",
       ]},
       { h: "Where it is kept", p: ["In a secure database in Mumbai, India. Only our team can open it."] },
+      { h: "Phone reminders", p: ["If you turn on reminders, your phone's browser gives us a private address for that phone. We use it only to send Saathi's short reminders, which never show health details. Each note goes through your phone's notification service (Google or Apple), locked so that only your phone can read it. Turn reminders off at any time under “Your details and choices”. Logging out also stops them on that phone."] },
       { h: "Your choices", p: [
         "Type STOP in the chat, or press “Stop messages” under “Your details and choices” in the app, to withdraw your consent at any time.",
         "Type DELETE, or press “Delete my data”, to have all your information deleted. Our team will confirm with you.",
@@ -55,6 +56,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
         "हम आपकी जानकारी कभी नहीं बेचते और विज्ञापन के लिए कभी उपयोग नहीं करते।",
       ]},
       { h: "जानकारी कहाँ रखी जाती है", p: ["भारत में, मुंबई के एक सुरक्षित डेटाबेस में। इसे सिर्फ़ हमारी टीम खोल सकती है।"] },
+      { h: "फ़ोन पर रिमाइंडर", p: ["अगर आप रिमाइंडर चालू करते हैं, तो आपके फ़ोन का ब्राउज़र हमें उस फ़ोन का एक निजी पता देता है। हम इसका उपयोग सिर्फ़ साथी के छोटे रिमाइंडर भेजने के लिए करते हैं, जिनमें सेहत की कोई जानकारी नहीं होती। हर संदेश आपके फ़ोन की नोटिफ़िकेशन सेवा (Google या Apple) से होकर आता है, इस तरह बंद करके कि उसे सिर्फ़ आपका फ़ोन पढ़ सके। “आपकी जानकारी और विकल्प” में आप रिमाइंडर कभी भी बंद कर सकते हैं। लॉग आउट करने पर भी उस फ़ोन पर रिमाइंडर बंद हो जाते हैं।"] },
       { h: "आपके विकल्प", p: [
         "अपनी सहमति कभी भी वापस लेने के लिए चैट में STOP लिखें, या ऐप में “आपकी जानकारी और विकल्प” के नीचे “संदेश बंद करें” दबाएँ।",
         "अपनी पूरी जानकारी मिटवाने के लिए DELETE लिखें, या “मेरी जानकारी मिटाएँ” दबाएँ। हमारी टीम आपको पुष्टि करेगी।",
@@ -80,6 +82,7 @@ export const PRIVACY: Record<Lang, Privacy> = {
         "ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ನಾವು ಎಂದಿಗೂ ಮಾರುವುದಿಲ್ಲ, ಜಾಹೀರಾತಿಗೆ ಬಳಸುವುದಿಲ್ಲ.",
       ]},
       { h: "ಎಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ", p: ["ಭಾರತದಲ್ಲಿ, ಮುಂಬೈನ ಸುರಕ್ಷಿತ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ. ನಮ್ಮ ತಂಡ ಮಾತ್ರ ಇದನ್ನು ತೆರೆಯಬಹುದು."] },
+      { h: "ಫೋನ್‌ನಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳು", p: ["ನೀವು ರಿಮೈಂಡರ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿದರೆ, ನಿಮ್ಮ ಫೋನ್‌ನ ಬ್ರೌಸರ್ ಆ ಫೋನ್‌ಗೆ ಒಂದು ಖಾಸಗಿ ವಿಳಾಸವನ್ನು ನಮಗೆ ನೀಡುತ್ತದೆ. ಸಾಥಿಯ ಚಿಕ್ಕ ರಿಮೈಂಡರ್‌ಗಳನ್ನು ಕಳುಹಿಸಲು ಮಾತ್ರ ನಾವು ಇದನ್ನು ಬಳಸುತ್ತೇವೆ; ಅವುಗಳಲ್ಲಿ ಆರೋಗ್ಯದ ಯಾವುದೇ ವಿವರ ಇರುವುದಿಲ್ಲ. ಪ್ರತಿ ಸಂದೇಶ ನಿಮ್ಮ ಫೋನ್‌ನ ನೋಟಿಫಿಕೇಶನ್ ಸೇವೆಯ (Google ಅಥವಾ Apple) ಮೂಲಕ ಬರುತ್ತದೆ, ನಿಮ್ಮ ಫೋನ್ ಮಾತ್ರ ಓದುವಂತೆ ಲಾಕ್ ಮಾಡಿ. “ನಿಮ್ಮ ವಿವರಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳು” ಅಡಿಯಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಆಫ್ ಮಾಡಬಹುದು. ಲಾಗ್ ಔಟ್ ಮಾಡಿದರೂ ಆ ಫೋನ್‌ನಲ್ಲಿ ಅವು ನಿಲ್ಲುತ್ತವೆ."] },
       { h: "ನಿಮ್ಮ ಆಯ್ಕೆಗಳು", p: [
         "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಹಿಂಪಡೆಯಲು ಚಾಟ್‌ನಲ್ಲಿ STOP ಎಂದು ಬರೆಯಿರಿ, ಅಥವಾ ಆ್ಯಪ್‌ನಲ್ಲಿ “ನಿಮ್ಮ ವಿವರಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳು” ಅಡಿಯಲ್ಲಿ “ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿ” ಒತ್ತಿ.",
         "ನಿಮ್ಮ ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಲು DELETE ಎಂದು ಬರೆಯಿರಿ, ಅಥವಾ “ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ” ಒತ್ತಿ. ನಮ್ಮ ತಂಡ ನಿಮಗೆ ಖಚಿತಪಡಿಸುತ್ತದೆ.",

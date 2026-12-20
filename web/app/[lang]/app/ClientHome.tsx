@@ -16,6 +16,7 @@ import { SaathiChat } from "./SaathiChat";
 import { ProgressCard, type ReviewRow } from "./ProgressCard";
 import { PlanChangeForm } from "./PlanChangeForm";
 import { InstallCard } from "./InstallCard";
+import { RemindersCard, RemindersSetting, remindersSignOut } from "./Reminders";
 import { openerAction } from "./actions";
 
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
@@ -82,6 +83,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   }
 
   async function logout() {
+    await remindersSignOut(); // this phone stops getting this person's reminders
     await supabaseClientArea().auth.signOut();
     router.replace(`/${lang}/login`);
   }
@@ -110,6 +112,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       </div>
 
       <InstallCard t={app.install} />
+      {signup && plan && !paused && <RemindersCard t={app.reminders} ok={app.install.ok} />}
 
       {!signup ? (
         <section className="card join-card">
@@ -178,6 +181,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
             <dt>{a.phone}</dt><dd>{signup.phone}</dd>
             <dt>{a.language}</dt><dd>{LANG_NAMES[signup.language]}</dd>
           </dl>
+          {plan && <RemindersSetting t={app.reminders} />}
           <p><Link href={`/${lang}/privacy`}>{a.privacy}</Link></p>
           <h3>{a.choicesTitle}</h3>
           {paused && <p>{a.optedOut}</p>}

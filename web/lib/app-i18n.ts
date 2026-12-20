@@ -31,6 +31,14 @@ export type AppDict = {
     menu: [string, string, string]; // {menu}: Android browsers that don't offer the button
     notNow: string; done: string; ok: string;
   };
+  // Saathi's phone reminders (Reminders.tsx): a card at the top and an on/off line under "Your details and choices".
+  reminders: {
+    label: string; title: string; text: string; button: string; notNow: string;
+    on: string; off: string; turnOff: string; failed: string;
+    blocked: string; // the person said no, or turned notifications off in the phone's settings
+    iosFirst: string; // iPhone and iPad: only the app opened from the home screen can show notifications
+    unsupported: string; // in-app browsers and old browsers
+  };
 };
 
 const en: AppDict = {
@@ -81,6 +89,20 @@ const en: AppDict = {
     notNow: "Not now",
     done: "Added. Look for Health Reset on your home screen.",
     ok: "OK",
+  },
+  reminders: {
+    label: "Reminders",
+    title: "Daily reminders from Saathi",
+    text: "A short note on this phone around 8 in the morning, and around 7 in the evening if you haven't checked in yet. It never shows health details.",
+    button: "Turn on reminders",
+    notNow: "Not now",
+    on: "Reminders are on for this phone.",
+    off: "Reminders are off on this phone.",
+    turnOff: "Turn off reminders",
+    failed: "Couldn't turn on reminders. Please try again.",
+    blocked: "Notifications are blocked for this app. To get reminders, allow notifications for it in your phone's settings.",
+    iosFirst: "On iPhone, reminders work once the app is on your home screen. Open it from there and turn them on.",
+    unsupported: "This browser can't show reminders. On Android, open the app in Chrome. On iPhone, add it to your home screen first.",
   },
 };
 
@@ -133,6 +155,20 @@ const hi: AppDict = {
     done: "जुड़ गया। अपनी होम स्क्रीन पर Health Reset देखें।",
     ok: "ठीक है",
   },
+  reminders: {
+    label: "रिमाइंडर",
+    title: "साथी से रोज़ के रिमाइंडर",
+    text: "इस फ़ोन पर सुबह लगभग 8 बजे एक छोटा संदेश, और अगर आपने तब तक जानकारी नहीं दी है तो शाम लगभग 7 बजे भी। इसमें सेहत की कोई जानकारी नहीं दिखती।",
+    button: "रिमाइंडर चालू करें",
+    notNow: "अभी नहीं",
+    on: "इस फ़ोन पर रिमाइंडर चालू हैं।",
+    off: "इस फ़ोन पर रिमाइंडर बंद हैं।",
+    turnOff: "रिमाइंडर बंद करें",
+    failed: "रिमाइंडर चालू नहीं हो पाए। कृपया फिर से कोशिश करें।",
+    blocked: "इस ऐप के नोटिफ़िकेशन बंद हैं। रिमाइंडर पाने के लिए फ़ोन की सेटिंग में इसके नोटिफ़िकेशन की अनुमति दें।",
+    iosFirst: "iPhone पर रिमाइंडर तभी आते हैं जब ऐप होम स्क्रीन पर हो। वहीं से ऐप खोलें और रिमाइंडर चालू करें।",
+    unsupported: "इस ब्राउज़र में रिमाइंडर नहीं आ सकते। Android पर ऐप को Chrome में खोलें। iPhone पर पहले इसे होम स्क्रीन पर जोड़ें।",
+  },
 };
 
 const kn: AppDict = {
@@ -183,6 +219,20 @@ const kn: AppDict = {
     notNow: "ಈಗ ಬೇಡ",
     done: "ಸೇರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ Health Reset ನೋಡಿ.",
     ok: "ಸರಿ",
+  },
+  reminders: {
+    label: "ರಿಮೈಂಡರ್‌ಗಳು",
+    title: "ಸಾಥಿಯಿಂದ ದಿನದ ರಿಮೈಂಡರ್‌ಗಳು",
+    text: "ಈ ಫೋನ್‌ಗೆ ಬೆಳಿಗ್ಗೆ ಸುಮಾರು 8 ಗಂಟೆಗೆ ಒಂದು ಚಿಕ್ಕ ಸಂದೇಶ, ಮತ್ತು ನೀವು ಇನ್ನೂ ಮಾಹಿತಿ ನೀಡದಿದ್ದರೆ ಸಂಜೆ ಸುಮಾರು 7 ಗಂಟೆಗೂ. ಇದರಲ್ಲಿ ಆರೋಗ್ಯದ ಯಾವುದೇ ವಿವರ ಕಾಣುವುದಿಲ್ಲ.",
+    button: "ರಿಮೈಂಡರ್ ಆನ್ ಮಾಡಿ",
+    notNow: "ಈಗ ಬೇಡ",
+    on: "ಈ ಫೋನ್‌ನಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳು ಆನ್ ಆಗಿವೆ.",
+    off: "ಈ ಫೋನ್‌ನಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳು ಆಫ್ ಆಗಿವೆ.",
+    turnOff: "ರಿಮೈಂಡರ್ ಆಫ್ ಮಾಡಿ",
+    failed: "ರಿಮೈಂಡರ್ ಆನ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    blocked: "ಈ ಆಪ್‌ನ ನೋಟಿಫಿಕೇಶನ್‌ಗಳನ್ನು ತಡೆಯಲಾಗಿದೆ. ರಿಮೈಂಡರ್ ಪಡೆಯಲು ಫೋನ್‌ನ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಇದರ ನೋಟಿಫಿಕೇಶನ್‌ಗಳಿಗೆ ಅನುಮತಿ ನೀಡಿ.",
+    iosFirst: "iPhoneನಲ್ಲಿ ಆಪ್ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿದ್ದಾಗ ಮಾತ್ರ ರಿಮೈಂಡರ್‌ಗಳು ಬರುತ್ತವೆ. ಅಲ್ಲಿಂದ ಆಪ್ ತೆರೆದು ರಿಮೈಂಡರ್ ಆನ್ ಮಾಡಿ.",
+    unsupported: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳು ಬರುವುದಿಲ್ಲ. Androidನಲ್ಲಿ ಆಪ್ ಅನ್ನು Chromeನಲ್ಲಿ ತೆರೆಯಿರಿ. iPhoneನಲ್ಲಿ ಮೊದಲು ಅದನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ.",
   },
 };
 

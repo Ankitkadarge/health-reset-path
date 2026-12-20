@@ -63,3 +63,11 @@
 .install-steps .icon-inline { width: 20px; height: 20px; margin: 0 2px; vertical-align: -4px; color: inherit; }
 .install-actions { display: flex; flex-wrap: wrap; gap: var(--s-20); align-items: center; margin-top: var(--s-15); }
 .install-done { font-weight: 600; }
+
+/* Saathi's phone reminders (Reminders.tsx): the same card as "Add to home screen", with a bell for the icon. */
+.reminders-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 13px; background: var(--orange-25); }
+.reminders-icon .icon { width: 28px; height: 28px; }
+.reminders-card .reminders-failed, .reminders-setting .reminders-failed { margin: var(--s-10) 0 0; color: var(--red); font-weight: 600; }
+.reminders-setting { margin: 0 0 var(--s-20); }
+.reminders-setting h3 { margin-top: 0; }
+.reminders-setting p { margin: 0 0 var(--s-10); }

@@ -1,4 +1,8 @@
 {
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/daily", "schedule": "30 1 * * *" }]
+  "crons": [
+    { "path": "/api/cron/daily", "schedule": "30 1 * * *" },
+    { "path": "/api/cron/remind/morning", "schedule": "30 2 * * *" },
+    { "path": "/api/cron/remind/evening", "schedule": "30 13 * * *" }
+  ]
 }
