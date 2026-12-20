@@ -70,7 +70,7 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 ## Night of Sun 20 Dec: live, staff pages, Kannada Saathi
 
 ### Done
-- **Live and public:** https://reset-your-health.vercel.app (production is public; preview links still need a Vercel login). Server code runs in Mumbai (`bom1`).
+- **Live and public:** https://health-reset-path.vercel.app (old address reset-your-health.vercel.app still works) (production is public; preview links still need a Vercel login). Server code runs in Mumbai (`bom1`).
 - **Sign-up works without the Supabase secret key.** The form calls two database functions (`submit_signup`, `attach_report`) with the public key. Reports upload straight into the sign-up's own folder, allowed for 15 minutes only. The public cannot read anything. Limit: 40 sign-ups per 10 minutes.
   Tested: database checks (14), live upload checks, and the real form in a browser (English, Kannada locally; Hindi on the live site).
 - **Staff pages at /staff** (hidden from search engines): one-time email-link sign-in, sign-up list with status filter, client page (details, open blood report, change status, delete client for DELETE requests), full intake form, "Draft a plan with AI", clinician approve/reject with notes.
@@ -104,7 +104,7 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Founder: Supabase's built-in email only reaches members of your Supabase team, so client sign-ups need either "Confirm email" turned off or your own email sender (SMTP). Also add `https://reset-your-health.vercel.app/**` to Redirect URLs.
 
 ## Saathi on WhatsApp, on the live site (Sun 20 Dec)
-- Webhook: `https://reset-your-health.vercel.app/api/whatsapp`. Checks Meta's signature, answers only numbers that signed up, handles each message once, saves to Supabase, then replies.
+- Webhook: `https://health-reset-path.vercel.app/api/whatsapp`. Checks Meta's signature, answers only numbers that signed up, handles each message once, saves to Supabase, then replies.
 - Database: `messages`, `checkins`, `alerts` (staff read; staff close alerts, stamped with their name; closing the last urgent alert lifts Saathi's pause). The webhook writes only through `saathi_context`, `saathi_claim`, `saathi_record`, which need `SAATHI_BOT_KEY` (only its hash is stored, in `private.bot_keys`).
 - Staff: "Needs a human" alerts at the top of /staff; each client page shows alerts, check-ins, the chat and the WhatsApp welcome. Approving a plan sends the `plan_ready_welcome` template.
 - Without WhatsApp keys nothing is sent (dry run); the welcome is marked "not sent".
@@ -112,3 +112,4 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Not tested: a real WhatsApp message (needs Meta keys), AI coaching on the live site (needs OPENAI_API_KEY on Vercel), welcome template (needs Meta approval).
 - Test data left on Rajendra (TEST) +919000000002: 10 messages, 1 open urgent alert (sugar 52), 1 review alert (STOP). Close or delete when done.
 - Next: Meta keys → Vercel; templates submitted; daily check-in schedule; Today board.
+- 20 Dec: GitHub repo renamed to `Ankitkadarge/health-reset-path` (old address forwards). Vercel project renamed to `health-reset-path`; new address https://health-reset-path.vercel.app, old one kept as a second address. Supabase Site URL / Redirect URLs need the new address added.

@@ -1,5 +1,5 @@
 // Saathi's WhatsApp webhook: Meta calls this address for every message a client sends.
-// Register in the Meta app: https://reset-your-health.vercel.app/api/whatsapp
+// Register in the Meta app: https://health-reset-path.vercel.app/api/whatsapp
 // Saathi only answers numbers that signed up on the website, and only coaches against an APPROVED plan.
 import { after } from "next/server";
 import { respond, type Incoming } from "@/lib/saathi/saathi";
