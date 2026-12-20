@@ -149,7 +149,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 ### Founder to-dos
 1. Supabase: ~~turn off "Confirm email"~~ done on 20 Dec, after sign-ups hit Supabase's built-in email limit. Before real launch, set up your own email sender (SMTP) and turn "Confirm email" back on. Add `https://health-reset-path.vercel.app/**` to Redirect URLs.
 2. ~~Vercel: add `CRON_SECRET`~~ Done (random value, production only).
-3. `/staff`: close the old test urgent alert on Rajendra (TEST). While it is open, that test account also gets no phone reminders (coaching is paused).
+3. ~~`/staff`: close the old test urgent alert on Rajendra (TEST)~~ Done on 20 Dec, together with its two old STOP review alerts. That test account gets normal coaching again and can get phone reminders.
 4. Supabase security advisor: `private.bot_keys` and `private.seen_messages` have row-level security off. Nobody outside the server can reach them, but turning it on is tidy: `ALTER TABLE "private"."bot_keys" ENABLE ROW LEVEL SECURITY; ALTER TABLE "private"."seen_messages" ENABLE ROW LEVEL SECURITY;`
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
