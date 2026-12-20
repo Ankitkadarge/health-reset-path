@@ -28,6 +28,10 @@ export type Signup = {
   report_path: string | null;
   status: (typeof STATUSES)[number];
   welcome_status: string;
+  welcome_sent_at: string | null;
+  welcome_error: string | null;
+  urgent_open: boolean;
+  last_client_message_at: string | null;
   consent_at: string;
   consent_text_version: string;
   deletion_requested_at: string | null;

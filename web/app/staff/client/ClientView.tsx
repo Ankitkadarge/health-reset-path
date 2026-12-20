@@ -11,6 +11,8 @@ import { StaffShell } from "../StaffShell";
 import { draftPlanAction } from "../actions";
 import { PlanView } from "./PlanView";
 import { AccountLink } from "./AccountLink";
+import { WhatsAppPanel } from "./WhatsAppPanel";
+import { sendWelcomeAction } from "../actions";
 
 const COND = DICTS.en.conditions as Record<string, string>;
 
@@ -49,6 +51,7 @@ function Client({ id, me, session }: { id: string; me: Me; session: Session }) {
       <p><Link href="/staff">← All sign-ups</Link></p>
       <Details signup={data.signup} onChange={load} />
       <AccountLink signupId={data.signup.id} />
+      <WhatsAppPanel signup={data.signup} hasApproved={data.plans.some((p) => p.status === "approved")} onChange={load} />
       <Intake signup={data.signup} profile={data.profile} onSaved={load} />
       <Plans signup={data.signup} hasIntake={!!data.profile} plans={data.plans} me={me} session={session} onChange={load} />
     </>
@@ -301,7 +304,13 @@ function PlanBlock({ plan, me, signup, onChange }: { plan: Plan; me: Me; signup:
     const sb = supabaseBrowser();
     const { error } = await sb.from("plans").update({ status, clinician_notes: notes || null }).eq("id", plan.id);
     if (error) return setMsg(error.message);
-    if (status === "approved") await sb.from("signups").update({ status: "plan_approved" }).eq("id", signup.id);
+    if (status === "approved") {
+      await sb.from("signups").update({ status: "plan_approved" }).eq("id", signup.id).neq("status", "opted_out");
+      // Saathi's welcome goes out as soon as the plan is approved (only if WhatsApp is connected).
+      const { data } = await sb.auth.getSession();
+      const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id);
+      window.alert(r.ok ? "Plan approved. " + r.note : "Plan approved. The WhatsApp welcome was not sent: " + r.error);
+    }
     onChange();
   }
 

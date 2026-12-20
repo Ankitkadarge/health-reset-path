@@ -4,7 +4,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
-import { handleMessage, type ApprovedPlan, type Incoming } from "../lib/saathi/saathi.js";
+import { handleMessage, type ApprovedPlan, type Incoming } from "../lib/saathi/local.js";
 
 const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`Missing ${k} in .env.local (see .env.example)`); return v; };
 const TOKEN = env("WHATSAPP_TOKEN"), PHONE_ID = env("WHATSAPP_PHONE_NUMBER_ID"), VERIFY = env("WHATSAPP_VERIFY_TOKEN"), SECRET = env("WHATSAPP_APP_SECRET");

@@ -47,3 +47,39 @@ export async function draftPlanAction(accessToken: string, signupId: string): Pr
   await db.from("signups").update({ status: "plan_drafted" }).eq("id", signupId).in("status", ["new", "welcomed", "in_intake"]);
   return { ok: true };
 }
+
+// Sends Saathi's "plan ready" welcome template on WhatsApp. Only for staff, only for a client
+// with an APPROVED plan who has not stopped messages. Needs the template approved in Meta.
+const WELCOME_TEMPLATE = process.env.WHATSAPP_WELCOME_TEMPLATE || "plan_ready_welcome";
+
+export async function sendWelcomeAction(accessToken: string, signupId: string): Promise<{ ok: true; note: string } | { ok: false; error: string }> {
+  if (!UUID.test(signupId) || typeof accessToken !== "string" || accessToken.length > 4000) return { ok: false, error: "Bad request." };
+  const { sendTemplate, dryRun } = await import("@/lib/whatsapp");
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: who } = await db.rpc("whoami");
+  if (!(who as unknown[] | null)?.length) return { ok: false, error: "Please sign in again." };
+
+  const { data: s } = await db.from("signups").select("name, phone, language, status").eq("id", signupId).maybeSingle();
+  if (!s) return { ok: false, error: "Client not found." };
+  if (s.status === "opted_out") return { ok: false, error: "This client has stopped messages. Do not message them." };
+  const { data: approved } = await db.from("plans").select("id").eq("signup_id", signupId).eq("status", "approved").limit(1);
+  if (!approved?.length) return { ok: false, error: "No approved plan yet." };
+
+  const first = String(s.name).replace(/\s*\(TEST\)/, "").trim().split(/\s+/)[0];
+  if (dryRun()) {
+    await db.from("signups").update({ welcome_status: "failed", welcome_error: "WhatsApp is not connected yet (no WhatsApp keys on the server). Nothing was sent." }).eq("id", signupId);
+    return { ok: false, error: "WhatsApp is not connected yet, so nothing was sent." };
+  }
+  const sent = await sendTemplate(String(s.phone).replace(/^\+/, ""), WELCOME_TEMPLATE, s.language, [first]);
+  if (!sent.ok) {
+    await db.from("signups").update({ welcome_status: "failed", welcome_error: sent.error.slice(0, 500) }).eq("id", signupId);
+    return { ok: false, error: `WhatsApp refused it: ${sent.error}` };
+  }
+  await db.from("signups").update({ welcome_status: "sent", welcome_sent_at: new Date().toISOString(), welcome_error: null }).eq("id", signupId);
+  const key = process.env.SAATHI_BOT_KEY;
+  if (key) await db.rpc("saathi_record", { p_key: key, p_signup_id: signupId, p: { messages: [{ direction: "out", body: `[Template ${WELCOME_TEMPLATE}, ${s.language}] ${first}`, kind: "template", wa_message_id: sent.id }] } });
+  return { ok: true, note: "Welcome sent on WhatsApp." };
+}

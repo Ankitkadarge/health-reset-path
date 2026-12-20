@@ -60,3 +60,13 @@
 .checks-warn { border-left-color: var(--red); }
 .client-msg { white-space: pre-wrap; background: var(--gray-7); padding: var(--s-15); }
 .decide { margin-top: var(--s-20); padding: var(--s-15); background: var(--gray-7); }
+
+/* WhatsApp chat log and alerts */
+.wa-log { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-10); max-height: 520px; overflow-y: auto; }
+.wa-log li { max-width: 80%; padding: var(--s-10) var(--s-15); background: var(--gray-7); }
+.wa-log li.wa-out { justify-self: end; background: var(--orange-25, #fde3cf); }
+.wa-log p { margin: var(--s-5) 0 0; white-space: pre-wrap; }
+.pill-onplan-yes { background: #d9f2dd; }
+.pill-onplan-partly { background: #fff1c2; }
+.pill-onplan-no { background: #fadad7; }
+.alert-list { list-style: none; padding: 0; margin: 0 0 var(--s-20); display: grid; gap: var(--s-10); }

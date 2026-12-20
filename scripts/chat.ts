@@ -4,7 +4,7 @@
 // Type /alerts to see alerts, /checkins to see the log, /quit to leave.
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
-import { handleMessage, type ApprovedPlan } from "../lib/saathi/saathi.js";
+import { handleMessage, type ApprovedPlan } from "../lib/saathi/local.js";
 import { store } from "../lib/store.js";
 
 const plan: ApprovedPlan = JSON.parse(readFileSync(process.argv[2] ?? "data/approved/rajendra-test.json", "utf8"));

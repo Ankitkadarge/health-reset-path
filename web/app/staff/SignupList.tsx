@@ -1,11 +1,12 @@
 "use client";
 // List of everyone who signed up, newest first.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { DICTS } from "@/lib/i18n";
 import { STATUS_LABEL, STATUSES, when, type Signup } from "@/lib/staff-types";
 import { StaffShell } from "./StaffShell";
+import { closeAlert, type Alert } from "./client/WhatsAppPanel";
 
 const COND = DICTS.en.conditions as Record<string, string>;
 
@@ -18,7 +19,14 @@ function List() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<string>("all");
 
+  const [alerts, setAlerts] = useState<(Alert & { signups: { name: string; phone: string } | null })[]>([]);
+  const loadAlerts = useCallback(() =>
+    supabaseBrowser().from("alerts").select("id, signup_id, severity, reason, message_excerpt, created_at, resolved_at, resolver_name, signups(name, phone)")
+      .is("resolved_at", null).order("created_at", { ascending: false }).limit(100)
+      .then(({ data }) => setAlerts(((data as unknown as typeof alerts) ?? []).sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "urgent" ? -1 : 1)))), []);
+
   useEffect(() => {
+    loadAlerts();
     supabaseBrowser()
       .from("signups")
       .select("*")
@@ -28,7 +36,7 @@ function List() {
         if (error) setError(error.message);
         else setRows(data as Signup[]);
       });
-  }, []);
+  }, [loadAlerts]);
 
   if (error) return <p className="notice notice-error">{error}</p>;
   if (!rows) return <p>Loading…</p>;
@@ -38,6 +46,19 @@ function List() {
 
   return (
     <>
+      <h1>Needs a human</h1>
+      {alerts.length === 0 ? <p className="muted">No open alerts.</p> : (
+        <ul className="alert-list">
+          {alerts.map((a) => (
+            <li key={a.id} className={`notice ${a.severity === "urgent" ? "notice-error" : ""}`}>
+              <strong>{a.severity === "urgent" ? "URGENT: call now" : "Review"}</strong>{" "}
+              <Link href={`/staff/client?id=${a.signup_id}`}>{a.signups?.name ?? "Client"}</Link> {a.signups?.phone}: {a.reason}
+              {a.message_excerpt && <> · “{a.message_excerpt}”</>} <span className="muted">({when(a.created_at)})</span>{" "}
+              <button className="button button-secondary" onClick={() => closeAlert(a.id).then(loadAlerts)}>Close</button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="list-head">
         <h1>Sign-ups</h1>
         <label className="inline-field">
