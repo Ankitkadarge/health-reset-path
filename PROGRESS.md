@@ -157,7 +157,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
 
-### Landing page: icons and pictures (20 Dec)
+### Landing page: icons and pictures (20 Dec, live)
 - The landing page was mostly text. Simple line icons now replace the plain ticks and squares, so each point can be read at a glance:
   - Hero: who it is for, then two points with icons (a clinician approves your plan; Saathi checks in every day).
   - "How it works" is a path of 4 numbered circles. Steps 3 and 4 sit inside a teal loop labelled "These two steps repeat for your whole programme", the same idea as the logo's circular arrow.
