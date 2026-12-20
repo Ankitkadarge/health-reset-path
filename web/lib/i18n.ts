@@ -97,7 +97,7 @@ export type Dict = {
     includes: string[];
   };
   safety: { title: string; items: string[] };
-  // The old one-step sign-up form (SignupForm.tsx). The landing page no longer shows it.
+  // Text from the old one-step WhatsApp sign-up form. Nothing shows it now; kept only until the WhatsApp channel returns.
   form: {
     title: string;
     lead: string;

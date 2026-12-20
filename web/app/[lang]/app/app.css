@@ -1,0 +1,52 @@
+/* The client app (/app): chat first, tabs for today, plan and progress. Tokens only. */
+.programme-day { margin: var(--s-5) 0 0; color: var(--gray-60); font-size: 14px; line-height: 20px; }
+
+.app-tabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--s-20); background: var(--white); box-shadow: var(--ring-hairline); }
+.app-tab { min-height: 48px; padding: var(--s-10) var(--s-5); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gray-70); font: 600 16px/20px var(--font-body); cursor: pointer; transition: var(--t-base); }
+.app-tab:hover { background: var(--gray-5); }
+.app-tab[aria-selected="true"] { border-bottom-color: var(--orange); color: var(--gray-90); }
+.app-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.chat-card .client-chat { max-height: 58vh; min-height: 240px; }
+.chat-day { justify-self: center; max-width: none !important; padding: 2px var(--s-10) !important; background: transparent !important; color: var(--gray-60); font-size: 13px; }
+.chat-chips { display: flex; gap: var(--s-10); overflow-x: auto; padding: 0 0 var(--s-10); margin: 0 0 var(--s-5); scrollbar-width: thin; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: var(--s-5); min-height: 40px; padding: var(--s-5) var(--s-15); border: 1px solid var(--gray-30); border-radius: var(--radius-pill); background: var(--white); color: var(--gray-90); font: 600 15px/20px var(--font-body); cursor: pointer; transition: var(--t-base); white-space: nowrap; }
+.chip:hover { background: var(--gray-5); }
+.chip:disabled { opacity: .5; cursor: default; }
+.chip:focus-visible, .chip-pick:focus-within { outline: none; box-shadow: var(--focus-ring); }
+.chip-quiet { border-style: dashed; }
+.chat-walk { margin-top: var(--s-5); }
+.chat-photo-button { min-width: 48px; padding-left: var(--s-10); padding-right: var(--s-10); }
+.chat-hint { padding-left: 0; }
+@media (max-width: 480px) { .chat-card .chat-form { grid-template-columns: auto minmax(0, 1fr) auto; } .chat-card .chat-form > button:first-of-type { grid-column: auto; } }
+
+.plan-change { padding: var(--s-15) 0 0; }
+.plan-change h3 { margin-top: 0; }
+.chip-picks { display: flex; flex-wrap: wrap; gap: var(--s-10); }
+.chip-pick { white-space: normal; }
+.chip-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip-pick:has(input:checked) { border-color: var(--orange); background: var(--orange-25); }
+.plan-change textarea { order: 2; width: 100%; padding: var(--s-15); border: 0; border-bottom: 1px solid var(--gray-60); border-radius: var(--radius-0); background: var(--gray-7); font: inherit; }
+
+.status-steps { list-style: none; margin: 0 0 var(--s-20); padding: 0; display: grid; gap: var(--s-10); }
+.status-steps li { position: relative; padding-left: var(--s-30); color: var(--gray-60); }
+.status-steps li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border: 2px solid var(--gray-30); border-radius: var(--radius-round); }
+.status-steps li.done { color: var(--gray-90); }
+.status-steps li.done::before { border-color: var(--green); background: var(--green); }
+.status-steps li.now { color: var(--gray-90); font-weight: 600; }
+.status-steps li.now::before { border-color: var(--orange); }
+
+.progress-days { margin-bottom: var(--s-15); }
+.progress-bars { list-style: none; margin: 0 0 var(--s-20); padding: 0; display: grid; gap: var(--s-10); }
+.progress-bars li { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: var(--s-10); align-items: center; }
+.progress-track { height: 10px; background: var(--gray-10); }
+.progress-fill { display: block; height: 100%; background: var(--orange); }
+.progress-pct { font-size: 14px; color: var(--gray-70); white-space: nowrap; }
+.barrier-list, .review-list { padding-left: var(--s-20); }
+.barrier-list li, .review-list li { margin-bottom: var(--s-10); }
+.hint-inline { color: var(--gray-60); }
+
+.client-change { border-left: 4px solid var(--petrol); }
+.client-more summary { font-weight: 600; cursor: pointer; }
+.client-more[open] summary { margin-bottom: var(--s-15); }
+.join-card .button { margin-top: var(--s-10); }

@@ -4,6 +4,7 @@
 // The result is saved as a DRAFT. Only a clinician can approve it (the database enforces this).
 import { createClient } from "@supabase/supabase-js";
 import { draftPlan } from "@/lib/planner/draft";
+import { runReview } from "@/lib/agents";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -82,4 +83,26 @@ export async function sendWelcomeAction(accessToken: string, signupId: string): 
   const key = process.env.SAATHI_BOT_KEY;
   if (key) await db.rpc("saathi_record", { p_key: key, p_signup_id: signupId, p: { messages: [{ direction: "out", body: `[Template ${WELCOME_TEMPLATE}, ${s.language}] ${first}`, kind: "template", wa_message_id: sent.id }] } });
   return { ok: true, note: "Welcome sent on WhatsApp." };
+}
+
+// Runs a progress review now (adherence, root causes, and an adjusted DRAFT if needed). Staff only.
+// The review itself reads and writes through the bot-key functions; the staff sign-in only proves who is asking.
+export async function runReviewAction(accessToken: string, signupId: string): Promise<{ ok: true; status: string } | { ok: false; error: string }> {
+  if (!UUID.test(signupId) || typeof accessToken !== "string" || accessToken.length > 4000) return { ok: false, error: "Bad request." };
+  if (!process.env.OPENAI_API_KEY) return { ok: false, error: "The AI key (OPENAI_API_KEY) is not set on the server yet." };
+  if (!process.env.SAATHI_BOT_KEY) return { ok: false, error: "SAATHI_BOT_KEY is not set on the server." };
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: who, error: whoErr } = await db.rpc("whoami");
+  if (whoErr || !(who as unknown[] | null)?.length) return { ok: false, error: "Please sign in again." };
+  try {
+    const r = await runReview(signupId, "staff");
+    return r.status === "skipped"
+      ? { ok: false, error: "Not started: a review is already running, or a draft is waiting for a clinician." }
+      : { ok: true, status: r.status };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "The review failed." };
+  }
 }

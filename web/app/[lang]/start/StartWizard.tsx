@@ -202,7 +202,8 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     </fieldset>
   );
 
-  const labsOld = labsMissingOrOld(val("labs_date"), LAB_KEYS.map((k) => val(k))) && !file;
+  // Only on the labs step: it reads today's date, which must not happen while the page is pre-built.
+  const labsOld = step === "labs" && !file && labsMissingOrOld(val("labs_date"), LAB_KEYS.map((k) => val(k)));
   const conditions = (a.conditions as string[]) ?? [];
 
   return (

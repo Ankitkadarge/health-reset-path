@@ -1,4 +1,4 @@
-// Privacy notice in each language. Plain words, matching the consent on the sign-up form.
+// Privacy notice in each language. Plain words, matching the consent on the enrolment page (/start).
 // Hindi and Kannada were written by AI: a native speaker must check them, and a lawyer
 // should review the notice before the programme grows beyond the first users.
 import type { Lang } from "./i18n";
@@ -18,21 +18,21 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "Last updated 20 December 2026.",
     back: "Back to the home page",
     sections: [
-      { h: "Who we are", p: ["Health Reset Path is a programme that helps adults follow a diet and activity plan approved by a clinician, with daily support from Saathi on WhatsApp."] },
+      { h: "Who we are", p: ["Health Reset Path is a programme that helps adults follow a diet and activity plan approved by a clinician, with daily support from Saathi, our AI companion in the web app."] },
       { h: "What we collect", p: [
-        "When you sign up: your name, WhatsApp number, language, age, the health conditions you tick, and a blood report if you choose to upload one.",
-        "Later, only with you: your medicines, test results, daily routine, and the messages and meal photos you send Saathi.",
+        "When you enrol: your name, mobile number, email (for your account), language, age, health conditions, medicines, test results (and a blood report if you upload one), your daily routine and your goals.",
+        "During the programme: your check-ins, your chats with Saathi and any meal photos you send.",
       ]},
-      { h: "Why we collect it", p: ["To prepare your plan, have a clinician check and approve it, and for Saathi to check in with you every day. We collect only what the plan needs."] },
+      { h: "Why we collect it", p: ["To draft your plan, have a doctor or registered dietitian check and approve it, follow up with you every day, and adjust the plan when something is not working. We collect only what the plan needs."] },
       { h: "Who sees it", p: [
-        "Our care team and the clinician who approves your plan.",
-        "To draft your plan, we send your health details (first name only, no phone number) to our AI provider, OpenAI, and ask it not to keep them.",
+        "Our care team (coordinators) and the doctor or dietitian who approves your plan.",
+        "To draft your plan and Saathi's replies, an AI service (OpenAI) reads your answers and messages with your first name only, never your phone number or email. We ask it not to keep them. It may process them outside India.",
         "We never sell your information and never use it for advertising.",
       ]},
-      { h: "Where it is kept", p: ["On secure servers in Mumbai, India. Only our team can open it."] },
+      { h: "Where it is kept", p: ["In a secure database in Mumbai, India. Only our team can open it."] },
       { h: "Your choices", p: [
-        "Reply STOP to Saathi on WhatsApp to stop messages at any time.",
-        "Reply DELETE to have all your information deleted. You can also tell the team member who calls you.",
+        "Type STOP in the chat, or press “Stop messages” under “Your details and choices” in the app, to withdraw your consent at any time.",
+        "Type DELETE, or press “Delete my data”, to have all your information deleted. Our team will confirm with you.",
       ]},
       { h: "Important", p: ["Saathi is an AI companion, not a doctor or nurse. It never changes your medicines. In an emergency, call 112."] },
     ],
@@ -43,21 +43,21 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "अंतिम बदलाव 20 दिसंबर 2026।",
     back: "होम पेज पर वापस जाएँ",
     sections: [
-      { h: "हम कौन हैं", p: ["Health Reset Path एक कार्यक्रम है जो वयस्कों को डॉक्टर द्वारा मंज़ूर डाइट और व्यायाम योजना अपनाने में मदद करता है। WhatsApp पर साथी रोज़ आपका साथ देती है।"] },
+      { h: "हम कौन हैं", p: ["Health Reset Path एक कार्यक्रम है जो वयस्कों को डॉक्टर द्वारा मंज़ूर डाइट और व्यायाम योजना अपनाने में मदद करता है। वेब ऐप में हमारी AI साथी, साथी, रोज़ आपका साथ देती है।"] },
       { h: "हम क्या जानकारी लेते हैं", p: [
-        "साइन अप करते समय: आपका नाम, WhatsApp नंबर, भाषा, उम्र, आपके चुने हुए स्वास्थ्य मुद्दे, और अगर आप चाहें तो ब्लड रिपोर्ट।",
-        "बाद में, सिर्फ़ आपसे बात करके: आपकी दवाइयाँ, जाँच के नतीजे, दिनचर्या, और साथी को भेजे गए संदेश और खाने की फ़ोटो।",
+        "जुड़ते समय: आपका नाम, मोबाइल नंबर, ईमेल (आपके अकाउंट के लिए), भाषा, उम्र, बीमारियाँ, दवाइयाँ, टेस्ट के नतीजे (और अगर आप अपलोड करें तो ब्लड रिपोर्ट), आपकी दिनचर्या और आपके लक्ष्य।",
+        "प्रोग्राम के दौरान: आपकी रोज़ की जानकारी, साथी के साथ आपकी बातचीत और खाने की फ़ोटो जो आप भेजें।",
       ]},
-      { h: "हम यह जानकारी क्यों लेते हैं", p: ["आपकी योजना बनाने, डॉक्टर से उसकी जाँच और मंज़ूरी करवाने, और साथी के रोज़ आपका हाल पूछने के लिए। हम सिर्फ़ उतनी ही जानकारी लेते हैं जितनी योजना के लिए ज़रूरी है।"] },
+      { h: "हम यह जानकारी क्यों लेते हैं", p: ["आपकी योजना का ड्राफ़्ट बनाने, डॉक्टर या रजिस्टर्ड डायटीशियन से उसकी जाँच और मंज़ूरी करवाने, रोज़ आपका हाल पूछने, और कुछ ठीक न चले तो योजना बदलने के लिए। हम सिर्फ़ उतनी ही जानकारी लेते हैं जितनी योजना के लिए ज़रूरी है।"] },
       { h: "यह जानकारी कौन देखता है", p: [
-        "हमारी केयर टीम और आपकी योजना मंज़ूर करने वाले डॉक्टर।",
-        "योजना का ड्राफ़्ट बनाने के लिए हम आपकी स्वास्थ्य जानकारी (सिर्फ़ पहला नाम, फ़ोन नंबर नहीं) अपने AI प्रदाता OpenAI को भेजते हैं, और उससे कहते हैं कि वह इसे न रखे।",
+        "हमारी केयर टीम (कोऑर्डिनेटर) और आपकी योजना मंज़ूर करने वाले डॉक्टर या डायटीशियन।",
+        "योजना और साथी के जवाब तैयार करने के लिए एक AI सेवा (OpenAI) आपके जवाब और संदेश पढ़ती है, सिर्फ़ आपके पहले नाम के साथ, कभी आपका फ़ोन नंबर या ईमेल नहीं। हम उससे कहते हैं कि वह इन्हें न रखे। यह काम भारत के बाहर भी हो सकता है।",
         "हम आपकी जानकारी कभी नहीं बेचते और विज्ञापन के लिए कभी उपयोग नहीं करते।",
       ]},
-      { h: "जानकारी कहाँ रखी जाती है", p: ["भारत में, मुंबई के सुरक्षित सर्वर पर। इसे सिर्फ़ हमारी टीम खोल सकती है।"] },
+      { h: "जानकारी कहाँ रखी जाती है", p: ["भारत में, मुंबई के एक सुरक्षित डेटाबेस में। इसे सिर्फ़ हमारी टीम खोल सकती है।"] },
       { h: "आपके विकल्प", p: [
-        "संदेश बंद करवाने के लिए WhatsApp पर साथी को कभी भी STOP लिखें।",
-        "अपनी पूरी जानकारी मिटवाने के लिए DELETE लिखें। आप हमारी टीम के उस सदस्य को भी बता सकते हैं जो आपको फ़ोन करता है।",
+        "अपनी सहमति कभी भी वापस लेने के लिए चैट में STOP लिखें, या ऐप में “आपकी जानकारी और विकल्प” के नीचे “संदेश बंद करें” दबाएँ।",
+        "अपनी पूरी जानकारी मिटवाने के लिए DELETE लिखें, या “मेरी जानकारी मिटाएँ” दबाएँ। हमारी टीम आपको पुष्टि करेगी।",
       ]},
       { h: "ज़रूरी बात", p: ["साथी एक AI सहायक है, डॉक्टर या नर्स नहीं। वह आपकी दवाइयाँ कभी नहीं बदलती। आपात स्थिति में 112 पर कॉल करें।"] },
     ],
@@ -68,21 +68,21 @@ export const PRIVACY: Record<Lang, Privacy> = {
     updated: "ಕೊನೆಯ ಬದಲಾವಣೆ 20 ಡಿಸೆಂಬರ್ 2026.",
     back: "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
     sections: [
-      { h: "ನಾವು ಯಾರು", p: ["Health Reset Path ಒಂದು ಕಾರ್ಯಕ್ರಮ. ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ಪಾಲಿಸಲು ಇದು ವಯಸ್ಕರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. WhatsApp ನಲ್ಲಿ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಜೊತೆಗಿರುತ್ತಾಳೆ."] },
+      { h: "ನಾವು ಯಾರು", p: ["Health Reset Path ಒಂದು ಕಾರ್ಯಕ್ರಮ. ವೈದ್ಯರು ಅನುಮೋದಿಸಿದ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ಪಾಲಿಸಲು ಇದು ವಯಸ್ಕರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. ವೆಬ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ನಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಜೊತೆಗಿರುತ್ತಾಳೆ."] },
       { h: "ನಾವು ಯಾವ ಮಾಹಿತಿ ಪಡೆಯುತ್ತೇವೆ", p: [
-        "ಸೇರುವಾಗ: ನಿಮ್ಮ ಹೆಸರು, WhatsApp ಸಂಖ್ಯೆ, ಭಾಷೆ, ವಯಸ್ಸು, ನೀವು ಆರಿಸಿದ ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗಳು, ಮತ್ತು ನೀವು ಬಯಸಿದರೆ ರಕ್ತ ಪರೀಕ್ಷೆಯ ವರದಿ.",
-        "ನಂತರ, ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಿ ಮಾತ್ರ: ನಿಮ್ಮ ಔಷಧಿಗಳು, ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶಗಳು, ದಿನಚರಿ, ಮತ್ತು ಸಾಥಿಗೆ ಕಳುಹಿಸುವ ಸಂದೇಶಗಳು ಮತ್ತು ಊಟದ ಫೋಟೋಗಳು.",
+        "ಸೇರುವಾಗ: ನಿಮ್ಮ ಹೆಸರು, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಇಮೇಲ್ (ನಿಮ್ಮ ಖಾತೆಗಾಗಿ), ಭಾಷೆ, ವಯಸ್ಸು, ಕಾಯಿಲೆಗಳು, ಔಷಧಿಗಳು, ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳು (ಮತ್ತು ನೀವು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದರೆ ರಕ್ತ ಪರೀಕ್ಷೆಯ ವರದಿ), ನಿಮ್ಮ ದಿನಚರಿ ಮತ್ತು ನಿಮ್ಮ ಗುರಿಗಳು.",
+        "ಕಾರ್ಯಕ್ರಮದ ಸಮಯದಲ್ಲಿ: ನಿಮ್ಮ ದಿನದ ಮಾಹಿತಿ, ಸಾಥಿ ಜೊತೆಗಿನ ಮಾತುಕತೆ ಮತ್ತು ನೀವು ಕಳುಹಿಸುವ ಊಟದ ಫೋಟೋಗಳು.",
       ]},
-      { h: "ಏಕೆ ಪಡೆಯುತ್ತೇವೆ", p: ["ನಿಮ್ಮ ಯೋಜನೆ ತಯಾರಿಸಲು, ವೈದ್ಯರಿಂದ ಅದನ್ನು ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲು, ಮತ್ತು ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸಲು. ಯೋಜನೆಗೆ ಬೇಕಾದಷ್ಟು ಮಾಹಿತಿ ಮಾತ್ರ ಪಡೆಯುತ್ತೇವೆ."] },
+      { h: "ಏಕೆ ಪಡೆಯುತ್ತೇವೆ", p: ["ನಿಮ್ಮ ಯೋಜನೆಯ ಕರಡು ತಯಾರಿಸಲು, ವೈದ್ಯರು ಅಥವಾ ನೋಂದಾಯಿತ ಆಹಾರ ತಜ್ಞರಿಂದ ಅದನ್ನು ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲು, ಪ್ರತಿದಿನ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸಲು, ಮತ್ತು ಏನಾದರೂ ಸರಿಹೋಗದಿದ್ದರೆ ಯೋಜನೆಯನ್ನು ಬದಲಿಸಲು. ಯೋಜನೆಗೆ ಬೇಕಾದಷ್ಟು ಮಾಹಿತಿ ಮಾತ್ರ ಪಡೆಯುತ್ತೇವೆ."] },
       { h: "ಯಾರು ನೋಡುತ್ತಾರೆ", p: [
-        "ನಮ್ಮ ಆರೈಕೆ ತಂಡ ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸುವ ವೈದ್ಯರು.",
-        "ಯೋಜನೆಯ ಕರಡು ತಯಾರಿಸಲು, ನಿಮ್ಮ ಆರೋಗ್ಯ ಮಾಹಿತಿಯನ್ನು (ಮೊದಲ ಹೆಸರು ಮಾತ್ರ, ಫೋನ್ ಸಂಖ್ಯೆ ಇಲ್ಲ) ನಮ್ಮ AI ಸೇವೆ OpenAI ಗೆ ಕಳುಹಿಸುತ್ತೇವೆ ಮತ್ತು ಅದನ್ನು ಇಟ್ಟುಕೊಳ್ಳದಂತೆ ಕೇಳುತ್ತೇವೆ.",
+        "ನಮ್ಮ ಕೇರ್ ತಂಡ (ಸಂಯೋಜಕರು) ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸುವ ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು.",
+        "ಯೋಜನೆ ಮತ್ತು ಸಾಥಿಯ ಉತ್ತರಗಳನ್ನು ತಯಾರಿಸಲು ಒಂದು AI ಸೇವೆ (OpenAI) ನಿಮ್ಮ ಉತ್ತರಗಳು ಮತ್ತು ಸಂದೇಶಗಳನ್ನು ನಿಮ್ಮ ಮೊದಲ ಹೆಸರಿನೊಂದಿಗೆ ಮಾತ್ರ ಓದುತ್ತದೆ, ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಅಥವಾ ಇಮೇಲ್ ಎಂದಿಗೂ ಅಲ್ಲ. ಅವನ್ನು ಇಟ್ಟುಕೊಳ್ಳದಂತೆ ನಾವು ಕೇಳುತ್ತೇವೆ. ಇದು ಭಾರತದ ಹೊರಗೆ ನಡೆಯಬಹುದು.",
         "ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ನಾವು ಎಂದಿಗೂ ಮಾರುವುದಿಲ್ಲ, ಜಾಹೀರಾತಿಗೆ ಬಳಸುವುದಿಲ್ಲ.",
       ]},
-      { h: "ಎಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ", p: ["ಭಾರತದಲ್ಲಿ, ಮುಂಬೈನ ಸುರಕ್ಷಿತ ಸರ್ವರ್‌ಗಳಲ್ಲಿ. ನಮ್ಮ ತಂಡ ಮಾತ್ರ ಇದನ್ನು ತೆರೆಯಬಹುದು."] },
+      { h: "ಎಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ", p: ["ಭಾರತದಲ್ಲಿ, ಮುಂಬೈನ ಸುರಕ್ಷಿತ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ. ನಮ್ಮ ತಂಡ ಮಾತ್ರ ಇದನ್ನು ತೆರೆಯಬಹುದು."] },
       { h: "ನಿಮ್ಮ ಆಯ್ಕೆಗಳು", p: [
-        "ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಲು WhatsApp ನಲ್ಲಿ ಸಾಥಿಗೆ ಯಾವಾಗ ಬೇಕಾದರೂ STOP ಎಂದು ಬರೆಯಿರಿ.",
-        "ನಿಮ್ಮ ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಲು DELETE ಎಂದು ಬರೆಯಿರಿ. ನಿಮಗೆ ಕರೆ ಮಾಡುವ ನಮ್ಮ ತಂಡದ ಸದಸ್ಯರಿಗೂ ತಿಳಿಸಬಹುದು.",
+        "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಹಿಂಪಡೆಯಲು ಚಾಟ್‌ನಲ್ಲಿ STOP ಎಂದು ಬರೆಯಿರಿ, ಅಥವಾ ಆ್ಯಪ್‌ನಲ್ಲಿ “ನಿಮ್ಮ ವಿವರಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳು” ಅಡಿಯಲ್ಲಿ “ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿ” ಒತ್ತಿ.",
+        "ನಿಮ್ಮ ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಲು DELETE ಎಂದು ಬರೆಯಿರಿ, ಅಥವಾ “ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ” ಒತ್ತಿ. ನಮ್ಮ ತಂಡ ನಿಮಗೆ ಖಚಿತಪಡಿಸುತ್ತದೆ.",
       ]},
       { h: "ಮುಖ್ಯ ವಿಷಯ", p: ["ಸಾಥಿ ಒಬ್ಬ AI ಜೊತೆಗಾರ್ತಿ, ವೈದ್ಯರು ಅಥವಾ ನರ್ಸ್ ಅಲ್ಲ. ಅವಳು ನಿಮ್ಮ ಔಷಧಿಗಳನ್ನು ಎಂದಿಗೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ."] },
     ],

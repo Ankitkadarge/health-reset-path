@@ -1,12 +1,16 @@
 "use server";
-// The client's chat with Saathi on /app, and the one-tap check-ins on the Today card.
-// The client proves who they are with their own sign-in; the database tells us their sign-up.
-// Saathi then works exactly as on WhatsApp: same safety checks, same saving, same staff alerts.
+// The client's side of the app: chat with Saathi, one-tap check-ins, Saathi's first message of the day,
+// and "my plan isn't working". The client proves who they are with their own sign-in; the database tells us their sign-up.
+// Every message goes through the same safety checks (red flags first) and is visible to the care team.
+import { after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublic } from "@/lib/supabase-server";
 import { saathiTurn, type Ctx } from "@/lib/saathi-inbox";
+import { ensureOpener, runReview } from "@/lib/agents";
+import { adherence, lowAdherence, dueMilestone, BARRIERS } from "@/lib/planner/adherence";
+import { APP } from "@/lib/app-i18n";
 
-type Result = { ok: true; reply: string; kind: string } | { ok: false; error: "signin" | "not_linked" | "too_many" | "bad" | "paused" };
+type Result = { ok: true; reply: string; kind: string; review_requested?: boolean } | { ok: false; error: "signin" | "not_linked" | "too_many" | "bad" | "paused" | "no_plan" | "busy" };
 const MAX_PER_HOUR = 30;
 
 async function myContext(accessToken: string): Promise<(Ctx & { sent_last_hour: number }) | Result> {
@@ -34,7 +38,10 @@ export async function chatAction(accessToken: string, text: string, image?: { mi
   if ("ok" in ctx) { console.warn("chat refused:", ctx.ok ? "" : ctx.error); return ctx; }
   if (ctx.sent_last_hour >= MAX_PER_HOUR) { console.warn("chat refused: too_many"); return { ok: false, error: "too_many" }; }
   const out = await saathiTurn(ctx, { text, image: image ?? null, kind: image ? "image" : "web" });
-  return { ok: true, ...out };
+  // The client asked for (or agreed to) a plan change: the review agent drafts one for the clinician, after the reply.
+  const note = out.request_review?.note;
+  if (note !== undefined) after(() => runReview(ctx.signup_id, "client", note, ctx.programme_day ?? null).then(() => undefined));
+  return { ok: true, reply: out.reply, kind: out.kind, ...(note !== undefined && { review_requested: true }) };
 }
 
 // One-tap check-ins. Fixed replies, no AI. A missed medicine never gets dose advice: ask the doctor, and the team is told.
@@ -101,4 +108,59 @@ export async function quickAction(accessToken: string, kind: Quick, uiLang: stri
   });
   if (error) return { ok: false, error: "bad" };
   return { ok: true, reply, kind: "quick" };
+}
+
+// When the client opens the app: Saathi's first message of the day (once a day), and the daily checks
+// that start a progress review (day 7, 15, 30, then monthly, or when the plan has been hard to follow).
+// The daily scheduled job does the same for clients who do not open the app.
+export async function openerAction(accessToken: string): Promise<{ ok: boolean; added: boolean }> {
+  const ctx = await myContext(accessToken);
+  if ("ok" in ctx) return { ok: false, added: false };
+  const added = await ensureOpener(ctx).catch((e) => { console.error("opener failed:", e); return false; });
+  if (ctx.plan && ctx.status !== "opted_out" && !ctx.urgent_open && process.env.OPENAI_API_KEY) {
+    const day = ctx.programme_day ?? null;
+    const milestone = dueMilestone(day);
+    const recent = (ctx.checkins ?? []).filter((c) => Date.now() - Date.parse(c.at) < 5 * 86_400_000);
+    const a = adherence(recent, 5);
+    const no = Object.values(a.by_area).reduce((n, x) => n + x.no, 0);
+    const trigger = milestone?.trigger ?? (lowAdherence({ rated: a.rated, no, pct: a.overall_pct }) ? "low_adherence" : null);
+    const reviewDay = milestone?.day ?? day;
+    if (trigger) after(() => runReview(ctx.signup_id, trigger, null, reviewDay).then(() => undefined));
+  }
+  return { ok: true, added };
+}
+
+// "My plan isn't working": the reasons go to the care team and the review agent drafts an adjusted plan.
+// Nothing changes for the client until a clinician approves the new version.
+export async function requestReviewAction(accessToken: string, reasons: string[], note: string, uiLang: string): Promise<Result> {
+  if (!Array.isArray(reasons) || reasons.length > BARRIERS.length || reasons.some((r) => !(BARRIERS as readonly string[]).includes(r))) return { ok: false, error: "bad" };
+  if (typeof note !== "string" || note.length > 500 || (!reasons.length && !note.trim())) return { ok: false, error: "bad" };
+  const ctx = await myContext(accessToken);
+  if ("ok" in ctx) return ctx;
+  if (ctx.status === "opted_out") return { ok: false, error: "paused" };
+  if (!ctx.plan) return { ok: false, error: "no_plan" };
+  if (ctx.sent_last_hour >= MAX_PER_HOUR) return { ok: false, error: "too_many" };
+  const recentReview = ctx.review && ["drafting", "drafted"].includes(ctx.review.status);
+  const lang = (["hi", "en", "kn"].includes(uiLang) ? uiLang : "en") as "hi" | "en" | "kn";
+  const t = APP[lang];
+  const said = [t.chips.notWorking, reasons.map((r) => t.reasons[r as keyof typeof t.reasons]).join(", "), note.trim()].filter(Boolean).join(": ").slice(0, 1000);
+  const reply = recentReview ? t.notWorkingBusy : t.notWorkingDone;
+  const { error } = await supabasePublic().rpc("saathi_record", {
+    p_key: process.env.SAATHI_BOT_KEY!,
+    p_signup_id: ctx.signup_id,
+    p: {
+      messages: [{ direction: "in", body: said, kind: "plan_change_request" }, { direction: "out", body: reply, kind: "plan_change_request" }],
+      client_spoke: true,
+      checkin: { type: "free_text", on_plan: "n/a", had_photo: false, raw_message: said, notes: "Client asked for a plan change",
+        barrier: reasons[0] ?? "other", barrier_detail: [...reasons.slice(1), note.trim()].filter(Boolean).join("; ").slice(0, 500) },
+      alert: { severity: "review", reason: "Client asked for a plan change (\"plan isn't working\").", message_excerpt: said.slice(0, 500) },
+      ...(ctx.status === "plan_approved" && { status: "active" }),
+    },
+  });
+  if (error) return { ok: false, error: "bad" };
+  if (!recentReview) {
+    const why = [reasons.join(", "), note.trim()].filter(Boolean).join(" | ");
+    after(() => runReview(ctx.signup_id, "client", why, ctx.programme_day ?? null).then(() => undefined));
+  }
+  return recentReview ? { ok: false, error: "busy" } : { ok: true, reply, kind: "plan_change_request", review_requested: true };
 }

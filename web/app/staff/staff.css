@@ -70,3 +70,25 @@
 .pill-onplan-partly { background: #fff1c2; }
 .pill-onplan-no { background: #fadad7; }
 .alert-list { list-style: none; padding: 0; margin: 0 0 var(--s-20); display: grid; gap: var(--s-10); }
+
+/* Progress reviews, plan changes and the today board */
+.review { border-top: 2px solid var(--gray-20); padding-top: var(--s-15); margin-top: var(--s-20); }
+.review h4, .plan-changes h4 { margin: var(--s-15) 0 var(--s-5); }
+.review ul { margin: var(--s-5) 0; padding-left: 1.2em; }
+.blockers li { margin-bottom: var(--s-10); }
+.pre { white-space: pre-wrap; }
+.adherence-line { background: var(--gray-7); padding: var(--s-10) var(--s-15); }
+.pill-review-drafting, .pill-review-drafted { background: var(--yellow); }
+.pill-review-no_change, .pill-review-approved { background: var(--green-25); }
+.pill-review-failed { background: var(--red-25); }
+.pill-review-rejected { background: var(--gray-30); }
+.plan-changes { margin: var(--s-15) 0; padding: var(--s-15); border-left: 4px solid var(--petrol); background: var(--gray-5); }
+.plan-changes ul { margin: var(--s-5) 0; padding-left: 1.2em; }
+.client-msg { white-space: pre-wrap; background: var(--white); padding: var(--s-10) var(--s-15); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: var(--s-5); vertical-align: -1px; background: var(--gray-30); }
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--yellow); }
+.dot-red { background: var(--red); }
+.board-counts { white-space: nowrap; }
+.text-danger { color: var(--red); }
+.staff .table-scroll + h1, .staff .table-scroll + .list-head, .staff .muted + h1, .staff .alert-list + h1 { margin-top: var(--s-60); }

@@ -1,11 +1,15 @@
 "use client";
-// Chat with Saathi on the web. Same brain and safety checks as WhatsApp; the staff page sees every message.
-import { useEffect, useRef, useState } from "react";
+// Chat with Saathi: the heart of the app. Same brain and safety checks everywhere; the care team sees every message.
+// One-tap chips above the box log the most common check-ins without typing.
+import { Fragment, useEffect, useRef, useState } from "react";
 import { supabaseClientArea } from "@/lib/supabase-browser";
-import type { ClientDict } from "@/lib/client-i18n";
-import { chatAction } from "./actions";
+import { fill, type ClientDict } from "@/lib/client-i18n";
+import type { AppDict } from "@/lib/app-i18n";
+import type { Lang } from "@/lib/i18n";
+import { chatAction, quickAction } from "./actions";
+import { PlanChangeForm } from "./PlanChangeForm";
 
-type Msg = { id: string | number; direction: "in" | "out"; body: string };
+type Msg = { id: string | number; direction: "in" | "out"; body: string; created_at?: string };
 
 // Shrink a photo in the browser before sending (long side 1280 px, JPEG), so it uploads fast on mobile data.
 async function shrink(file: File): Promise<{ mime: string; base64: string; preview: string }> {
@@ -18,24 +22,34 @@ async function shrink(file: File): Promise<{ mime: string; base64: string; previ
   return { mime: "image/jpeg", base64: url.split(",")[1], preview: url };
 }
 
-export function SaathiChat({ a, errors, signupId, version, onActivity }: {
-  a: ClientDict["app"]; errors: ClientDict["errors"]; signupId: string; version: number; onActivity: () => void;
+const istDay = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
+
+export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn, onActivity }: {
+  lang: Lang; a: ClientDict["app"]; app: AppDict; errors: ClientDict["errors"]; signupId: string; version: number;
+  canCheckIn: boolean; onActivity: () => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<{ mime: string; base64: string; preview: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const end = useRef<HTMLDivElement>(null);
+  const [walkOpen, setWalkOpen] = useState(false);
+  const [minutes, setMinutes] = useState("");
+  const [changeOpen, setChangeOpen] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    supabaseClientArea().from("messages").select("id, direction, body").eq("signup_id", signupId)
-      .order("created_at", { ascending: false }).limit(50)
+    supabaseClientArea().from("messages").select("id, direction, body, created_at").eq("signup_id", signupId)
+      .order("created_at", { ascending: false }).limit(60)
       .then(({ data }) => setMsgs(((data as Msg[]) ?? []).reverse()));
   }, [signupId, version]);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs]);
+  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [msgs, busy]);
+
+  const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
+  const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "signin" ? a.errSignin : e === "paused" ? a.errPaused : errors.generic);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -43,8 +57,7 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
     setBusy(true); setError("");
     const said = text.trim() || "📷";
     setMsgs((m) => [...(m ?? []), { id: `me-${Date.now()}`, direction: "in", body: said }]);
-    const { data } = await supabaseClientArea().auth.getSession();
-    const r = await chatAction(data.session?.access_token ?? "", text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined)
+    const r = await chatAction(await token(), text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined)
       .catch((err: unknown) => { console.error("chat send failed", err); return { ok: false as const, error: "bad" as const }; });
     setBusy(false);
     if (r.ok) {
@@ -53,8 +66,16 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
       onActivity();
     } else {
       setMsgs((m) => (m ?? []).slice(0, -1));
-      setError(r.error === "too_many" ? a.errTooMany : r.error === "signin" ? a.errSignin : errors.generic);
+      setError(failText(r.error));
     }
+  }
+
+  async function quick(kind: "sleep_good" | "meds_taken" | "walk") {
+    if (busy) return;
+    setBusy(true); setError("");
+    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined).catch(() => ({ ok: false as const, error: "bad" as const }));
+    setBusy(false);
+    if (r.ok) { setWalkOpen(false); setMinutes(""); onActivity(); } else setError(failText(r.error));
   }
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -64,21 +85,50 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
     try { setPhoto(await shrink(f)); } catch { setError(errors.generic); }
   }
 
+  let lastDay = "";
   return (
-    <section className="card chat-card">
-      <h2>{a.chatTitle}</h2>
-      <p className="card-note">{a.chatHint}</p>
-      <ol className="client-chat" aria-live="polite">
+    <section className="card chat-card" aria-labelledby="chat-title">
+      <h2 id="chat-title" className="visually-hidden">{a.chatTitle}</h2>
+      <ol className="client-chat" ref={list} aria-live="polite">
         {msgs && msgs.length === 0 && <li className="chat-empty">{a.chatEmpty}</li>}
-        {msgs?.map((m) => (
-          <li key={m.id} className={m.direction === "in" ? "from-me" : "from-saathi"}>
-            <span className="who">{m.direction === "in" ? a.you : "Saathi"}</span>
-            <p>{m.body}</p>
-          </li>
-        ))}
+        {msgs?.map((m) => {
+          const day = m.created_at ? istDay(m.created_at, lang) : "";
+          const divider = day && day !== lastDay ? <li className="chat-day" aria-hidden="true">{day}</li> : null;
+          if (day) lastDay = day;
+          return (
+            <Fragment key={m.id}>
+              {divider}
+              <li className={m.direction === "in" ? "from-me" : "from-saathi"}>
+                <span className="who">{m.direction === "in" ? a.you : "Saathi"}</span>
+                <p>{m.body}</p>
+              </li>
+            </Fragment>
+          );
+        })}
         {busy && <li className="from-saathi typing"><span className="who">Saathi</span><p>…</p></li>}
       </ol>
-      <div ref={end} aria-hidden="true" />
+
+      {canCheckIn && !changeOpen && (
+        <div className="chat-chips" role="group" aria-label={a.quickTitle}>
+          <button type="button" className="chip" onClick={() => quick("sleep_good")} disabled={busy}>{app.chips.slept}</button>
+          <button type="button" className="chip" onClick={() => quick("meds_taken")} disabled={busy}>{app.chips.meds}</button>
+          <button type="button" className="chip" onClick={() => setWalkOpen((o) => !o)} aria-expanded={walkOpen} disabled={busy}>{app.chips.walked}</button>
+          <button type="button" className="chip" onClick={() => fileRef.current?.click()} disabled={busy}>{app.chips.meal}</button>
+          <button type="button" className="chip chip-quiet" onClick={() => setChangeOpen(true)} disabled={busy}>{app.chips.notWorking}</button>
+        </div>
+      )}
+      {walkOpen && canCheckIn && (
+        <form className="quick-row chat-walk" onSubmit={(e) => { e.preventDefault(); if (minutes !== "") quick("walk"); }}>
+          <label htmlFor="walk-min">{app.walkedPrompt}</label>
+          <input id="walk-min" type="number" inputMode="numeric" min={0} max={300} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          <button className="button button-primary" disabled={busy || minutes === ""}>{a.logWalk}</button>
+        </form>
+      )}
+      {changeOpen && (
+        <PlanChangeForm lang={lang} app={app} errors={errors} a={a}
+          onClose={() => setChangeOpen(false)} onSent={() => { setChangeOpen(false); onActivity(); }} />
+      )}
+
       {photo && (
         <div className="chat-photo">
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the client's own photo */}
@@ -86,14 +136,17 @@ export function SaathiChat({ a, errors, signupId, version, onActivity }: {
           <button type="button" className="link-button" onClick={() => setPhoto(null)}>{a.removePhoto}</button>
         </div>
       )}
-      <form className="chat-form" onSubmit={send}>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
-        <button type="button" className="button button-secondary" onClick={() => fileRef.current?.click()} disabled={busy}>{a.addPhoto}</button>
-        <label htmlFor="chat-input" className="visually-hidden">{a.chatPlaceholder}</label>
-        <input id="chat-input" value={text} maxLength={2000} placeholder={a.chatPlaceholder} onChange={(e) => setText(e.target.value)} disabled={busy} />
-        <button className="button button-primary" disabled={busy || (!text.trim() && !photo)}>{a.send}</button>
-      </form>
+      {!changeOpen && (
+        <form className="chat-form" onSubmit={send}>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
+          <button type="button" className="button button-secondary chat-photo-button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label={a.addPhoto}>📷</button>
+          <label htmlFor="chat-input" className="visually-hidden">{a.chatPlaceholder}</label>
+          <input id="chat-input" value={text} maxLength={2000} placeholder={a.chatPlaceholder} onChange={(e) => setText(e.target.value)} disabled={busy} autoComplete="off" />
+          <button className="button button-primary" disabled={busy || (!text.trim() && !photo)}>{a.send}</button>
+        </form>
+      )}
       {error && <p className="form-alert" role="alert">{error}</p>}
+      <p className="hint chat-hint">{fill(a.chatHint, {})}</p>
     </section>
   );
 }

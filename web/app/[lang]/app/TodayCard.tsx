@@ -5,6 +5,7 @@ import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { Lang } from "@/lib/i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
+import { daysSince } from "@/lib/planner/day";
 import { quickAction } from "./actions";
 
 export type TodayDone = { sleep: boolean; medication: boolean; movement: boolean };
@@ -19,8 +20,7 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, done, paused, onL
 
   // Which plan day is today: day 1 is the day the plan was approved, then it repeats.
   const days = plan.diet_plan.days;
-  const ist = (d: Date) => new Date(d.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })).setHours(0, 0, 0, 0);
-  const since = Math.max(0, Math.round((ist(new Date()) - ist(new Date(approvedAt))) / 86_400_000));
+  const since = daysSince(approvedAt);
   const today = days[since % days.length];
 
   async function log(kind: "sleep_good" | "sleep_bad" | "meds_taken" | "meds_missed" | "walk") {

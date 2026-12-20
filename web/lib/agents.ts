@@ -82,7 +82,11 @@ export async function runReview(signupId: string, trigger: ReviewTrigger, note?:
   const { data: reviewId, error: startErr } = await db.rpc("review_start", { p_key: key, p_signup_id: signupId, p_trigger: trigger,
     p_note: note?.slice(0, 1000) ?? null, p_programme_day: programmeDay ?? null });
   if (startErr) throw new Error(startErr.message);
-  if (!reviewId) return { status: "skipped" };
+  if (!reviewId) {
+    // A review is already running, a draft is waiting, or this one was done recently. A client's request still reaches a person.
+    if (trigger === "client") await alertStaff(signupId, "The client asked for a plan change while a review was already in progress or done today. Please check in with them.", note ?? "");
+    return { status: "skipped" };
+  }
   const finish = async (p: Record<string, unknown>) => {
     const { error } = await db.rpc("review_finish", { p_key: key, p_review_id: reviewId, p });
     if (error) console.error("Could not save the review:", error.message);

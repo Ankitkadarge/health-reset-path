@@ -1,18 +1,17 @@
 "use client";
-// One client: sign-up details, full intake, AI plan drafts and clinician approval.
+// One client: sign-up details, chat and check-ins, progress reviews, full intake, AI plan drafts and clinician approval.
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { DICTS } from "@/lib/i18n";
-import { STATUS_LABEL, STATUSES, when, type Me, type Plan, type Signup } from "@/lib/staff-types";
+import { REVIEW_STATUS_LABEL, STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Me, type Plan, type Review, type Signup } from "@/lib/staff-types";
 import { StaffShell } from "../StaffShell";
-import { draftPlanAction } from "../actions";
+import { draftPlanAction, runReviewAction } from "../actions";
 import { PlanView } from "./PlanView";
 import { AccountLink } from "./AccountLink";
 import { WhatsAppPanel } from "./WhatsAppPanel";
-import { sendWelcomeAction } from "../actions";
 
 const COND = DICTS.en.conditions as Record<string, string>;
 
@@ -21,7 +20,7 @@ export function ClientView() {
   return <StaffShell>{(me, session) => <Client id={id} me={me} session={session} />}</StaffShell>;
 }
 
-type Data = { signup: Signup; profile: Record<string, unknown> | null; plans: Plan[] };
+type Data = { signup: Signup; profile: Record<string, unknown> | null; plans: Plan[]; reviews: Review[] };
 
 function Client({ id, me, session }: { id: string; me: Me; session: Session }) {
   const [data, setData] = useState<Data | null>(null);
@@ -29,13 +28,14 @@ function Client({ id, me, session }: { id: string; me: Me; session: Session }) {
 
   const load = useCallback(async () => {
     const sb = supabaseBrowser();
-    const [s, i, p] = await Promise.all([
+    const [s, i, p, r] = await Promise.all([
       sb.from("signups").select("*").eq("id", id).maybeSingle(),
       sb.from("intakes").select("profile").eq("signup_id", id).maybeSingle(),
       sb.from("plans").select("*").eq("signup_id", id).order("version", { ascending: false }),
+      sb.from("reviews").select("*").eq("signup_id", id).order("created_at", { ascending: false }).limit(20),
     ]);
     if (s.error || !s.data) return setError(s.error?.message ?? "This client was not found. They may have been deleted.");
-    setData({ signup: s.data as Signup, profile: (i.data?.profile as Record<string, unknown>) ?? null, plans: (p.data as Plan[]) ?? [] });
+    setData({ signup: s.data as Signup, profile: (i.data?.profile as Record<string, unknown>) ?? null, plans: (p.data as Plan[]) ?? [], reviews: (r.data as Review[]) ?? [] });
   }, [id]);
 
   useEffect(() => {
@@ -52,8 +52,9 @@ function Client({ id, me, session }: { id: string; me: Me; session: Session }) {
       <Details signup={data.signup} onChange={load} />
       <AccountLink signupId={data.signup.id} />
       <WhatsAppPanel signup={data.signup} hasApproved={data.plans.some((p) => p.status === "approved")} onChange={load} />
+      <Reviews signup={data.signup} reviews={data.reviews} plans={data.plans} session={session} onChange={load} />
+      <Plans signup={data.signup} hasIntake={!!data.profile} plans={data.plans} reviews={data.reviews} me={me} session={session} onChange={load} />
       <Intake signup={data.signup} profile={data.profile} onSaved={load} />
-      <Plans signup={data.signup} hasIntake={!!data.profile} plans={data.plans} me={me} session={session} onChange={load} />
     </>
   );
 }
@@ -99,7 +100,6 @@ function Details({ signup: s, onChange }: { signup: Signup; onChange: () => void
         <dt>Conditions</dt><dd>{s.conditions.map((c) => (c === "other" ? s.other_condition || COND.other : COND[c] ?? c)).join(", ")}</dd>
         <dt>Signed up</dt><dd>{when(s.created_at)}</dd>
         <dt>Consent</dt><dd>{when(s.consent_at)} (text {s.consent_text_version})</dd>
-        <dt>WhatsApp welcome</dt><dd>{s.welcome_status}</dd>
         <dt>Blood report</dt>
         <dd>{s.report_path ? <button className="link-button" onClick={openReport}>Open report</button> : "None uploaded"}</dd>
       </dl>
@@ -134,6 +134,7 @@ const SECTIONS: { title: string; fields: F[] }[] = [
     { key: "conditions", label: "Conditions", kind: "lines", hint: "One per line, with how long, e.g. type 2 diabetes (10 yrs)" },
     { key: "medications", label: "Medicines exactly as prescribed", kind: "lines", hint: "One per line: name, dose, timing" },
     { key: "allergies", label: "Allergies or foods to avoid" },
+    { key: "history", label: "Health history", kind: "area", hint: "Since when, past illnesses or operations, other problems" },
   ]},
   { title: "Blood work", fields: [
     { key: "labs.date", label: "Test date", kind: "date" },
@@ -155,6 +156,9 @@ const SECTIONS: { title: string; fields: F[] }[] = [
     { key: "lifestyle.activity", label: "Activity now", hint: "e.g. sedentary, 2,000 steps" },
     { key: "lifestyle.work", label: "Work", hint: "e.g. shop owner, sits 9 hours" },
     { key: "lifestyle.time_available_min_per_day", label: "Minutes a day for activity", kind: "number" },
+    { key: "lifestyle.smoking", label: "Smoking", kind: "select", options: ["", "no", "yes", "quit"] },
+    { key: "lifestyle.alcohol", label: "Alcohol", kind: "select", options: ["", "no", "sometimes", "regularly"] },
+    { key: "goals", label: "The client's own goal", kind: "area", hint: "In their words, e.g. walk to the temple without getting tired" },
     { key: "notes", label: "Other notes for the planner", kind: "area", hint: "Budget, family meals, fasting days, travel" },
   ]},
 ];
@@ -259,8 +263,8 @@ function Intake({ signup, profile, onSaved }: { signup: Signup; profile: Record<
 
 /* ---------- Plans ---------- */
 
-function Plans({ signup, hasIntake, plans, me, session, onChange }: {
-  signup: Signup; hasIntake: boolean; plans: Plan[]; me: Me; session: Session; onChange: () => void;
+function Plans({ signup, hasIntake, plans, reviews, me, session, onChange }: {
+  signup: Signup; hasIntake: boolean; plans: Plan[]; reviews: Review[]; me: Me; session: Session; onChange: () => void;
 }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
@@ -293,12 +297,12 @@ function Plans({ signup, hasIntake, plans, me, session, onChange }: {
         {openDraft && <span className="muted">A draft is waiting for a clinician.</span>}
       </div>
       {msg && <p className="notice notice-error" role="alert">{msg}</p>}
-      {plans.map((p) => <PlanBlock key={p.id} plan={p} me={me} signup={signup} onChange={onChange} />)}
+      {plans.map((p) => <PlanBlock key={p.id} plan={p} review={reviews.find((r) => r.id === p.review_id) ?? null} me={me} onChange={onChange} />)}
     </section>
   );
 }
 
-function PlanBlock({ plan, me, signup, onChange }: { plan: Plan; me: Me; signup: Signup; onChange: () => void }) {
+function PlanBlock({ plan, review, me, onChange }: { plan: Plan; review: Review | null; me: Me; onChange: () => void }) {
   const [notes, setNotes] = useState(plan.clinician_notes ?? "");
   const [msg, setMsg] = useState("");
   const blocked = plan.safety_issues.some((f) => f.level === "block");
@@ -306,16 +310,13 @@ function PlanBlock({ plan, me, signup, onChange }: { plan: Plan; me: Me; signup:
 
   async function decide(status: "approved" | "rejected") {
     if (status === "approved" && !window.confirm("Approve this plan? You confirm it is safe for this client's conditions and medicines.")) return;
-    const sb = supabaseBrowser();
-    const { error } = await sb.from("plans").update({ status, clinician_notes: notes || null }).eq("id", plan.id);
+    const { error } = await supabaseBrowser().from("plans").update({ status, clinician_notes: notes || null }).eq("id", plan.id);
     if (error) return setMsg(error.message);
-    if (status === "approved") {
-      await sb.from("signups").update({ status: "plan_approved" }).eq("id", signup.id).neq("status", "opted_out");
-      // Saathi's welcome goes out as soon as the plan is approved (only if WhatsApp is connected).
-      const { data } = await sb.auth.getSession();
-      const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id);
-      window.alert(r.ok ? "Plan approved. " + r.note : "Plan approved. The WhatsApp welcome was not sent: " + r.error);
-    }
+    // The database does the rest: it records who approved and when, moves the client on, and puts Saathi's
+    // welcome (first plan) or "what changed" (later versions) into the client's app chat.
+    if (status === "approved") window.alert(plan.version > 1
+      ? "Plan approved. The client sees the new version and what changed in their app now."
+      : "Plan approved. The client sees it in their app now, with Saathi's welcome in the chat.");
     onChange();
   }
 
@@ -329,6 +330,18 @@ function PlanBlock({ plan, me, signup, onChange }: { plan: Plan; me: Me; signup:
       {plan.status !== "draft" && (
         <p className="notice">{plan.status === "approved" ? "Approved" : "Rejected"} by {plan.approver_name} (reg. {plan.approver_reg_no}) on {plan.approved_at && when(plan.approved_at)}.
           {plan.clinician_notes && <> Notes: {plan.clinician_notes}</>}</p>
+      )}
+      {plan.version > 1 && (plan.changes || review) && (
+        <div className="plan-changes">
+          <h4>What changed in this version</h4>
+          {review && <p className="muted">From a progress review: {TRIGGER_LABEL[review.trigger]}{review.programme_day ? ` (programme day ${review.programme_day})` : ""}, {when(review.created_at)}. See “Progress reviews” above for the root causes.</p>}
+          {plan.changes?.summary && <p>{plan.changes.summary}</p>}
+          {!!plan.changes?.list?.length && <ul>{plan.changes.list.map((c, i) => <li key={i}>{c}</li>)}</ul>}
+          {plan.changes?.for_client?.text && (<>
+            <p><strong>Message the client sees after approval</strong> ({plan.changes.for_client.language}):</p>
+            <p className="client-msg" lang={plan.changes.for_client.language}>{plan.changes.for_client.text}</p>
+          </>)}
+        </div>
       )}
       <PlanView plan={plan.plan} findings={plan.safety_issues} />
       {plan.status === "draft" && (
@@ -351,6 +364,78 @@ function PlanBlock({ plan, me, signup, onChange }: { plan: Plan; me: Me; signup:
           {msg && <p className="notice notice-error" role="alert">{msg}</p>}
         </div>
       )}
+    </article>
+  );
+}
+
+/* ---------- Progress reviews ---------- */
+
+function Reviews({ signup, reviews, plans, session, onChange }: { signup: Signup; reviews: Review[]; plans: Plan[]; session: Session; onChange: () => void }) {
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState("");
+  const hasApproved = plans.some((p) => p.status === "approved");
+  const draftWaiting = plans.some((p) => p.status === "draft");
+
+  function runNow() {
+    setMsg("");
+    start(async () => {
+      const { data } = await supabaseBrowser().auth.getSession();
+      try {
+        const r = await runReviewAction(data.session?.access_token ?? session.access_token, signup.id);
+        setMsg(r.ok ? (r.status === "drafted" ? "Done: an adjusted plan is waiting below for a clinician." : r.status === "no_change" ? "Done: no change recommended. See the review below." : "The review failed. See the error below.") : r.error);
+      } catch {
+        setMsg("The review did not finish. Reload this page and try again.");
+      }
+      onChange();
+    });
+  }
+
+  return (
+    <section className="staff-card">
+      <h2>Progress reviews</h2>
+      <p className="muted">Automatic on programme day 7, 15 and 30, then monthly; also when check-ins show the plan is hard to follow, or when the client asks.
+        The AI looks for root causes in the check-ins and drafts an adjusted plan when needed. Every adjusted plan waits for a clinician below.</p>
+      <div className="row">
+        <button className="button button-secondary" onClick={runNow} disabled={pending || !hasApproved || draftWaiting}>
+          {pending ? "Reviewing… (about a minute)" : "Run a progress review now"}
+        </button>
+        {!hasApproved && <span className="muted">Needs an approved plan first.</span>}
+        {draftWaiting && <span className="muted">A draft is already waiting for a clinician.</span>}
+      </div>
+      {msg && <p className="notice" role="status">{msg}</p>}
+      {reviews.length === 0 ? <p className="muted">No reviews yet.</p> : reviews.map((r) => <ReviewBlock key={r.id} r={r} plans={plans} />)}
+    </section>
+  );
+}
+
+function ReviewBlock({ r, plans }: { r: Review; plans: Plan[] }) {
+  const plan = plans.find((p) => p.id === r.plan_id);
+  const a = r.adherence;
+  return (
+    <article className="review">
+      <header className="plan-head">
+        <h3>{TRIGGER_LABEL[r.trigger]}</h3>
+        <span className={`pill pill-review-${r.status}`}>{REVIEW_STATUS_LABEL[r.status]}</span>
+        <span className="muted">{when(r.created_at)}{r.programme_day ? ` · programme day ${r.programme_day}` : ""}{r.ai_model ? ` · ${r.ai_model}` : ""}</span>
+      </header>
+      {r.client_note && <p><strong>Client said:</strong> “{r.client_note}”</p>}
+      {a && (
+        <p className="adherence-line">
+          <strong>Adherence ({a.window_days} days):</strong> {a.overall_pct === null ? "not enough check-ins" : `${a.overall_pct}% on plan`} · {a.rated} rated check-ins · {a.days_with_checkin} days with a check-in
+          {Object.entries(a.by_area).filter(([, v]) => v.pct !== null).map(([k, v]) => <span key={k} className="muted"> · {k} {v.pct}%</span>)}
+        </p>
+      )}
+      {r.summary && <p className="pre">{r.summary}</p>}
+      {!!r.working?.length && (<><h4>Working well</h4><ul>{r.working.map((w, i) => <li key={i}>{w}</li>)}</ul></>)}
+      {!!r.blockers?.length && (<>
+        <h4>Blockers and root causes</h4>
+        <ul className="blockers">{r.blockers.map((b, i) => (
+          <li key={i}><strong>{b.what}</strong> <span className="pill">{b.category.replace("_", " ")}</span><br />Root cause: {b.root_cause}{b.evidence && <span className="muted"> · “{b.evidence}”</span>}</li>
+        ))}</ul>
+      </>)}
+      {r.recommended_change && <p><strong>Recommended change:</strong> {r.recommended_change}</p>}
+      {plan && <p className="muted">Adjusted plan: version {plan.version} ({plan.status}).</p>}
+      {r.error && <p className="notice notice-error">{r.error}</p>}
     </article>
   );
 }

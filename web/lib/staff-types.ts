@@ -50,6 +50,37 @@ export type Plan = {
   approver_reg_no: string | null;
   approved_at: string | null;
   clinician_notes: string | null;
+  review_id?: string | null;
+  changes?: { summary?: string; list?: string[]; for_client?: { language?: string; text?: string } } | null;
+};
+
+export type Review = {
+  id: string;
+  signup_id: string;
+  created_at: string;
+  trigger: "day7" | "day15" | "day30" | "monthly" | "low_adherence" | "client" | "staff";
+  programme_day: number | null;
+  client_note: string | null;
+  status: "drafting" | "drafted" | "no_change" | "failed" | "approved" | "rejected";
+  adherence: { overall_pct: number | null; rated: number; days_with_checkin: number; window_days: number;
+    by_area: Record<string, { yes: number; partly: number; no: number; pct: number | null }> } | null;
+  summary: string | null;
+  working: string[] | null;
+  blockers: { category: string; what: string; root_cause: string; evidence: string }[] | null;
+  recommended_change: string | null;
+  plan_id: string | null;
+  ai_model: string | null;
+  error: string | null;
+  finished_at: string | null;
+};
+
+export const TRIGGER_LABEL: Record<Review["trigger"], string> = {
+  day7: "Day 7 milestone", day15: "Day 15 milestone", day30: "Day 30 milestone", monthly: "Monthly review",
+  low_adherence: "Low adherence (automatic)", client: "Client asked for a change", staff: "Started by staff",
+};
+export const REVIEW_STATUS_LABEL: Record<Review["status"], string> = {
+  drafting: "AI is reviewing…", drafted: "Adjusted plan drafted: waiting for a clinician", no_change: "No change recommended",
+  failed: "Review failed: check by hand", approved: "Adjusted plan approved", rejected: "Adjusted plan rejected",
 };
 
 export const when = (iso: string) =>

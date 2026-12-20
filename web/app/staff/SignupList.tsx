@@ -1,10 +1,11 @@
 "use client";
-// List of everyone who signed up, newest first.
+// The staff home: what needs a human (urgent first), plans waiting for a clinician, today's board, and every sign-up.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { DICTS } from "@/lib/i18n";
-import { STATUS_LABEL, STATUSES, when, type Signup } from "@/lib/staff-types";
+import { STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Review, type Signup } from "@/lib/staff-types";
+import type { Finding } from "@/lib/planner/checks";
 import { StaffShell } from "./StaffShell";
 import { closeAlert, type Alert } from "./client/WhatsAppPanel";
 
@@ -25,9 +26,21 @@ function List() {
       .is("resolved_at", null).order("created_at", { ascending: false }).limit(100)
       .then(({ data }) => setAlerts(((data as unknown as typeof alerts) ?? []).sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "urgent" ? -1 : 1)))), []);
 
+  type Draft = { id: string; signup_id: string; version: number; drafted_at: string; safety_issues: Finding[] | null; review_id: string | null; signups: { name: string } | null; reviews: { trigger: Review["trigger"] } | null };
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [today, setToday] = useState<{ signup_id: string; type: string; on_plan: string }[]>([]);
+
   useEffect(() => {
     loadAlerts();
-    supabaseBrowser()
+    const sb = supabaseBrowser();
+    sb.from("plans").select("id, signup_id, version, drafted_at, safety_issues, review_id, signups(name), reviews!plans_review_id_fkey(trigger)")
+      .eq("status", "draft").order("drafted_at").limit(100)
+      .then(({ data }) => setDrafts((data as unknown as Draft[]) ?? []));
+    // Today in India time.
+    const start = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) + "T00:00:00+05:30").toISOString();
+    sb.from("checkins").select("signup_id, type, on_plan").gte("created_at", start).limit(5000)
+      .then(({ data }) => setToday((data as typeof today) ?? []));
+    sb
       .from("signups")
       .select("*")
       .order("created_at", { ascending: false })
@@ -42,6 +55,18 @@ function List() {
   if (!rows) return <p>Loading…</p>;
 
   const shown = filter === "all" ? rows : rows.filter((r) => r.status === filter);
+  const board = rows.filter((r) => r.status === "active" || r.status === "plan_approved").map((r) => {
+    const c = today.filter((x) => x.signup_id === r.id);
+    const rated = c.filter((x) => x.on_plan !== "n/a");
+    const colour = !rated.length ? "grey" : rated.some((x) => x.on_plan === "no") ? "red" : rated.some((x) => x.on_plan === "partly") ? "amber" : "green";
+    const open = alerts.filter((a) => a.signup_id === r.id);
+    return {
+      r, colour, open,
+      meals: c.filter((x) => x.type === "meal_photo" || (x.type === "free_text" && x.on_plan !== "n/a")).length,
+      sleep: c.some((x) => x.type === "sleep"), meds: c.some((x) => x.type === "medication"), walk: c.some((x) => x.type === "movement"),
+    };
+  }).sort((a, b) => Number(b.r.urgent_open) - Number(a.r.urgent_open) || ["red", "amber", "grey", "green"].indexOf(a.colour) - ["red", "amber", "grey", "green"].indexOf(b.colour));
+  const COLOUR_LABEL: Record<string, string> = { green: "On plan", amber: "Partly", red: "Off plan", grey: "No check-in yet" };
   const count = (s: string) => rows.filter((r) => r.status === s).length;
 
   return (
@@ -59,6 +84,48 @@ function List() {
           ))}
         </ul>
       )}
+      <h1>Waiting for a clinician</h1>
+      {drafts.length === 0 ? <p className="muted">No drafts waiting.</p> : (
+        <div className="table-scroll">
+          <table className="staff-table">
+            <thead><tr><th>Client</th><th>Version</th><th>Why</th><th>Drafted</th><th>Safety checks</th></tr></thead>
+            <tbody>{drafts.map((d) => {
+              const issues = d.safety_issues ?? [], blocks = issues.filter((f) => f.level === "block").length, warns = issues.length - blocks;
+              return (
+                <tr key={d.id}>
+                  <td><Link href={`/staff/client?id=${d.signup_id}`}>{d.signups?.name ?? "Client"}</Link></td>
+                  <td>{d.version}</td>
+                  <td>{d.version === 1 ? "First plan" : d.reviews ? TRIGGER_LABEL[d.reviews.trigger] : "New version"}</td>
+                  <td>{when(d.drafted_at)}</td>
+                  <td>{blocks ? <strong className="text-danger">{blocks} blocking</strong> : "OK"}{warns ? ` · ${warns} to check` : ""}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      )}
+
+      <h1>Today</h1>
+      {board.length === 0 ? <p className="muted">No clients with an approved plan yet.</p> : (
+        <div className="table-scroll">
+          <table className="staff-table">
+            <thead><tr><th>Client</th><th>Today</th><th>Meals</th><th>Sleep</th><th>Medicines</th><th>Walking</th><th>Last message</th><th>Open alerts</th></tr></thead>
+            <tbody>{board.map((b) => (
+              <tr key={b.r.id}>
+                <td><Link href={`/staff/client?id=${b.r.id}`}>{b.r.name}</Link></td>
+                <td className="board-counts"><span className={`dot dot-${b.colour}`} aria-hidden="true" />{COLOUR_LABEL[b.colour]}</td>
+                <td>{b.meals || "—"}</td>
+                <td>{b.sleep ? "✓" : "—"}</td>
+                <td>{b.meds ? "✓" : "—"}</td>
+                <td>{b.walk ? "✓" : "—"}</td>
+                <td>{b.r.last_client_message_at ? when(b.r.last_client_message_at) : "never"}</td>
+                <td>{b.open.length ? <strong className={b.open.some((a) => a.severity === "urgent") ? "text-danger" : undefined}>{b.open.some((a) => a.severity === "urgent") ? "URGENT · " : ""}{b.open.length}</strong> : "—"}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+
       <div className="list-head">
         <h1>Sign-ups</h1>
         <label className="inline-field">
@@ -72,7 +139,7 @@ function List() {
         </label>
       </div>
       {shown.length === 0 ? (
-        <p className="notice">No sign-ups here yet. New sign-ups from the website appear here.</p>
+        <p className="notice">No sign-ups here yet. New enrolments from the website appear here.</p>
       ) : (
         <div className="table-scroll">
           <table className="staff-table">

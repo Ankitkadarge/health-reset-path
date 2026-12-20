@@ -1,12 +1,13 @@
 "use client";
-// One client's WhatsApp life: welcome message, alerts, check-ins and the chat with Saathi.
+// One client's life with Saathi: alerts, check-ins (with the reasons behind missed steps) and the chat.
+// (The WhatsApp welcome is only offered when WhatsApp is connected; the web app gets its welcome from the database.)
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { when, type Signup } from "@/lib/staff-types";
 import { sendWelcomeAction } from "../actions";
 
 type Msg = { id: number; direction: "in" | "out"; body: string; kind: string | null; created_at: string };
-type Checkin = { id: number; type: string; raw_message: string | null; had_photo: boolean; on_plan: string; notes: string | null; created_at: string };
+type Checkin = { id: number; type: string; raw_message: string | null; had_photo: boolean; on_plan: string; notes: string | null; barrier: string | null; barrier_detail: string | null; created_at: string };
 export type Alert = { id: number; signup_id: string; severity: "urgent" | "review"; reason: string; message_excerpt: string | null; created_at: string; resolved_at: string | null; resolver_name: string | null };
 
 export async function closeAlert(id: number) {
@@ -24,7 +25,7 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
     const sb = supabaseBrowser();
     const [m, c, a] = await Promise.all([
       sb.from("messages").select("id, direction, body, kind, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(50),
-      sb.from("checkins").select("id, type, raw_message, had_photo, on_plan, notes, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(30),
+      sb.from("checkins").select("id, type, raw_message, had_photo, on_plan, notes, barrier, barrier_detail, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(30),
       sb.from("alerts").select("id, signup_id, severity, reason, message_excerpt, created_at, resolved_at, resolver_name").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(30),
     ]);
     setMsgs(((m.data as Msg[]) ?? []).reverse());
@@ -55,7 +56,7 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
   const open = alerts.filter((a) => !a.resolved_at);
   return (
     <section className="staff-card">
-      <h2>WhatsApp with Saathi</h2>
+      <h2>Saathi: chat and check-ins</h2>
 
       {open.map((a) => (
         <div key={a.id} className={`notice ${a.severity === "urgent" ? "notice-error" : ""}`} role="alert">
@@ -66,7 +67,7 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
         </div>
       ))}
 
-      <div className="row">
+      {process.env.NEXT_PUBLIC_WHATSAPP_ENABLED === "1" && (<div className="row">
         <span>
           Welcome message: <strong>{signup.welcome_status === "sent" ? `sent ${signup.welcome_sent_at ? when(signup.welcome_sent_at) : ""}` : signup.welcome_status === "failed" ? "not sent" : "not sent yet"}</strong>
           {signup.welcome_status === "failed" && signup.welcome_error && <span className="muted"> ({signup.welcome_error})</span>}
@@ -76,16 +77,17 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
             {busy ? "Sending…" : signup.welcome_status === "sent" ? "Send welcome again" : "Send welcome on WhatsApp"}
           </button>
         )}
-      </div>
-      {!hasApproved && <p className="muted">The welcome can be sent once a clinician approves a plan.</p>}
+      </div>)}
+      {!hasApproved && <p className="muted">Saathi starts coaching once a clinician approves a plan. Until then the client gets a fixed “your plan is being prepared” reply (red flags are still checked).</p>}
       {note && <p className="notice" role="status">{note}</p>}
 
       <h3>Check-ins</h3>
       {checkins.length === 0 ? <p className="muted">None yet.</p> : (
         <table className="table">
-          <thead><tr><th>When</th><th>Type</th><th>On plan</th><th>Saathi’s note</th></tr></thead>
+          <thead><tr><th>When</th><th>Type</th><th>On plan</th><th>Saathi’s note</th><th>What got in the way</th></tr></thead>
           <tbody>{checkins.map((c) => (
-            <tr key={c.id}><td>{when(c.created_at)}</td><td>{c.type.replace("_", " ")}{c.had_photo && " 📷"}</td><td><span className={`pill pill-onplan-${c.on_plan}`}>{c.on_plan}</span></td><td>{c.notes}</td></tr>
+            <tr key={c.id}><td>{when(c.created_at)}</td><td>{c.type.replace("_", " ")}{c.had_photo && " 📷"}</td><td><span className={`pill pill-onplan-${c.on_plan}`}>{c.on_plan}</span></td><td>{c.notes}</td>
+              <td>{c.barrier ? <><span className="pill">{c.barrier.replace("_", " ")}</span>{c.barrier_detail && <> {c.barrier_detail}</>}</> : ""}</td></tr>
           ))}</tbody>
         </table>
       )}

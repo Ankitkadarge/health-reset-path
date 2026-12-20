@@ -80,6 +80,17 @@ export function milestoneFor(day: number | null | undefined): "day7" | "day15" |
   return null;
 }
 
+/** The milestone review that is due on this programme day, allowing `graceDays` of catch-up if a day was missed
+ *  (the database refuses a second review for the same milestone, so retrying is safe). */
+export function dueMilestone(day: number | null | undefined, graceDays = 2): { trigger: NonNullable<ReturnType<typeof milestoneFor>>; day: number } | null {
+  if (!day || day < 1) return null;
+  for (let d = day; d >= Math.max(1, day - graceDays); d--) {
+    const trigger = milestoneFor(d);
+    if (trigger) return { trigger, day: d };
+  }
+  return null;
+}
+
 /** Low adherence: at least 3 "no" in the last 5 days, or under 50% with enough check-ins to judge. */
 export function lowAdherence(a: { rated: number; no: number; pct: number | null }): boolean {
   return a.no >= 3 || (a.rated >= 4 && a.pct !== null && a.pct < 50);

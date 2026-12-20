@@ -1,7 +1,7 @@
 // Adherence arithmetic, milestone days and plan days. No AI, no network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adherence, lowAdherence, milestoneFor, type CheckinLite } from "../lib/planner/adherence.js";
+import { adherence, dueMilestone, lowAdherence, milestoneFor, type CheckinLite } from "../lib/planner/adherence.js";
 import { daysSince, istHour, planDayIndex } from "../lib/planner/day.js";
 
 const now = new Date("2026-12-20T14:30:00Z"); // 20 Dec, 20:00 in India
@@ -75,4 +75,13 @@ test("plan days count India dates from the approval day and repeat every 7 days"
   // Approved late at night UTC, which is already the next morning in India.
   assert.equal(daysSince("2026-12-20T20:00:00Z", new Date("2026-12-21T03:00:00Z")), 0);
   assert.equal(istHour(now), 20);
+});
+
+test("dueMilestone catches up a missed milestone for two days, then stops", () => {
+  assert.deepEqual(dueMilestone(7), { trigger: "day7", day: 7 });
+  assert.deepEqual(dueMilestone(9), { trigger: "day7", day: 7 });
+  assert.equal(dueMilestone(10), null);
+  assert.deepEqual(dueMilestone(61), { trigger: "monthly", day: 60 });
+  assert.equal(dueMilestone(5), null);
+  assert.equal(dueMilestone(null), null);
 });

@@ -121,3 +121,39 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Tested: database rules (simulated clients), layout on phone and computer (preview with the sample plan), build, 54 tests.
 - Not tested end to end: a real signed-in client chatting. Needs OPENAI_API_KEY on Vercel, "Confirm email" off (or a confirmed client account), the account linked by staff, and a clinician-approved plan for the Today card.
 - Limitation: a web page cannot nudge the client first. Phone notifications later.
+
+## Complete web programme (Sun 20 Dec, evening)
+Founder's brief: a person with metabolic conditions reads the site, enrols in a 3, 6 or 12 month programme with a full profile, an AI agent drafts a plan that fits their life, and Saathi follows up every day: did you follow the plan, what got in the way. When the plan isn't working, find the root cause, adjust the plan (clinician approves), keep following up. Web app instead of WhatsApp. Research input: the TRIMS trial protocol (Dunkley et al., *Trials* 2011): IDF South Asian criteria, activity and weight goals, open questions and personal action plans.
+
+### Done (branch `claude/complete-prototype`, not live yet)
+- **Landing page** (`/hi`, `/en`, `/kn`): what metabolic syndrome is (IDF criteria with South Asian waist sizes), how it works in 4 steps, the evidence for two-way human-backed support, who it is for, safety promises, programme cards (3 / 6 / 12 months, 6 recommended, no prices).
+- **Self-enrolment** (`/{lang}/start`): consent → about you → health → blood tests (or a report upload; suggested test list for discussion with their doctor if none in 3 months) → your day (meals per slot, activity, sleep, time free) → account. Answers stay on the device until sent. The planner drafts the plan straight away (first name only goes to the AI).
+- **Client app** (`/{lang}/app`), one page, chat first: Saathi greets them each day, quick check-ins (slept, medicines, minutes walked, meal photo), Today, My plan (with "What changed" for new versions), Progress (7 days by area, what got in the way, reviews), and "My plan isn't working".
+- **Saathi** now knows the whole client: profile (no lab values), programme day, today's plan, last 7 days, the latest review. It logs on-plan and *what got in the way* (13 barrier types), asks one open question, suggests one small step within the plan, and asks the care team for a review when the client asks or a barrier keeps coming back. It never changes the plan or medicines.
+- **Review agent**: day 7, 15, 30, then monthly; low adherence (3+ "no" in 5 days); the client's request; or staff ("Run review now"). Adherence, what's working, blockers with root causes, medical points for the clinician, and an adjusted plan as a new **draft** version. A clinician approves it; the client then sees the change in their language.
+- **Staff**: home page with Needs a human, **Waiting for a clinician** (drafts with safety check results), **Today** board (green / amber / red, meals, sleep, medicines, walking, last message, alerts), sign-ups. Client page: reviews with root causes, plan versions with what changed.
+- **Daily round** `/api/cron/daily` (Vercel Cron 07:00 IST, needs `CRON_SECRET`): milestone reviews (catches up 2 days), low-adherence reviews, "no check-in for 2 days" alerts for staff.
+- Privacy page rewritten for the web app (EN / HI / KN). The old WhatsApp sign-up form is removed; the WhatsApp code stays, switched off.
+- Database (already applied to Supabase): `client_enroll`, reviews table and functions, planner functions, `saathi_due_list`; approval of a plan writes the welcome / "plan updated" message into the chat.
+
+### Tested
+- 75 automatic tests pass (adherence, milestones, review agent with a pretend AI, Saathi's brief, barriers, review requests, red flags, daily opener). Type checks, lint and a production build are clean.
+- Screens checked on a phone and a computer with made-up data: enrolment, client chat / today / plan / progress (Hindi and English), staff home.
+- Database rules for the new tables and functions tested with simulated clients and staff.
+
+### Not tested yet
+- The whole flow on the live site with the real AI (this container cannot reach Supabase or OpenAI directly). Do it with `DEMO.md` after the deploy.
+- Hindi and Kannada text: AI-written, needs a native speaker.
+
+### Founder to-dos
+1. Supabase: turn off "Confirm email" (or add SMTP) so new clients can sign up. Add `https://health-reset-path.vercel.app/**` to Redirect URLs.
+2. Vercel: add `CRON_SECRET` (any long random text).
+3. `/staff`: close the old test urgent alert on Rajendra (TEST).
+4. Supabase security advisor: `private.bot_keys` and `private.seen_messages` have row-level security off. Nobody outside the server can reach them, but turning it on is tidy: `ALTER TABLE "private"."bot_keys" ENABLE ROW LEVEL SECURITY; ALTER TABLE "private"."seen_messages" ENABLE ROW LEVEL SECURITY;`
+5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
+6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
+
+### If time runs short, cut
+- Kannada (keep Hindi and English).
+- Meal-photo review (keep text check-ins).
+- Monthly reviews after day 30 (keep day 7, 15, 30 and the client's "My plan isn't working").
