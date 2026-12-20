@@ -60,7 +60,8 @@ export type Dict = {
   cta: string; // main call to action: start the sign-up and health profile
   login: string;
   sourceLabel: string;
-  hero: { title: string; lead: string; login: string; noApp: string; chatLabel: string; chat: Bubble[] };
+  // lead: who it is for. points: what happens, one sentence each (each gets an icon).
+  hero: { title: string; lead: string; points: [string, string]; login: string; noApp: string; chatLabel: string; chat: Bubble[] };
   mets: {
     title: string;
     intro: string[];
@@ -76,7 +77,7 @@ export type Dict = {
     indiaTitle: string;
     india: Figure[];
   };
-  steps: { title: string; items: Titled[] };
+  steps: { title: string; items: Titled[]; loop: string }; // loop: label on the box around steps 3 and 4
   why: {
     title: string;
     lead: string;
@@ -144,8 +145,11 @@ const en: Dict = {
   sourceLabel: "Source",
   hero: {
     title: "Follow your health plan, one day at a time.",
-    lead:
-      "For adults living with diabetes, prediabetes, thyroid problems, high blood pressure, high cholesterol, PCOS or extra weight. A clinician approves your personal diet and activity plan. Then Saathi checks in with you every day, in your language, in the Health Reset Path app on your phone.",
+    lead: "For adults living with diabetes, prediabetes, thyroid problems, high blood pressure, high cholesterol, PCOS or extra weight.",
+    points: [
+      "A clinician approves your personal diet and activity plan.",
+      "Then Saathi checks in with you every day, in your language, in the Health Reset Path app on your phone.",
+    ],
     login: "Already a member? Log in",
     noApp: "Nothing to install. It opens in your phone's browser.",
     chatLabel: "An example conversation with Saathi",
@@ -206,6 +210,7 @@ const en: Dict = {
         body: "If something isn't working (time, taste, cost, family meals, travel), Saathi asks why and the care team adjusts your plan. A clinician approves every change. Reviews on day 7, 15 and 30, then every month.",
       },
     ],
+    loop: "These two steps repeat for your whole programme.",
   },
   why: {
     title: "Why daily support matters",
@@ -359,8 +364,11 @@ const hi: Dict = {
   sourceLabel: "स्रोत",
   hero: {
     title: "अपनी सेहत की योजना, रोज़ एक-एक कदम।",
-    lead:
-      "डायबिटीज़, प्री-डायबिटीज़, थायरॉइड, हाई ब्लड प्रेशर, हाई कोलेस्ट्रॉल, PCOS या बढ़े वज़न के साथ जी रहे वयस्कों के लिए। आपकी अपनी डाइट और व्यायाम योजना को डॉक्टर या डाइटीशियन मंज़ूरी देते हैं। फिर साथी हर दिन आपके फ़ोन पर Health Reset Path ऐप में, आपकी भाषा में आपका हाल पूछती है।",
+    lead: "डायबिटीज़, प्री-डायबिटीज़, थायरॉइड, हाई ब्लड प्रेशर, हाई कोलेस्ट्रॉल, PCOS या बढ़े वज़न के साथ जी रहे वयस्कों के लिए।",
+    points: [
+      "आपकी अपनी डाइट और व्यायाम योजना को डॉक्टर या डाइटीशियन मंज़ूरी देते हैं।",
+      "फिर साथी हर दिन आपके फ़ोन पर Health Reset Path ऐप में, आपकी भाषा में आपका हाल पूछती है।",
+    ],
     login: "पहले से जुड़े हैं? लॉग इन करें",
     noApp: "कुछ भी इंस्टॉल करने की ज़रूरत नहीं। यह आपके फ़ोन के ब्राउज़र में ही खुलता है।",
     chatLabel: "साथी के साथ बातचीत का एक उदाहरण",
@@ -421,6 +429,7 @@ const hi: Dict = {
         body: "अगर कुछ नहीं हो पा रहा (समय, स्वाद, ख़र्च, परिवार का खाना, सफ़र), तो साथी वजह पूछती है और केयर टीम आपकी योजना बदलती है। हर बदलाव डॉक्टर या डाइटीशियन मंज़ूर करते हैं। 7वें, 15वें और 30वें दिन, फिर हर महीने प्रगति की जाँच होती है।",
       },
     ],
+    loop: "ये दोनों कदम आपके पूरे प्रोग्राम में चलते रहते हैं।",
   },
   why: {
     title: "रोज़ का साथ क्यों ज़रूरी है",
@@ -574,8 +583,11 @@ const kn: Dict = {
   sourceLabel: "ಮೂಲ",
   hero: {
     title: "ನಿಮ್ಮ ಆರೋಗ್ಯ ಯೋಜನೆ, ದಿನಕ್ಕೊಂದು ಹೆಜ್ಜೆ.",
-    lead:
-      "ಮಧುಮೇಹ, ಪ್ರಿ-ಡಯಾಬಿಟಿಸ್, ಥೈರಾಯ್ಡ್, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ, ಹೆಚ್ಚಿನ ಕೊಲೆಸ್ಟ್ರಾಲ್, PCOS ಅಥವಾ ಹೆಚ್ಚಿನ ತೂಕದೊಂದಿಗೆ ಬದುಕುತ್ತಿರುವ ವಯಸ್ಕರಿಗಾಗಿ. ನಿಮ್ಮದೇ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಅನುಮೋದಿಸುತ್ತಾರೆ. ನಂತರ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ Health Reset Path ಆ್ಯಪ್‌ನಲ್ಲಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸುತ್ತಾಳೆ.",
+    lead: "ಮಧುಮೇಹ, ಪ್ರಿ-ಡಯಾಬಿಟಿಸ್, ಥೈರಾಯ್ಡ್, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ, ಹೆಚ್ಚಿನ ಕೊಲೆಸ್ಟ್ರಾಲ್, PCOS ಅಥವಾ ಹೆಚ್ಚಿನ ತೂಕದೊಂದಿಗೆ ಬದುಕುತ್ತಿರುವ ವಯಸ್ಕರಿಗಾಗಿ.",
+    points: [
+      "ನಿಮ್ಮದೇ ಆಹಾರ ಮತ್ತು ವ್ಯಾಯಾಮ ಯೋಜನೆಯನ್ನು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಅನುಮೋದಿಸುತ್ತಾರೆ.",
+      "ನಂತರ ಸಾಥಿ ಪ್ರತಿದಿನ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ Health Reset Path ಆ್ಯಪ್‌ನಲ್ಲಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸುತ್ತಾಳೆ.",
+    ],
     login: "ಈಗಾಗಲೇ ಸೇರಿದ್ದೀರಾ? ಲಾಗ್ ಇನ್ ಮಾಡಿ",
     noApp: "ಏನನ್ನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕಿಲ್ಲ. ಇದು ನಿಮ್ಮ ಫೋನ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ತೆರೆಯುತ್ತದೆ.",
     chatLabel: "ಸಾಥಿ ಜೊತೆಗಿನ ಒಂದು ಸಂಭಾಷಣೆಯ ಉದಾಹರಣೆ",
@@ -636,6 +648,7 @@ const kn: Dict = {
         body: "ಏನಾದರೂ ಸರಿಹೋಗದಿದ್ದರೆ (ಸಮಯ, ರುಚಿ, ಖರ್ಚು, ಮನೆಯವರ ಊಟ, ಪ್ರಯಾಣ), ಸಾಥಿ ಕಾರಣ ಕೇಳುತ್ತಾಳೆ ಮತ್ತು ಆರೈಕೆ ತಂಡ ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಬದಲಿಸುತ್ತದೆ. ಪ್ರತಿ ಬದಲಾವಣೆಯನ್ನು ವೈದ್ಯರು ಅನುಮೋದಿಸುತ್ತಾರೆ. 7, 15 ಮತ್ತು 30ನೇ ದಿನ, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು ಪ್ರಗತಿ ಪರಿಶೀಲನೆ.",
       },
     ],
+    loop: "ಈ ಎರಡು ಹಂತಗಳು ನಿಮ್ಮ ಇಡೀ ಕಾರ್ಯಕ್ರಮದುದ್ದಕ್ಕೂ ಮುಂದುವರಿಯುತ್ತವೆ.",
   },
   why: {
     title: "ಪ್ರತಿದಿನದ ಬೆಂಬಲ ಏಕೆ ಮುಖ್ಯ",

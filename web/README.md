@@ -8,7 +8,7 @@ A person with metabolic conditions enrols on the website, the **planner** drafts
 
 | Address | Who | What |
 |---|---|---|
-| `/hi`, `/en`, `/kn` | Everyone | Landing page: metabolic syndrome explained, how it works, the 3, 6 and 12 month programmes |
+| `/hi`, `/en`, `/kn` | Everyone | Landing page: metabolic syndrome explained, how it works, the 3, 6 and 12 month programmes. Icons: `app/[lang]/Icon.tsx` (licences in `THIRD_PARTY_NOTICES.md`) |
 | `/{lang}/start` | New clients | Enrolment in 6 steps: consent, about you, health, blood tests, your day, account. Answers stay on the device until sent. When they are sent, the planner drafts a plan in the background |
 | `/{lang}/app` | Clients | One page, chat first: **Chat** with Saathi, **Today** (today's meals, one-tap check-ins), **My plan**, **Progress** (last 7 days, what got in the way, reviews, "My plan isn't working") |
 | `/{lang}/login`, `/{lang}/privacy` | Clients | Sign in; privacy notice |

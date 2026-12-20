@@ -157,6 +157,16 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
 
+### Landing page: icons and pictures (20 Dec)
+- The landing page was mostly text. Simple line icons now replace the plain ticks and squares, so each point can be read at a glance:
+  - Hero: who it is for, then two points with icons (a clinician approves your plan; Saathi checks in every day).
+  - "How it works" is a path of 4 numbered circles. Steps 3 and 4 sit inside a teal loop labelled "These two steps repeat for your whole programme", the same idea as the logo's circular arrow.
+  - Pictures for the 7 goals (footprints, scale, wheat, a kadhai with oil, salt shaker, fish, no smoking), the safety promises (approved plan, medicines, call 112, lock), the doctor's check (waist, blood tests, blood pressure, sugar) and what every programme includes.
+  - Each programme card shows 12 small blocks, one per month, filled for 3, 6 or 12 months.
+- Icons are drawn line art, not emoji, because emoji look different on every phone. Most come from Lucide (free ISC licence, notice in `web/THIRD_PARTY_NOTICES.md`); the scale, kadhai and salt shaker are our own. File: `web/app/[lang]/Icon.tsx`.
+- New text: the loop label in Hindi and Kannada (AI-written, add it to the native speaker check). The hero sentence is split into three parts; the words did not change.
+- Checked on a phone, a tablet and a computer in all three languages.
+
 ### If time runs short, cut
 - Kannada (keep Hindi and English).
 - Meal-photo review (keep text check-ins).

@@ -262,10 +262,9 @@ hr {
 }
 .lead {
   color: var(--white);
-  font-size: 18px;
-  line-height: 25px;
-  font-weight: 800;
-  margin-bottom: var(--s-30);
+  font-size: 20px;
+  line-height: 30px;
+  margin-bottom: var(--s-20);
 }
 .hero-actions {
   display: flex;
@@ -422,17 +421,7 @@ hr {
 .chat-photo img { width: 96px; height: 96px; object-fit: cover; }
 @media (max-width: 480px) { .chat-form { grid-template-columns: minmax(0, 1fr) auto; } .chat-form > button:first-of-type { grid-column: 1 / -1; justify-self: start; } }
 
-/* ---------- Cards (how it works) ---------- */
-.steps ol {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-30);
-}
-@media (min-width: 768px) {
-  .steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+/* ---------- Cards ---------- */
 .card {
   display: flex;
   flex-direction: column;
@@ -451,19 +440,6 @@ hr {
 @media (min-width: 1200px) { .card h3 { font-size: 27px; } }
 .card p {
   margin-bottom: 0;
-}
-.step-n {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-bottom: var(--s-20);
-  border: 1px solid var(--gray-30);
-  border-radius: var(--radius-round);
-  color: var(--orange-dark);
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 1;
 }
 
 /* ---------- Who it is for ---------- */
@@ -499,30 +475,20 @@ hr {
 }
 
 /* ---------- Safety (dark band) ---------- */
-.safety ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-20) var(--s-30);
+.safety-list {
+  gap: var(--s-30) var(--s-60);
 }
 @media (min-width: 768px) {
-  .safety ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .safety-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.safety li {
-  position: relative;
-  padding-left: var(--s-30);
+.safety-list li {
+  gap: var(--s-20);
 }
-.safety li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 15px;
-  height: 8px;
-  border-left: 3px solid var(--orange);
-  border-bottom: 3px solid var(--orange);
-  transform: rotate(-45deg);
+.safety-list .icon {
+  width: 40px;
+  height: 40px;
+  margin-top: -5px;
+  stroke-width: 1.5;
 }
 
 /* ---------- Join form ---------- */
@@ -840,27 +806,36 @@ input[type="file"]::file-selector-button:hover {
   color: var(--white);
 }
 
-/* Tick list: the same orange tick as the safety list */
-.tick-list {
+/* Icons: line drawings on a 24px grid (app/[lang]/Icon.tsx). Dark orange on light
+   backgrounds, because the lines are thin; bright orange on the black bands. */
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--orange-dark);
+  stroke-width: 2;
+}
+.band-dark .icon,
+.band-hero .icon {
+  color: var(--orange);
+}
+
+/* A list with an icon in place of each bullet. A 30px icon sits on the first 30px line. */
+.icon-list {
   list-style: none;
   padding: 0;
   display: grid;
   gap: var(--s-15);
 }
-.tick-list li {
-  position: relative;
-  padding-left: var(--s-30);
+.icon-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-15);
 }
-.tick-list li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 15px;
-  height: 8px;
-  border-left: 3px solid var(--orange);
-  border-bottom: 3px solid var(--orange);
-  transform: rotate(-45deg);
+.icon-list .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.75;
 }
 
 /* Key figures: big number (hidden from screen readers) over a full sentence */
@@ -879,7 +854,9 @@ input[type="file"]::file-selector-button:hover {
   border-top: 2px solid var(--orange);
 }
 .figure-value {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--s-10);
   margin-bottom: var(--s-5);
   color: var(--orange-dark);
   font-family: var(--font-headline);
@@ -893,6 +870,11 @@ input[type="file"]::file-selector-button:hover {
 :lang(hi) .figure-value,
 :lang(kn) .figure-value {
   line-height: var(--lh-indic-heading);
+}
+.figure-value .icon {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.6;
 }
 .figure-text {
   display: block;
@@ -921,7 +903,23 @@ input[type="file"]::file-selector-button:hover {
   color: var(--orange-25);
 }
 .hero-text .no-app {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-10);
   margin: var(--s-15) 0 0;
+}
+.hero-text .no-app .icon {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--gray-40);
+}
+.hero-points {
+  margin: 0 0 var(--s-30);
+}
+.hero-points li {
+  color: var(--white);
+  font-weight: 700;
 }
 
 /* What is metabolic syndrome? (tint band)
@@ -959,31 +957,23 @@ input[type="file"]::file-selector-button:hover {
   font-weight: 700;
 }
 .mets-check .criteria-essential {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-15);
   padding-bottom: var(--s-20);
   border-bottom: 1px solid var(--gray-10);
   font-size: 20px;
   line-height: 30px;
   font-weight: 700;
 }
+.criteria-essential .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.75;
+}
 .criteria-list {
-  list-style: none;
-  padding: 0;
   margin: 0 0 var(--s-30);
-  display: grid;
   gap: var(--s-10);
-}
-.criteria-list li {
-  position: relative;
-  padding-left: var(--s-30);
-}
-.criteria-list li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 10px;
-  width: 10px;
-  height: 10px;
-  background: var(--orange);
 }
 .mets-check .note-box {
   margin: 0;
@@ -993,13 +983,6 @@ input[type="file"]::file-selector-button:hover {
   font-weight: 600;
 }
 
-/* How it works with 4 steps: 1, then 2, then 4 columns */
-@media (min-width: 768px) {
-  .steps.steps-4 ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1200px) {
-  .steps.steps-4 ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 
 /* Why daily support (dark band) */
 .why {
@@ -1060,7 +1043,7 @@ input[type="file"]::file-selector-button:hover {
   line-height: 30px;
   margin-bottom: var(--s-20);
 }
-.why-answer .tick-list {
+.why-answer .icon-list {
   margin-bottom: var(--s-30);
 }
 
@@ -1094,22 +1077,21 @@ input[type="file"]::file-selector-button:hover {
   .goals-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .goals-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-20);
   padding-top: var(--s-20);
   border-top: 1px solid var(--gray-20);
+}
+.goals-list .icon {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.5;
 }
 .goals-list h3 {
   font-size: 22px;
   line-height: 30px;
   margin-bottom: var(--s-5);
-}
-.goals-list h3::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: var(--s-10);
-  background: var(--orange);
-  vertical-align: middle;
 }
 .goals-list p {
   margin-bottom: 0;
@@ -1185,14 +1167,15 @@ input[type="file"]::file-selector-button:hover {
   line-height: 30px;
   margin-bottom: var(--s-20);
 }
+.programme-includes .icon-list {
+  margin: 0;
+  gap: var(--s-20) var(--s-30);
+}
 @media (min-width: 768px) {
-  .programme-includes .tick-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--s-30);
-  }
+  .programme-includes .icon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1200px) {
-  .programme-includes .tick-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .programme-includes .icon-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Footer links: light enough to read on the dark footer */
@@ -1202,4 +1185,162 @@ input[type="file"]::file-selector-button:hover {
 }
 .foot a:hover {
   color: var(--white);
+}
+
+/* How it works: a path of 4 steps. Steps 3 and 4 sit inside a teal loop because they repeat
+   for the whole programme (the circular arrow of the logo). This loop is the only place the
+   page uses the teal (petrol) accent.
+   Phones: the path goes down. From 768px: two steps a row. From 1200px: one row. */
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30);
+}
+.flow-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-30);
+}
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--s-15);
+  align-items: start;
+  align-content: start; /* steps in one row keep their titles level */
+}
+/* On phones the title's first line sits level with the middle of the circle */
+.flow-step h3 {
+  margin: 13px 0 var(--s-10);
+  font-size: 24px;
+  line-height: 30px;
+}
+.flow-step p {
+  margin: 0;
+}
+.flow-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--orange);
+  border-radius: var(--radius-round);
+  background: var(--white);
+}
+.flow-node .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.75;
+}
+/* Step number on the circle's top right */
+.flow-n {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-round);
+  background: var(--orange-dark);
+  box-shadow: 0 0 0 2px var(--white);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* The path: a line from each circle towards the next one */
+.flow-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 64px;
+  bottom: calc(8px - var(--s-30));
+  left: 27px;
+  width: 2px;
+  background: var(--gray-20);
+}
+.flow-loop {
+  padding: var(--s-30) var(--s-15) var(--s-20);
+  border: 2px solid var(--petrol);
+  border-radius: var(--s-30);
+}
+.flow-loop-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-10);
+  margin: var(--s-20) 0 0;
+  padding-top: var(--s-15);
+  border-top: 1px solid var(--petrol-25);
+  color: var(--petrol-dark);
+  font-weight: 700;
+}
+.flow-loop-label .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.75;
+  color: var(--petrol);
+}
+@media (min-width: 768px) {
+  .flow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-20);
+  }
+  .flow-step h3 { margin-top: 0; }
+  .flow-node { width: 64px; height: 64px; }
+  .flow-node .icon { width: 32px; height: 32px; }
+  .flow-step:not(:last-child)::after {
+    top: 31px;
+    bottom: auto;
+    left: 76px;
+    right: calc(12px - var(--s-30));
+    width: auto;
+    height: 2px;
+  }
+  .flow-loop {
+    padding: var(--s-30) var(--s-30) var(--s-20);
+    border-radius: 48px;
+  }
+}
+@media (min-width: 1200px) {
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  /* Steps 1 and 2 drop to the same height as the circles inside the loop,
+     and step 2's line runs on into the loop. */
+  .flow > .flow-list { padding-top: 32px; }
+  .flow > .flow-list > .flow-step:last-child::after {
+    content: "";
+    position: absolute;
+    top: 31px;
+    left: 76px;
+    right: calc(-1 * var(--s-30));
+    height: 2px;
+    background: var(--gray-20);
+  }
+}
+
+/* Programme cards: one block per month, filled for the length of the programme.
+   Empty months are a lighter step of the same orange; small gaps group the year into quarters. */
+.month-meter {
+  display: flex;
+  gap: 3px;
+  margin-bottom: var(--s-20);
+}
+.month-meter span {
+  width: 14px;
+  height: 10px;
+  border-radius: var(--radius-check);
+  background: var(--orange-25);
+}
+.month-meter .on {
+  background: var(--orange-dark);
+}
+.month-meter span:nth-child(3n):not(:last-child) {
+  margin-right: 7px;
 }

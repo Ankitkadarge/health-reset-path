@@ -14,9 +14,20 @@ import {
 } from "@/lib/i18n";
 import { PRIVACY } from "@/lib/privacy";
 import { Brand } from "./Brand";
+import { Icon, type IconName } from "./Icon";
 
 // The programme card we suggest for most people (shown as "Recommended", never as "most popular").
 const RECOMMENDED_MONTHS = 6;
+
+// One icon per list item, in the order the lists have in lib/i18n.ts (the same in every language).
+const HERO_ICONS: IconName[] = ["clinician", "chat"];
+const RISK_ICONS: IconName[] = ["heart", "sugar"];
+const CRITERIA_ICONS: IconName[] = ["bloodTest", "bloodTest", "pressure", "sugar"];
+const STEP_ICONS: IconName[] = ["form", "clinician", "chat", "adjust"];
+const WHY_ICONS: IconName[] = ["twoWay", "person", "language", "team"];
+const GOAL_ICONS: IconName[] = ["walk", "scale", "fibre", "kadhai", "salt", "fish", "noSmoking"];
+const SAFETY_ICONS: IconName[] = ["approved", "pill", "call", "lock"];
+const INCLUDES_ICONS: IconName[] = ["approved", "chat", "calendar", "team", "bloodTest"];
 
 // Small citation line under a fact. Citations stay in English on every language page.
 function Source({ k, label }: { k: SourceKey; label: string }) {
@@ -37,18 +48,61 @@ function Source({ k, label }: { k: SourceKey; label: string }) {
 
 // Big numbers for sighted readers. Each sentence says the same in full,
 // so screen readers skip the big number and read only the sentence.
-function Figures({ items }: { items: Dict["mets"]["risk"] }) {
+function Figures({ items, icons }: { items: Dict["mets"]["risk"]; icons?: IconName[] }) {
   return (
     <ul className="figures">
       {items.map((f, i) => (
         <li key={i}>
           <span className="figure-value" aria-hidden="true">
+            {icons && <Icon name={icons[i]} />}
             {f.value}
           </span>
           <span className="figure-text">{f.text}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+// A list with a picture in place of each bullet. The pictures are hidden from screen readers.
+function IconList({ items, icons, className }: { items: string[]; icons: IconName[]; className?: string }) {
+  return (
+    <ul className={className ? `icon-list ${className}` : "icon-list"}>
+      {items.map((text, i) => (
+        <li key={i}>
+          <Icon name={icons[i]} />
+          <span>{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// One step of "How it works": a numbered circle with a picture, then the words.
+function Step({ n, icon, item }: { n: number; icon: IconName; item: Dict["steps"]["items"][number] }) {
+  return (
+    <li className="flow-step">
+      <span className="flow-node" aria-hidden="true">
+        <Icon name={icon} />
+        <span className="flow-n">{n}</span>
+      </span>
+      <div>
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+      </div>
+    </li>
+  );
+}
+
+// 12 small blocks, one per month, filled for the length of the programme.
+// The card already says "3 months" in words, so this is hidden from screen readers.
+function MonthMeter({ months }: { months: number }) {
+  return (
+    <div className="month-meter" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, m) => (
+        <span key={m} className={m < months ? "on" : undefined} />
+      ))}
+    </div>
   );
 }
 
@@ -78,6 +132,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <div className="hero-text">
               <h1 id="hero-title">{t.hero.title}</h1>
               <p className="lead">{t.hero.lead}</p>
+              <IconList items={t.hero.points} icons={HERO_ICONS} className="hero-points" />
               <div className="hero-actions">
                 <Link className="button button-primary button-lg" href={`/${lang}/start`}>
                   {t.cta}
@@ -86,7 +141,10 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                   {t.hero.login}
                 </Link>
               </div>
-              <p className="no-app">{t.hero.noApp}</p>
+              <p className="no-app">
+                <Icon name="phone" />
+                {t.hero.noApp}
+              </p>
             </div>
 
             <div className="chat-wrap">
@@ -121,7 +179,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
 
             <div className="mets-risk">
               <h3 className="mini-title">{t.mets.riskTitle}</h3>
-              <Figures items={t.mets.risk} />
+              <Figures items={t.mets.risk} icons={RISK_ICONS} />
               <Source k="trims" label={t.sourceLabel} />
             </div>
 
@@ -129,13 +187,12 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               <h3>{t.mets.checkTitle}</h3>
               <p>{t.mets.checkLead}</p>
               <p className="criteria-label">{t.mets.essentialLabel}</p>
-              <p className="criteria-essential">{t.mets.essential}</p>
+              <p className="criteria-essential">
+                <Icon name="waist" />
+                <span>{t.mets.essential}</span>
+              </p>
               <p className="criteria-label">{t.mets.plusLabel}</p>
-              <ul className="criteria-list">
-                {t.mets.plus.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
+              <IconList items={t.mets.plus} icons={CRITERIA_ICONS} className="criteria-list" />
               <p className="note-box">{t.mets.note}</p>
             </div>
 
@@ -147,18 +204,28 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
+        {/* Steps 3 and 4 sit inside a loop: they repeat for the whole programme. */}
         <section className="band" aria-labelledby="steps-title">
-          <div className="wrap steps steps-4">
+          <div className="wrap">
             <h2 id="steps-title">{t.steps.title}</h2>
-            <ol>
-              {t.steps.items.map((s, i) => (
-                <li key={i} className="card">
-                  <span className="step-n" aria-hidden="true">{i + 1}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="flow">
+              <ol className="flow-list">
+                {t.steps.items.slice(0, 2).map((s, i) => (
+                  <Step key={i} n={i + 1} icon={STEP_ICONS[i]} item={s} />
+                ))}
+              </ol>
+              <div className="flow-loop">
+                <ol className="flow-list" start={3}>
+                  {t.steps.items.slice(2).map((s, i) => (
+                    <Step key={i} n={i + 3} icon={STEP_ICONS[i + 2]} item={s} />
+                  ))}
+                </ol>
+                <p className="flow-loop-label">
+                  <Icon name="repeat" />
+                  <span>{t.steps.loop}</span>
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -179,11 +246,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </ul>
             <div className="why-answer">
               <h3>{t.why.answerTitle}</h3>
-              <ul className="tick-list">
-                {t.why.answer.map((a, i) => (
-                  <li key={i}>{a}</li>
-                ))}
-              </ul>
+              <IconList items={t.why.answer} icons={WHY_ICONS} />
               <p>{t.why.trims}</p>
               <Source k="trims" label={t.sourceLabel} />
             </div>
@@ -201,8 +264,11 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <ul className="goals-list">
               {t.goals.items.map((g, i) => (
                 <li key={i}>
-                  <h3>{g.title}</h3>
-                  <p>{g.body}</p>
+                  <Icon name={GOAL_ICONS[i]} />
+                  <div>
+                    <h3>{g.title}</h3>
+                    <p>{g.body}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -231,11 +297,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <section className="band band-dark" aria-labelledby="safety-title">
           <div className="wrap safety">
             <h2 id="safety-title">{t.safety.title}</h2>
-            <ul>
-              {t.safety.items.map((s, i) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ul>
+            <IconList items={t.safety.items} icons={SAFETY_ICONS} className="safety-list" />
           </div>
         </section>
 
@@ -250,6 +312,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                 const recommended = months === RECOMMENDED_MONTHS;
                 return (
                   <li key={months} className={recommended ? "card programme programme-rec" : "card programme"}>
+                    <MonthMeter months={months} />
                     <h3>
                       <span className="programme-months">{p.label}</span>
                       <span className="visually-hidden">: </span>
@@ -269,11 +332,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </ul>
             <div className="programme-includes">
               <h3>{t.programmes.includesTitle}</h3>
-              <ul className="tick-list">
-                {t.programmes.includes.map((x, i) => (
-                  <li key={i}>{x}</li>
-                ))}
-              </ul>
+              <IconList items={t.programmes.includes} icons={INCLUDES_ICONS} />
             </div>
           </div>
         </section>
