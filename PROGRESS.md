@@ -113,3 +113,11 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Test data left on Rajendra (TEST) +919000000002: 10 messages, 1 open urgent alert (sugar 52), 1 review alert (STOP). Close or delete when done.
 - Next: Meta keys → Vercel; templates submitted; daily check-in schedule; Today board.
 - 20 Dec: GitHub repo renamed to `Ankitkadarge/health-reset-path` (old address forwards). Vercel project renamed to `health-reset-path`; new address https://health-reset-path.vercel.app, old one kept as a second address. Supabase Site URL / Redirect URLs need the new address added.
+
+## Web app: Today card + chat with Saathi (20 Dec)
+- Founder chose the web app over WhatsApp for now (Meta business portfolio blocked for new accounts; Twilio sandbox too limited). WhatsApp code (Meta + Twilio) stays, ready to switch on.
+- `/[lang]/app`: Today card (today's meals from the approved plan, one-tap sleep / medicines / minutes walked) and chat with Saathi (text + meal photo). Same brain, safety checks and staff alerts as WhatsApp (`saathiTurn` in `web/lib/saathi-inbox.ts`). Missed medicine: "ask your doctor" + review alert, never dose advice. Limit 30 messages an hour.
+- Database: clients read only their own messages and check-ins; `saathi_context_for` (bot key) finds a client by sign-up.
+- Tested: database rules (simulated clients), layout on phone and computer (preview with the sample plan), build, 54 tests.
+- Not tested end to end: a real signed-in client chatting. Needs OPENAI_API_KEY on Vercel, "Confirm email" off (or a confirmed client account), the account linked by staff, and a clinician-approved plan for the Today card.
+- Limitation: a web page cannot nudge the client first. Phone notifications later.
