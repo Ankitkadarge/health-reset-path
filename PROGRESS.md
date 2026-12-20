@@ -102,3 +102,13 @@ Decisions: new site (not `buildweek`), short intake form, Hindi / English / Kann
 - Tested: every database rule by simulating clients A and B, staff and a clinician (all held). Pages build and show on a phone; signed-out /app sends people to sign-up.
 - Not tested: a real client sign-up (Supabase refuses made-up addresses; needs a real email) and a client viewing an approved plan.
 - Founder: Supabase's built-in email only reaches members of your Supabase team, so client sign-ups need either "Confirm email" turned off or your own email sender (SMTP). Also add `https://reset-your-health.vercel.app/**` to Redirect URLs.
+
+## Saathi on WhatsApp, on the live site (Sun 20 Dec)
+- Webhook: `https://reset-your-health.vercel.app/api/whatsapp`. Checks Meta's signature, answers only numbers that signed up, handles each message once, saves to Supabase, then replies.
+- Database: `messages`, `checkins`, `alerts` (staff read; staff close alerts, stamped with their name; closing the last urgent alert lifts Saathi's pause). The webhook writes only through `saathi_context`, `saathi_claim`, `saathi_record`, which need `SAATHI_BOT_KEY` (only its hash is stored, in `private.bot_keys`).
+- Staff: "Needs a human" alerts at the top of /staff; each client page shows alerts, check-ins, the chat and the WhatsApp welcome. Approving a plan sends the `plan_ready_welcome` template.
+- Without WhatsApp keys nothing is sent (dry run); the welcome is marked "not sent".
+- Tested locally with signed pretend messages: forged signature refused, stranger ignored, duplicate handled once, "plan being prepared" reply, emergency reply + urgent alert + pause, STOP/START. AI coaching tested in the terminal chat. 54 automatic tests pass. Live: address check and signature refusal work.
+- Not tested: a real WhatsApp message (needs Meta keys), AI coaching on the live site (needs OPENAI_API_KEY on Vercel), welcome template (needs Meta approval).
+- Test data left on Rajendra (TEST) +919000000002: 10 messages, 1 open urgent alert (sugar 52), 1 review alert (STOP). Close or delete when done.
+- Next: Meta keys → Vercel; templates submitted; daily check-in schedule; Today board.
