@@ -40,10 +40,11 @@ test("STOP from a Hindi client is answered in Hindi", async () => {
 // ---- Coaching with a fake AI: what Saathi is told, and what gets recorded. ----
 import { samplePlan, sampleProfile } from "./fixtures.js";
 import { dailyOpener, openerFallback } from "../lib/saathi/opener.js";
+import { dayItems } from "../lib/saathi/checklist.js";
 
 const turn = (o: Record<string, unknown> = {}) => ({
   intent: "movement", reply: "कोई बात नहीं! दुकान पर भीड़ में चलना मुश्किल है।", on_plan: "no", assessment_notes: "No walk today",
-  barrier: "none", barrier_detail: "", plan_change_request: false, flag_for_review: false, review_reason: "", red_flag: false, red_flag_reason: "", ...o,
+  barrier: "none", barrier_detail: "", plan_change_request: false, flag_for_review: false, review_reason: "", red_flag: false, red_flag_reason: "", done_items: [], partly_items: [], ...o,
 });
 function fakeAI(answer: object, seen: { args?: Record<string, unknown> } = {}) {
   return { responses: { parse: async (args: Record<string, unknown>) => { seen.args = args; return { output_parsed: answer, output_text: "" }; } } } as never;
@@ -72,6 +73,8 @@ test("Saathi is told the client's picture, but no lab values", async () => {
   assert.match(sys, /reason: work \(shop busy\)/);
   assert.match(sys, /came up 3 times this week/);
   assert.match(sys, /Walk moved to 11:00 and 17:00/);
+  assert.match(sys, /Today's list: .*\. 0 of 9 done so far/);
+  assert.match(sys, /\[meal:lunch\] lunch at 13:30 \(Moong dal\): open/);
   assert.match(sys, /Rajendra/);
   assert.doesNotMatch(sys, /TEST/);
   assert.doesNotMatch(sys, /8\.6|hba1c|7\.2/i); // labs stay with the clinician
@@ -109,12 +112,33 @@ test("the AI can still escalate an emergency the word list missed", async () => 
   assert.equal(o.kind, "urgent"); assert.equal(o.effects.alert?.severity, "urgent"); assert.equal(o.effects.checkin, undefined);
 });
 
-test("first message of the day: AI text when safe, error when not", async () => {
+test("first message of the day: AI greeting and goal, then today's list from the plan", async () => {
   const seen: { args?: Record<string, unknown> } = {};
-  assert.equal(await dailyOpener(full, fakeAI({ text: "सुप्रभात राजेंद्र जी! कल नाश्ता बढ़िया रहा।" }, seen)), "सुप्रभात राजेंद्र जी! कल नाश्ता बढ़िया रहा।");
-  assert.match(String(seen.args?.instructions), /FIRST message of the day/);
-  await assert.rejects(dailyOpener(full, fakeAI({ text: "This plan will cure your diabetes!" })));
-  await assert.rejects(dailyOpener(full, fakeAI({ text: "  " })));
+  const m = await dailyOpener(full, fakeAI({ text: "सुप्रभात राजेंद्र जी! कल नाश्ता बढ़िया रहा।", goal: "दोपहर के खाने के बाद 20 मिनट टहलना" }, seen));
+  assert.match(m, /^सुप्रभात राजेंद्र जी! कल नाश्ता बढ़िया रहा।\n\n🎯 \*आज का लक्ष्य:\* दोपहर के खाने के बाद 20 मिनट टहलना\n\n\*आज की सूची\* \(दिन 9\)\n• साथी को बताएँ, नींद कैसी रही\n/);
+  assert.match(m, /• दोपहर का खाना · 13:30\n• 20 मिनट टहलना\n• रात का खाना · 20:00\n• Tea without sugar/);
+  assert.match(m, /"आज" टैब में टिक करें/);
+  const sys = String(seen.args?.instructions);
+  assert.match(sys, /FIRST message of the day/);
+  assert.match(sys, /do not list the steps/);
+});
+
+test("first message of the day: an error when the AI writes something it must not", async () => {
+  await assert.rejects(dailyOpener(full, fakeAI({ text: "This plan will cure your diabetes!", goal: "walk" })));
+  await assert.rejects(dailyOpener(full, fakeAI({ text: "  ", goal: "walk" })));
+  await assert.rejects(dailyOpener(full, fakeAI({ text: "Good morning!", goal: "Reverse diabetes this week" })));
+  // An empty goal is fine: the list still comes.
+  assert.match(await dailyOpener({ ...full, language: "en" }, fakeAI({ text: "Good morning Rajendra!", goal: "" })), /^Good morning Rajendra!\n\n\*Today's list\* \(day 9\)\n/);
+});
+
+test("the chat ticks off steps the client says they did, only real ones from today's list", async () => {
+  const o = await respond(full, { text: "lunch ho gaya, plan jaisa, aur 10 min walk" }, fakeAI(turn({ intent: "meal_text", on_plan: "yes",
+    done_items: ["meal:lunch", "habit:9", "meal:lunch"], partly_items: ["walk", "meal:lunch", "bogus"] })));
+  assert.deepEqual(o.effects.ticks, [{ item: "meal:lunch", status: "done" }, { item: "walk", status: "partly" }]);
+  const none = await respond(full, { text: "namaste" }, fakeAI(turn({ intent: "greeting", on_plan: "n/a" })));
+  assert.equal(none.effects.ticks, undefined);
+  const urgent = await respond(full, { text: "feeling very odd" }, fakeAI(turn({ red_flag: true, red_flag_reason: "x", done_items: ["walk"] })));
+  assert.equal(urgent.effects.ticks, undefined);
 });
 
 test("fixed first messages in each language and time of day", () => {
@@ -123,4 +147,7 @@ test("fixed first messages in each language and time of day", () => {
   assert.match(openerFallback("kn", "Rajendra", 9, evening), /ಶುಭ ಸಂಜೆ Rajendra!.*9ನೇ ದಿನ/);
   assert.match(openerFallback("en", "Rajendra", null, evening), /^Good evening Rajendra! Did you manage your walk today\?/);
   assert.match(openerFallback("xx", "Rajendra", 2, morning), /^Good morning/);
+  const items = dayItems(samplePlan(), { programmeDay: 2 });
+  assert.match(openerFallback("en", "Rajendra", 2, morning, items), /\n\n🎯 \*Today's goal:\* Walk 20 minutes\n\n\*Today's list\* \(day 2\)\n• Tell Saathi how you slept\n/);
+  assert.match(openerFallback("kn", "Rajendra", 2, morning, items), /🎯 \*ಇಂದಿನ ಗುರಿ:\* 20 ನಿಮಿಷ ನಡಿಗೆ/);
 });

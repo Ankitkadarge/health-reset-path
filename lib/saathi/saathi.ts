@@ -9,6 +9,7 @@ import { detectLanguage, type Lang } from "./language.js";
 import { SaathiTurn, saathiSystem, type SaathiBrief } from "./prompt.js";
 import { checkinLines, profileLines, recurringBarrier, todayFromPlan, weeklyTarget } from "./brief.js";
 import type { CheckinLite } from "../planner/adherence.js";
+import { dayItems, listForAI, progress, validKeys, type Tick } from "./checklist.js";
 
 export const SAATHI_MODEL = process.env.OPENAI_MODEL || "gpt-6.2-sol";
 
@@ -26,6 +27,7 @@ export type Context = {
   checkins?: CheckinLite[] | null;          // last 7 days, oldest first
   plan_changes?: string[] | null;           // what changed in the latest approved plan version
   review?: { status: string; trigger?: string; created_at?: string } | null; // latest plan review, if any
+  ticks?: Tick[] | null;                    // today's list: what is ticked so far today
 };
 export type Incoming = { text?: string; image?: { mime: string; base64: string } };
 export type Effects = {
@@ -35,6 +37,7 @@ export type Effects = {
   consent?: "given" | "withdrawn";
   delete?: boolean;
   urgent?: boolean;
+  ticks?: Tick[];                         // steps of today's list this message shows are done (or partly done)
 };
 export type Outcome = { reply: string; kind: "stop" | "delete" | "restart" | "urgent" | "urgent_followup" | "coaching" | "paused" | "waiting"; turn?: SaathiTurn; effects: Effects };
 
@@ -54,6 +57,8 @@ export const firstName = (name: string) => name.replace(/\s*\(TEST\)/, "").trim(
 /** Everything Saathi is told about this client today. */
 export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): SaathiBrief {
   const review = ctx.review;
+  const items = todaysItems(ctx, now);
+  const p = progress(items, ctx.ticks);
   return {
     name: firstName(ctx.name),
     language: lang,
@@ -67,7 +72,14 @@ export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): Saat
     recurring_barrier: recurringBarrier(ctx.checkins),
     plan_changes: ctx.plan_changes ?? null,
     review_in_progress: !!review && (review.status === "drafting" || review.status === "drafted"),
+    today_list: items.length ? listForAI(items, ctx.ticks) : null,
+    list_counts: items.length ? { done: p.done, total: p.total } : null,
   };
+}
+
+/** Today's list for this client, from the approved plan (empty without one). */
+export function todaysItems(ctx: Pick<Context, "plan" | "programme">, now: Date = new Date()) {
+  return ctx.plan ? dayItems(ctx.plan, { programmeDay: ctx.programme?.day ?? null, approvedAt: ctx.programme?.plan_approved_at ?? null, now }) : [];
 }
 
 export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Promise<Outcome> {
@@ -119,5 +131,10 @@ export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Pro
       ...(barrier ? { barrier, barrier_detail: turn.barrier_detail.trim().slice(0, 500) } : {}),
     };
   if (turn.plan_change_request) effects.request_review = { note: [text, turn.barrier_detail].filter(Boolean).join(" | ").slice(0, 1000) };
+  const items = todaysItems(ctx);
+  const done = validKeys(turn.done_items, items);
+  const partly = validKeys(turn.partly_items, items).filter((k) => !done.includes(k));
+  if (done.length || partly.length)
+    effects.ticks = [...done.map((item) => ({ item, status: "done" as const })), ...partly.map((item) => ({ item, status: "partly" as const }))];
   return { kind: "coaching", reply: turn.reply, turn, effects };
 }

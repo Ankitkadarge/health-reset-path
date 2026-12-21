@@ -1,18 +1,32 @@
 // Saathi's phone reminders, run by Vercel Cron twice a day (see vercel.json):
 // /api/cron/remind/morning around 08:00 India time, /api/cron/remind/evening around 19:00.
 // Only clients who turned reminders on in the app, with an approved plan. lib/saathi/reminders.ts decides who:
-//   already in the app today: nothing; quiet since yesterday: morning and evening;
-//   2 quiet days: one gentle morning note (the daily round tells the care team); after that: nothing.
+//   already in the app today: nothing, except one evening note if steps of today's list are left ("4 of 7 done");
+//   quiet since yesterday: morning and evening; 2 quiet days: one gentle morning note (the daily round tells
+//   the care team); after that: nothing.
 // Never sent after STOP, after a deletion request or while an urgent alert is open (the database leaves those out).
 // The note never shows health details. Each slot is claimed before sending, so a repeated run sends nothing twice.
 // Vercel sends "Authorization: Bearer $CRON_SECRET". Without CRON_SECRET set, this address refuses every call.
-import { pickReminder, reminderPayload, type ReminderKind, type Slot } from "@/lib/saathi/reminders";
+import { pickReminder, reminderPayload, type ReminderKind, type Slot, type StepCounts } from "@/lib/saathi/reminders";
+import { dayItems, progress, type Tick } from "@/lib/saathi/checklist";
 import { pushConfigured, sendPush, type PushSub } from "@/lib/push";
 import { supabasePublic } from "@/lib/supabase-server";
 
 export const maxDuration = 60;
 
-type Due = { signup_id: string; name: string | null; language: string | null; quiet_days: number; subs: PushSub[] };
+type Due = {
+  signup_id: string; name: string | null; language: string | null; quiet_days: number; subs: PushSub[];
+  plan?: unknown; plan_approved_at?: string | null; programme_day?: number | null; ticks?: Tick[] | null; // the plan only in the evening
+};
+
+/** In the evening, for a client already here today: how much of today's list is done and how much is left. */
+function listToday(slot: Slot, d: Due): { left: number; counts: StepCounts } | null {
+  if (slot !== "evening" || d.quiet_days !== 0 || !d.plan) return null;
+  const items = dayItems(d.plan, { programmeDay: d.programme_day ?? null, approvedAt: d.plan_approved_at ?? null });
+  if (!items.length) return null;
+  const p = progress(items, d.ticks);
+  return { left: p.left, counts: { done: p.done, total: p.total } };
+}
 
 // How long a push service keeps trying a phone that is switched off: a morning note is stale by lunch.
 const TTL: Record<Slot, number> = { morning: 6 * 3600, evening: 4 * 3600 };
@@ -32,8 +46,9 @@ export async function GET(req: Request, ctx: RouteContext<"/api/cron/remind/[slo
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
   const due = (data as Due[] | null) ?? [];
   const picks = due.flatMap((d) => {
-    const kind = pickReminder(slot, d.quiet_days);
-    return kind ? [{ d, kind }] : [];
+    const today = listToday(slot, d);
+    const kind = pickReminder(slot, d.quiet_days, today?.left ?? null);
+    return kind ? [{ d, kind, steps: today?.counts }] : [];
   });
   const counts = { slot, reminders_on: due.length, due: picks.length, claimed: 0, sent: 0, gone: 0, failed: 0 };
 
@@ -44,8 +59,8 @@ export async function GET(req: Request, ctx: RouteContext<"/api/cron/remind/[slo
     if (claim.error) return Response.json({ ok: false, error: claim.error.message }, { status: 500 });
     const claimed = new Set((claim.data as string[] | null) ?? []);
     counts.claimed = claimed.size;
-    jobs = picks.filter((p) => claimed.has(p.d.signup_id)).flatMap(({ d, kind }: { d: Due; kind: ReminderKind }) => {
-      const payload = reminderPayload(kind, d.language ?? "en", d.name ?? "");
+    jobs = picks.filter((p) => claimed.has(p.d.signup_id)).flatMap(({ d, kind, steps }: { d: Due; kind: ReminderKind; steps?: StepCounts }) => {
+      const payload = reminderPayload(kind, d.language ?? "en", d.name ?? "", steps);
       return d.subs.map((sub) => ({ sub, payload }));
     });
   }

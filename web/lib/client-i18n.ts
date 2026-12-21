@@ -58,6 +58,14 @@ export type ClientDict = {
     walkedLabel: string;
     logWalk: string;
     loggedToday: string;
+    listTitle: string;     // today's list, in the Today tab
+    listNote: string;
+    listProgress: string;  // {done} {total}
+    allDone: string;
+    markDone: string;
+    doneUndo: string;      // read out on a ticked step
+    missedLabel: string;
+    walkSoFar: string;     // {n} {goal}
     chatTitle: string;
     chatHint: string;
     chatPlaceholder: string;
@@ -135,6 +143,14 @@ export const CLIENT: Record<Lang, ClientDict> = {
       walkedLabel: "Minutes walked today",
       logWalk: "Save",
       loggedToday: "Done today",
+      listTitle: "Today's list",
+      listNote: "Small steps from your plan. Tick each one off as you go, and Saathi sends a short report in the evening.",
+      listProgress: "{done} of {total} done",
+      allDone: "Every step done today. Well done!",
+      markDone: "Mark done",
+      doneUndo: "Done. Tap to undo.",
+      missedLabel: "Missed today",
+      walkSoFar: "{n} of {goal} minutes so far",
       chatTitle: "Saathi, your AI companion",
       chatHint: "Tell Saathi what you ate, send a photo of your meal, or ask about your plan.",
       chatPlaceholder: "Type a message…",
@@ -210,6 +226,14 @@ export const CLIENT: Record<Lang, ClientDict> = {
       walkedLabel: "आज कितने मिनट टहले",
       logWalk: "सेव करें",
       loggedToday: "आज हो गया",
+      listTitle: "आज की सूची",
+      listNote: "आपकी योजना के छोटे-छोटे कदम। हर कदम पूरा होते ही टिक करें, शाम को साथी एक छोटी सी रिपोर्ट भेजेगी।",
+      listProgress: "{total} में से {done} पूरे",
+      allDone: "आज के सारे कदम पूरे। शाबाश!",
+      markDone: "पूरा हुआ",
+      doneUndo: "पूरा हो गया। हटाने के लिए टैप करें।",
+      missedLabel: "आज छूट गई",
+      walkSoFar: "अब तक {goal} में से {n} मिनट",
       chatTitle: "साथी, आपकी AI सहायक",
       chatHint: "साथी को बताएँ आपने क्या खाया, खाने की फ़ोटो भेजें, या अपनी योजना के बारे में पूछें।",
       chatPlaceholder: "संदेश लिखें…",
@@ -285,6 +309,14 @@ export const CLIENT: Record<Lang, ClientDict> = {
       walkedLabel: "ಇಂದು ಎಷ್ಟು ನಿಮಿಷ ನಡೆದಿರಿ",
       logWalk: "ಉಳಿಸಿ",
       loggedToday: "ಇಂದು ಆಯಿತು",
+      listTitle: "ಇಂದಿನ ಪಟ್ಟಿ",
+      listNote: "ನಿಮ್ಮ ಯೋಜನೆಯ ಸಣ್ಣ ಹೆಜ್ಜೆಗಳು. ಪ್ರತಿ ಹೆಜ್ಜೆ ಮುಗಿದಂತೆ ಟಿಕ್ ಮಾಡಿ, ಸಂಜೆ ಸಾಥಿ ಚಿಕ್ಕ ವರದಿ ಕಳುಹಿಸುತ್ತಾಳೆ.",
+      listProgress: "{total} ರಲ್ಲಿ {done} ಮುಗಿದಿದೆ",
+      allDone: "ಇಂದಿನ ಎಲ್ಲಾ ಹೆಜ್ಜೆಗಳು ಮುಗಿದಿವೆ. ಶಭಾಷ್!",
+      markDone: "ಮುಗಿದಿದೆ",
+      doneUndo: "ಮುಗಿದಿದೆ. ತೆಗೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ.",
+      missedLabel: "ಇಂದು ತಪ್ಪಿತು",
+      walkSoFar: "ಇಲ್ಲಿಯವರೆಗೆ {goal} ರಲ್ಲಿ {n} ನಿಮಿಷ",
       chatTitle: "ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ",
       chatHint: "ನೀವು ಏನು ತಿಂದಿರಿ ಎಂದು ಸಾಥಿಗೆ ತಿಳಿಸಿ, ಊಟದ ಫೋಟೋ ಕಳುಹಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಯೋಜನೆಯ ಬಗ್ಗೆ ಕೇಳಿ.",
       chatPlaceholder: "ಸಂದೇಶ ಬರೆಯಿರಿ…",

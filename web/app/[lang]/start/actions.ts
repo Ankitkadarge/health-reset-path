@@ -5,7 +5,7 @@
 import { after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { enrolSchema, enrolErrors, buildProfile, ENROL_CONSENT_VERSION, type EnrolField } from "@/lib/enrol-schema";
-import { alertStaff, draftForSignup } from "@/lib/agents";
+import { alertStaff, draftForSignup, sendWelcome } from "@/lib/agents";
 
 export type EnrolResult =
   | { ok: true; signup_id: string; updated: boolean }
@@ -38,6 +38,8 @@ export async function enrollAction(accessToken: string, raw: unknown): Promise<E
 
   const signupId = r.signup_id;
   if (process.env.SAATHI_BOT_KEY) {
+    // Saathi's welcome, before the client reaches the app, so it is the first thing in their chat. Once per client.
+    await sendWelcome(signupId, { language: v.language, name: v.name, conditions: v.conditions, months: Number(v.programme_months) || null });
     if (r.updated) {
       // Answers changed before a plan was approved: the care team checks any waiting draft still fits.
       after(() => alertStaff(signupId, "The client updated their intake answers. If a draft plan is waiting, check it still fits (or reject it and draft again)."));

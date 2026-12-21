@@ -3,6 +3,7 @@
 import "server-only";
 import { respond, type Context, type Incoming } from "@/lib/saathi/saathi";
 import type { CheckinLite } from "@/lib/planner/adherence";
+import type { Tick } from "@/lib/saathi/checklist";
 import { supabasePublic } from "@/lib/supabase-server";
 import { sendText } from "@/lib/whatsapp";
 
@@ -27,6 +28,7 @@ export type Ctx = {
   checkins?: CheckinLite[];
   review?: { status: string; trigger: string; created_at: string } | null;
   opener_today?: boolean;
+  ticks_today?: Tick[];      // today's list: what is ticked off so far today
 };
 
 /** The database's view of a client, in the shape Saathi's brain takes. */
@@ -41,6 +43,7 @@ export function toSaathiContext(ctx: Ctx): Context {
     checkins: ctx.checkins ?? [],
     plan_changes: ctx.plan_changes?.list?.length ? ctx.plan_changes.list : null,
     review: ctx.review ?? null,
+    ticks: ctx.ticks_today ?? [],
   };
 }
 
@@ -116,6 +119,7 @@ export async function saathiTurn(
     client_spoke: true,
     ...(e.alert && { alert: e.alert }),
     ...(e.checkin && { checkin: e.checkin }),
+    ...(e.ticks?.length && { ticks: e.ticks.map((t) => ({ ...t, source: "chat" })) }), // steps of today's list the client said they did
     ...(e.urgent && { urgent: true }),
     ...(e.delete && { delete: true }),
     ...(ctx.status === "plan_approved" && { status: "active" }), // first reply after the welcome

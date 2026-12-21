@@ -1,20 +1,42 @@
 // Saathi's first message of the day, shown when the client opens the app.
-// It is personal (yesterday's win, or a kind question about what got in the way) and points to one thing in today's plan.
-// If the AI fails or writes something it must not, a fixed message in the client's language is used instead.
+// The AI writes a personal greeting (yesterday's win, or a kind question about what got in the way) and picks
+// today's goal: one step from today's list. Today's list itself is built here from the approved plan, never by the AI.
+// If the AI fails or writes something it must not, a fixed greeting in the client's language is used instead.
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { openerSystem } from "./prompt.js";
-import { briefFor, SAATHI_MODEL, type Context } from "./saathi.js";
+import { briefFor, SAATHI_MODEL, todaysItems, type Context } from "./saathi.js";
+import { itemLabel, listLines, type DayItem } from "./checklist.js";
 import { hasBannedWording } from "../planner/checks.js";
 import { istHour } from "../planner/day.js";
 
-const Opener = z.object({ text: z.string().describe("Saathi's first message today: 2 to 3 short lines in the client's language") });
+const Opener = z.object({
+  text: z.string().describe("Saathi's greeting: 2 short lines at most, in the client's language"),
+  goal: z.string().describe("Today's goal in a few words, in the client's language: ONE step from today's list"),
+});
 
 type OpenerLang = "hi" | "kn" | "en";
 const lang = (l: string | null | undefined): OpenerLang => (l === "hi" || l === "kn" ? l : "en");
 export const partOfDay = (hour: number) => (hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");
 
+// Hindi and Kannada were written by AI: a native speaker must check them before real clients get them.
+const LIST: Record<OpenerLang, { goal: string; list: (day: string) => string; tick: string }> = {
+  en: { goal: "Today's goal", list: (d) => `*Today's list*${d && ` (day ${d})`}`, tick: "Tick off each step in the Today tab, or just tell me how it went." },
+  hi: { goal: "आज का लक्ष्य", list: (d) => `*आज की सूची*${d && ` (दिन ${d})`}`, tick: "हर कदम \"आज\" टैब में टिक करें, या बस मुझे बताइए कैसा रहा।" },
+  kn: { goal: "ಇಂದಿನ ಗುರಿ", list: (d) => `*ಇಂದಿನ ಪಟ್ಟಿ*${d && ` (${d}ನೇ ದಿನ)`}`, tick: "ಪ್ರತಿ ಹೆಜ್ಜೆಯನ್ನು \"ಇಂದು\" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಟಿಕ್ ಮಾಡಿ, ಅಥವಾ ಹೇಗಾಯಿತು ಎಂದು ನನಗೆ ತಿಳಿಸಿ." },
+};
+
+/** The whole first message: the greeting, today's goal, then today's list. *Stars* mark bold words. */
+export function morningMessage(o: { greeting: string; goal?: string | null; items: DayItem[]; language: string | null | undefined; day?: number | null }): string {
+  const t = LIST[lang(o.language)];
+  const parts = [o.greeting.trim()];
+  if (o.goal?.trim()) parts.push(`🎯 *${t.goal}:* ${o.goal.trim()}`);
+  if (o.items.length) parts.push([t.list(o.day ? String(o.day) : ""), ...listLines(o.items, o.language)].join("\n"), t.tick);
+  return parts.join("\n\n");
+}
+
+/** The first message of the day, written by the AI and checked. Throws when the AI fails or writes something it must not. */
 export async function dailyOpener(ctx: Context, client: OpenAI = new OpenAI(), now: Date = new Date()): Promise<string> {
   const brief = briefFor(ctx, lang(ctx.language), now);
   const response = await client.responses.parse({
@@ -25,9 +47,11 @@ export async function dailyOpener(ctx: Context, client: OpenAI = new OpenAI(), n
     text: { format: zodTextFormat(Opener, "saathi_opener") },
     store: false,
   });
-  const text = Opener.parse(response.output_parsed ?? JSON.parse(response.output_text)).text.trim();
+  const out = Opener.parse(response.output_parsed ?? JSON.parse(response.output_text));
+  const text = out.text.trim(), goal = out.goal.trim();
   if (!text || text.length > 700 || hasBannedWording(text)) throw new Error("The first message of the day failed the checks.");
-  return text;
+  if (goal.length > 120 || hasBannedWording(goal)) throw new Error("Today's goal failed the checks.");
+  return morningMessage({ greeting: text, goal, items: todaysItems(ctx, now), language: ctx.language, day: ctx.programme?.day ?? null });
 }
 
 const FALLBACK: Record<OpenerLang, Record<"morning" | "afternoon" | "evening", (n: string, day: string) => string>> = {
@@ -48,7 +72,9 @@ const FALLBACK: Record<OpenerLang, Record<"morning" | "afternoon" | "evening", (
   },
 };
 
-/** A fixed first message, used when the AI is not available. */
-export function openerFallback(language: string | null | undefined, name: string, day: number | null | undefined, now: Date = new Date()): string {
-  return FALLBACK[lang(language)][partOfDay(istHour(now))](name, day ? String(day) : "");
+/** A fixed first message, used when the AI is not available. With today's list, the walk is today's goal. */
+export function openerFallback(language: string | null | undefined, name: string, day: number | null | undefined, now: Date = new Date(), items: DayItem[] = []): string {
+  const greeting = FALLBACK[lang(language)][partOfDay(istHour(now))](name, day ? String(day) : "");
+  const walk = items.find((i) => i.kind === "walk");
+  return morningMessage({ greeting, goal: walk ? itemLabel(walk, language) : null, items, language, day: day ?? null });
 }

@@ -1,6 +1,6 @@
 "use server";
-// The client's side of the app: chat with Saathi, one-tap check-ins, Saathi's first message of the day,
-// and "my plan isn't working". The client proves who they are with their own sign-in; the database tells us their sign-up.
+// The client's side of the app: chat with Saathi, one-tap check-ins, ticking off today's list, Saathi's first
+// message of the day, and "my plan isn't working". The client proves who they are with their own sign-in; the database tells us their sign-up.
 // Every message goes through the same safety checks (red flags first) and is visible to the care team.
 import { after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -9,6 +9,9 @@ import { saathiTurn, type Ctx } from "@/lib/saathi-inbox";
 import { ensureOpener, runReview } from "@/lib/agents";
 import { adherence, lowAdherence, dueMilestone, BARRIERS } from "@/lib/planner/adherence";
 import { APP } from "@/lib/app-i18n";
+import { istDate } from "@/lib/planner/day";
+import { todaysItems } from "@/lib/saathi/saathi";
+import { ITEM_KEY, validKeys, walkMinutes, type TickStatus } from "@/lib/saathi/checklist";
 
 type Result = { ok: true; reply: string; kind: string; review_requested?: boolean } | { ok: false; error: "signin" | "not_linked" | "too_many" | "bad" | "paused" | "no_plan" | "busy" };
 const MAX_PER_HOUR = 30;
@@ -85,15 +88,29 @@ export async function quickAction(accessToken: string, kind: Quick, uiLang: stri
   const lang = (["hi", "en", "kn"].includes(uiLang) ? uiLang : "en") as "hi" | "en" | "kn";
   const [said, reply] = Q[kind][lang].map((s) => s.replaceAll("{n}", String(n)));
 
-  // Walking compared with the plan's daily minutes for the first weeks, when the plan has them.
-  const plan = ctx.plan as { activity_plan?: { weeks?: { daily_minutes?: number }[] } } | null;
-  const goal = plan?.activity_plan?.weeks?.[0]?.daily_minutes ?? null;
+  // Walking compared with this week's daily minutes in the plan's build-up. Today's one-tap walks add up,
+  // so two 10-minute walks complete a 20-minute step.
+  const goal = walkMinutes(ctx.plan, ctx.programme_day ?? null);
+  const today = istDate(new Date());
+  const walkedBefore = kind !== "walk" ? 0 : (ctx.checkins ?? [])
+    .filter((c) => c.type === "movement" && istDate(new Date(c.at)) === today)
+    .reduce((sum, c) => sum + (Number(/^Walked (\d+) min/.exec(c.notes ?? "")?.[1]) || 0), 0);
+  const walked = walkedBefore + n;
   const checkin =
     kind === "sleep_good" ? { type: "sleep", on_plan: "yes", notes: "Slept well (one-tap)" } :
     kind === "sleep_bad" ? { type: "sleep", on_plan: "partly", notes: "Did not sleep well (one-tap)" } :
     kind === "meds_taken" ? { type: "medication", on_plan: "yes", notes: "Took medicines as prescribed (one-tap)" } :
     kind === "meds_missed" ? { type: "medication", on_plan: "no", notes: "Missed a medicine (one-tap)" } :
-    { type: "movement", on_plan: goal == null ? "n/a" : n >= goal ? "yes" : n > 0 ? "partly" : "no", notes: `Walked ${n} min${goal != null ? ` (plan: ${goal})` : ""} (one-tap)` };
+    { type: "movement", on_plan: goal == null ? "n/a" : walked >= goal ? "yes" : walked > 0 ? "partly" : "no",
+      notes: `Walked ${n} min${walkedBefore ? ` (${walked} today)` : ""}${goal != null ? ` (plan: ${goal})` : ""} (one-tap)` };
+
+  // The same step of today's list, ticked off. Telling Saathi how you slept is the step, good night or not.
+  const tick: [string, TickStatus] | null =
+    kind === "sleep_good" || kind === "sleep_bad" ? ["sleep", "done"] :
+    kind === "meds_taken" ? ["meds", "done"] :
+    kind === "meds_missed" ? ["meds", "missed"] :
+    walked <= 0 ? null : ["walk", goal == null || walked >= goal ? "done" : "partly"];
+  const onList = tick && validKeys([tick[0]], todaysItems({ plan: ctx.plan, programme: { months: null, day: ctx.programme_day ?? null, plan_approved_at: ctx.plan_approved_at ?? null } })).length;
 
   const { error } = await supabasePublic().rpc("saathi_record", {
     p_key: process.env.SAATHI_BOT_KEY!,
@@ -102,12 +119,35 @@ export async function quickAction(accessToken: string, kind: Quick, uiLang: stri
       messages: [{ direction: "in", body: said, kind: "quick" }, { direction: "out", body: reply, kind: "quick" }],
       client_spoke: true,
       checkin: { ...checkin, raw_message: said, had_photo: false },
+      ...(tick && onList && { ticks: [{ item: tick[0], status: tick[1], source: "quick" }] }),
       ...(kind === "meds_missed" && { alert: { severity: "review", reason: "Client says they missed a medicine. Please check in with them.", message_excerpt: said } }),
       ...(ctx.status === "plan_approved" && { status: "active" }),
     },
   });
   if (error) return { ok: false, error: "bad" };
   return { ok: true, reply, kind: "quick" };
+}
+
+// Ticking off a meal or a habit on today's list in the Today tab (sleep, medicines and the walk have their own buttons).
+// Only steps on today's list are accepted. No message in the chat; the day's report picks it up.
+export async function tickAction(accessToken: string, item: string, done: boolean): Promise<{ ok: true } | { ok: false; error: "signin" | "not_linked" | "bad" | "paused" | "no_plan" }> {
+  if (typeof item !== "string" || !ITEM_KEY.test(item) || !/^(meal|habit):/.test(item) || typeof done !== "boolean") return { ok: false, error: "bad" };
+  const ctx = await myContext(accessToken);
+  if ("ok" in ctx) return { ok: false, error: ctx.ok ? "bad" : ctx.error === "signin" ? "signin" : "not_linked" };
+  if (ctx.status === "opted_out") return { ok: false, error: "paused" };
+  if (!ctx.plan) return { ok: false, error: "no_plan" };
+  const items = todaysItems({ plan: ctx.plan, programme: { months: null, day: ctx.programme_day ?? null, plan_approved_at: ctx.plan_approved_at ?? null } });
+  if (!validKeys([item], items).length) return { ok: false, error: "bad" };
+  const { error } = await supabasePublic().rpc("saathi_record", {
+    p_key: process.env.SAATHI_BOT_KEY!,
+    p_signup_id: ctx.signup_id,
+    p: {
+      ...(done ? { ticks: [{ item, status: "done", source: "app" }] } : { untick: [item] }),
+      client_spoke: true,
+      ...(ctx.status === "plan_approved" && { status: "active" }),
+    },
+  });
+  return error ? { ok: false, error: "bad" } : { ok: true };
 }
 
 // When the client opens the app: Saathi's first message of the day (once a day), and the daily checks

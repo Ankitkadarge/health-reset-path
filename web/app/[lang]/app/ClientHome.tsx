@@ -10,8 +10,10 @@ import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { AppDict } from "@/lib/app-i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
 import type { CheckinLite } from "@/lib/planner/adherence";
-import { daysSince } from "@/lib/planner/day";
-import { TodayCard, type TodayDone } from "./TodayCard";
+import { daysSince, istDate } from "@/lib/planner/day";
+import type { Tick, TickStatus } from "@/lib/saathi/checklist";
+import { walkMinutes } from "@/lib/saathi/checklist";
+import { TodayCard } from "./TodayCard";
 import { SaathiChat } from "./SaathiChat";
 import { ProgressCard, type ReviewRow } from "./ProgressCard";
 import { PlanChangeForm } from "./PlanChangeForm";
@@ -21,11 +23,29 @@ import { openerAction } from "./actions";
 import { Icon, type IconName } from "../Icon";
 import { CardTitle, HabitList, MealTimeline, ProgrammeRing, programmeDays } from "./ui";
 
+/** Minutes walked today, from today's one-tap walks ("Walked 20 min ..."). */
+function walkedOn(checkins: CheckinLite[], day: string) {
+  return checkins.filter((c) => c.type === "movement" && istDate(new Date(c.at)) === day)
+    .reduce((sum, c) => sum + (Number(/^Walked (\d+) min/.exec(c.notes ?? "")?.[1]) || 0), 0);
+}
+
+/** Before the ticks table exists (or if it cannot be read): today's sleep, medicines and walk from the check-ins. */
+function ticksFromCheckins(checkins: CheckinLite[], day: string, walkGoal: number | null): Tick[] {
+  const today = checkins.filter((c) => istDate(new Date(c.at)) === day);
+  const out: Tick[] = [];
+  if (today.some((c) => c.type === "sleep")) out.push({ item: "sleep", status: "done" });
+  const meds = today.filter((c) => c.type === "medication").at(-1);
+  if (meds) out.push({ item: "meds", status: meds.on_plan === "no" ? "missed" : "done" });
+  const walked = walkedOn(checkins, day);
+  if (walked > 0) out.push({ item: "walk", status: (walkGoal == null || walked >= walkGoal ? "done" : "partly") as TickStatus });
+  return out;
+}
+
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
 type Signup = { name: string; phone: string; language: Lang; status: string; programme_months: number | null };
 type Changes = { list?: string[]; for_client?: { language?: string; text?: string } } | null;
 type Plan = { plan: PlanDraft; approver_name: string; approved_at: string; version: number; changes: Changes };
-type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[] };
+type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[]; ticks: Tick[] | null };
 type Tab = "chat" | "today" | "plan" | "progress";
 const TAB_ICON: Record<Tab, IconName> = { chat: "chat", today: "sun", plan: "clipboard", progress: "chart" };
 
@@ -48,14 +68,15 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       const { data: profile } = await sb.from("profiles").select("name, email, language, signup_id").eq("id", s.session.user.id).maybeSingle();
       if (!alive) return;
       const p: Profile = (profile as Profile) ?? { name: null, email: s.session.user.email ?? null, language: lang, signup_id: null };
-      if (!p.signup_id) return setData({ profile: p, signup: null, plan: null, startedAt: null, reviews: [], checkins: [] });
+      if (!p.signup_id) return setData({ profile: p, signup: null, plan: null, startedAt: null, reviews: [], checkins: [], ticks: null });
       const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
-      const [su, pl, first, rv, ck] = await Promise.all([
+      const [su, pl, first, rv, ck, tk] = await Promise.all([
         sb.from("signups").select("name, phone, language, status, programme_months").eq("id", p.signup_id).maybeSingle(),
         sb.from("plans").select("plan, approver_name, approved_at, version, changes").eq("status", "approved").order("version", { ascending: false }).limit(1),
         sb.from("plans").select("approved_at").eq("status", "approved").order("approved_at", { ascending: true }).limit(1),
         sb.from("reviews").select("id, created_at, trigger, status").order("created_at", { ascending: false }).limit(6),
         sb.from("checkins").select("created_at, type, on_plan, notes, barrier, barrier_detail").gte("created_at", weekAgo).order("created_at"),
+        sb.from("day_ticks").select("item, status").eq("day", istDate(new Date())),
       ]);
       if (!alive) return;
       setData({
@@ -63,6 +84,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         startedAt: ((first.data as { approved_at: string }[]) ?? [])[0]?.approved_at ?? null,
         reviews: (rv.data as ReviewRow[]) ?? [],
         checkins: ((ck.data as (Omit<CheckinLite, "at"> & { created_at: string })[]) ?? []).map((c) => ({ ...c, at: c.created_at })),
+        ticks: tk.error ? null : ((tk.data as Tick[]) ?? []),
       });
     })();
     return () => { alive = false; };
@@ -98,11 +120,9 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   const paused = signup?.status === "opted_out";
   const day = data.startedAt ? daysSince(data.startedAt) + 1 : null;
   const months = signup?.programme_months ?? null;
-  const done: TodayDone = (() => {
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-    const types = new Set(data.checkins.filter((c) => new Date(c.at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === today).map((c) => c.type));
-    return { sleep: types.has("sleep"), medication: types.has("medication"), movement: types.has("movement") };
-  })();
+  const today = istDate(new Date());
+  const walkGoal = plan ? walkMinutes(plan.plan, day) : null;
+  const ticks = data.ticks ?? ticksFromCheckins(data.checkins, today, walkGoal);
   const bump = () => setVersion((v) => v + 1);
 
   return (
@@ -163,12 +183,11 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
       {signup && plan && tab === "today" && (
         <div role="tabpanel" id="panel-today" aria-labelledby="tab-today">
-          <TodayCard lang={lang} a={a} areas={app.areas} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} done={done} paused={paused} onLogged={bump} />
+          <TodayCard lang={lang} a={a} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} programmeDay={day}
+            ticks={ticks} walkedToday={walkedOn(data.checkins, today)} paused={paused} onLogged={bump} />
           <section className="card">
             <CardTitle icon="target">{a.target}</CardTitle>
             <p className="goal-text">{plan.plan.weekly_target_for_saathi.target}</p>
-            <h3>{a.habits}</h3>
-            <HabitList habits={plan.plan.daily_habits} />
           </section>
         </div>
       )}

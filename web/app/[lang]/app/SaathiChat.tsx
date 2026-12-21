@@ -25,6 +25,13 @@ async function shrink(file: File): Promise<{ mime: string; base64: string; previ
   return { mime: "image/jpeg", base64: url.split(",")[1], preview: url };
 }
 
+// Saathi's longer messages (the welcome, today's list, the day's report) mark bold words with *stars*, as in
+// WhatsApp. Shown as bold here; line breaks already show (the bubble keeps them). Plain text, never HTML.
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\*([^*\n]+)\*/g);
+  return <>{parts.map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : <Fragment key={i}>{t}</Fragment>))}</>;
+}
+
 const istDay = (iso: string, lang: Lang) =>
   new Date(iso).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
 
@@ -107,7 +114,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
               {divider}
               <li className={m.direction === "in" ? "from-me" : "from-saathi"}>
                 <span className="who">{m.direction === "in" ? a.you : "Saathi"}</span>
-                <p>{m.body}</p>
+                <p>{m.direction === "out" ? <Rich text={m.body} /> : m.body}</p>
               </li>
             </Fragment>
           );

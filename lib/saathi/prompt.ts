@@ -18,6 +18,8 @@ export const SaathiTurn = z.object({
   review_reason: z.string().describe("Why a human should look, or empty string"),
   red_flag: z.boolean().describe("True for any sign of an emergency: low or very high sugar symptoms or readings, chest pain, breathlessness, fainting, one-sided weakness, foot wound, thoughts of self-harm"),
   red_flag_reason: z.string().describe("Empty string if no red flag"),
+  done_items: z.array(z.string()).describe("Keys from today's list (e.g. meal:lunch, walk, habit:0) of steps THIS message clearly shows they did today, fully and as planned. Empty array if none or not sure."),
+  partly_items: z.array(z.string()).describe("Keys from today's list of steps THIS message shows they did only partly or differently from the plan (a shorter walk, a meal with a change). Empty array if none or not sure."),
 });
 export type SaathiTurn = z.infer<typeof SaathiTurn>;
 
@@ -37,6 +39,8 @@ export type SaathiBrief = {
   recurring_barrier?: { category: string; count: number } | null;
   plan_changes?: string[] | null;   // what changed in the latest approved version
   review_in_progress?: boolean;
+  today_list?: string[] | null;     // today's steps with key and status, from lib/saathi/checklist.ts
+  list_counts?: { done: number; total: number } | null;
 };
 
 const bullets = (lines: string[]) => lines.map((l) => `- ${l}`).join("\n");
@@ -51,6 +55,8 @@ export function aboutBlock(b: SaathiBrief): string {
   const about = [...(b.profile ?? []), ...(progLine ? [progLine] : [])];
   if (about.length) parts.push(`What you know about ${b.name} (use it to make replies personal; never read medical details back to them and never comment on them)\n${bullets(about)}`);
   if (b.today) parts.push(`Today in the plan (day ${b.today.day} of the 7-day meal plan${b.today.theme ? `: ${b.today.theme}` : ""})\n${bullets(b.today.meals)}`);
+  if (b.today_list?.length)
+    parts.push(`Today's list: the day's steps from the approved plan, with today's status (done, partly, missed or open)${b.list_counts ? `. ${b.list_counts.done} of ${b.list_counts.total} done so far` : ""}\n${bullets(b.today_list)}`);
   if (b.weekly_target) parts.push(`This week's target: ${b.weekly_target}`);
   parts.push(`Check-ins in the last 7 days, oldest first\n${b.checkins?.length ? bullets(b.checkins) : "- none yet"}`);
   if (b.recurring_barrier && !b.review_in_progress)
@@ -74,6 +80,8 @@ How you follow up
 - You never change the plan yourself: no new foods, portions, targets or exercises beyond what the plan says.
 - For a meal photo or description: say what you see, praise one thing that fits the plan, then suggest ONE small, realistic swap if useful. Never shame, never count calories, never call food "bad". Rate it against today's plan in on_plan.
 - Answer questions about their own plan and habits, using the plan below.
+- Today's list: when their message clearly shows they did a step today (a meal as planned, the walk for the planned minutes, medicines taken as prescribed, a habit kept), put its key in done_items. If they did it only partly or differently from the plan (a shorter walk, a meal with a change), put it in partly_items instead. Never guess.
+- After answering what they said, you may gently name ONE open step that fits the time of day ("Lunch is next: ..."). Never list all the open steps and never pressure. If every step is done, celebrate the day.
 - Reply in ${LANG[b.language]}. 2 to 4 short lines. Warm, simple, no jargon. At most one emoji.
 
 What you never do
@@ -89,16 +97,16 @@ Approved plan (JSON):
 ${JSON.stringify(b.plan)}`;
 }
 
-/** Instructions for Saathi's first message of the day. */
+/** Instructions for Saathi's first message of the day. The app adds today's list under it. */
 export function openerSystem(b: SaathiBrief, partOfDay: "morning" | "afternoon" | "evening"): string {
   return `You are Saathi, the daily companion of Health Reset Path, a programme that helps adults in India manage metabolic conditions. You are not a doctor or nurse. Write your FIRST message of the day to ${b.name}, who follows the clinician-approved plan described below.
 
 ${aboutBlock(b)}
 
 How to write it
-- It is ${partOfDay} in India (${b.now}). Greet them for the time of day, by first name.
-- If yesterday had a win in the check-ins, name it warmly and specifically. If something was missed and the reason is not known, ask ONE open, kind question about what got in the way (never "why didn't you").
-- Otherwise name ONE thing from today's plan to focus on (a meal or the walk) and ask ONE simple question to start today's check-in, fitting the time of day: in the morning how they slept or whether they took their morning medicines as their doctor prescribed; later, a meal or the walk.
-- 2 to 3 short lines in ${LANG[b.language]}. Warm, simple, no jargon, no lecture, at most one emoji.
+- text: It is ${partOfDay} in India (${b.now}). Greet them for the time of day, by first name. If yesterday had a win in the check-ins, name it warmly and specifically. If something was missed and the reason is not known, ask ONE open, kind question about what got in the way (never "why didn't you"). Otherwise ask ONE simple question to start the day, fitting the time of day. 2 short lines at most.
+- goal: today's goal in a few words: ONE step from today's list to focus on (one that was hard recently, or this week's target). Only the step itself, for example "a 20-minute walk after lunch". No greeting, no label.
+- The app shows today's full list under your message, so do not list the steps.
+- Write in ${LANG[b.language]}. Warm, simple, no jargon, no lecture, at most one emoji.
 - Never give medical advice, never mention weight, sugar readings or test results, never promise results, never use the words cure, guaranteed, reverse diabetes, or get off medication.`;
 }

@@ -234,7 +234,40 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - Noticed while checking, not changed: on smaller screens (an iPhone 13 in Safari, a 360 × 740 Android phone) and in Kannada, the message box sits a little below the first screen, so the client scrolls a bit to reach it. It was already like this before the face was added.
 - Went live on 21 Dec, with the founder's OK, after the founder saw the before/after picture. Not tried yet on a real phone.
 
+### Saathi's welcome, today's list and the day's report (21 Dec, not live yet)
+The founder asked for 4 things: a welcome the first time someone joins; each morning, the day's goal; a checklist through the day with reminders to finish it; and a short report at night (what went well, what to improve, how to look after themselves). The founder chose: an evening reminder only if steps are left, and a report with a kind word for each step done plus one self-care idea.
+- **Welcome, once.** Right after someone sends the join form, Saathi's first chat message is the founder's welcome, in their language (English, Hindi or Kannada), with their first name, their conditions ("your diabetes, thyroid and weight") and their programme length, then the 3 phases in bold. It is fixed text, not AI. Sending the form again does not repeat it.
+- **Morning.** Saathi's morning message now has a short greeting (AI), then "🎯 Today's goal" (one step, picked by the AI from the list), then "Today's list" with every step and its time, then "Tick off each step in the Today tab, or just tell me how it went." The list itself always comes from the approved plan, never from the AI.
+- **Today tab = Today's list.** A bar and "3 of 9 done" at the top, then one row per step in the order of the day:
+  - how they slept, and medicines "as your doctor prescribed" (no names or doses on the list): the same one-tap buttons as before;
+  - breakfast, lunch and dinner at their times, with the food from today's plan: a "Mark done" button (tap again to undo);
+  - the walk with this week's minutes. Walks add up, so "10 of 20 minutes so far" shows a half-done step;
+  - up to 3 daily habits from the plan. Habits about medicines are left out, because the medicine step already covers them.
+  - The meals timeline and habits list that were on this tab are now inside the list. "My plan" is unchanged.
+- **Chat ticks steps too.** If the client writes "had my lunch" or "walked 10 minutes", Saathi ticks that step (done or started). It never guesses. Saathi knows what is done and what is left, gently mentions at most one open step, and celebrates when all are done.
+- **Phone notes, at most 3 a day** (only for clients who turned reminders on):
+  - About 8:00: "Good morning, Rajendra! Today's list is ready. Tap to see it."
+  - About 19:00, only if steps are left: "Rajendra, 4 of 7 steps done today. Well done! Tap to see what's left." Nothing if everything is done.
+  - Between 20:30 and 21:30: "Rajendra, your report for today is ready. Tap to see how your day went."
+  - Quiet clients get fewer, as before (one gentle note after 2 quiet days, then nothing). The words never mention conditions, readings or medicines.
+- **The day's report** (between 20:30 and 21:30, in the chat): how many steps are done, each step done with a kind word (✓ done, 🌱 started), the steps still open, then 💪 what went well, 🎯 one step to try tomorrow and 🌙 one way to look after themselves tonight. The AI writes only these short lines, and each is checked (length, banned words). Never food or sweets as a reward, never medical advice. If the AI fails, fixed kind words are used. Only for clients who ticked at least one step that day; none after STOP or a deletion request, or while an urgent alert is open. Once a day at most.
+- Database change, **not applied yet**: `supabase/migrations/20261221120000_daily_list.sql`. A new table of ticks (one row per step per day). A client can read only their own; the care team can read all; only Saathi's server can write. Plus what the evening note and the report need. It must be applied before, or together with, the deploy.
+- New daily job in `web/vercel.json`: `/api/cron/report` (4 jobs in total).
+- Tested:
+  - 107 automatic tests pass (23 new): the list from a plan, the walk minutes by week, ticks from the chat, the welcome in 3 languages, the morning message, the evening and report notes, the report's words and checks.
+  - The database change on a throwaway test database in this computer (not the live one): ticks saved, odd ones ignored, corrections, undo only for today, who gets a report, once a day only, STOP, urgent and deletion left out, and a client can read only their own ticks.
+  - Screens with made-up data (Rajendra TEST) on an Android phone, a small Android phone, an iPhone and a computer, in English, Hindi and Kannada: the list part done, all done, nothing done, a missed medicine, a tick that fails (it goes back, with a message), the welcome, the morning message and the report in the chat. No page errors.
+  - Type checks, lint and a production build are clean.
+- Not tested yet: against the live database with the real AI (that needs the database change), and the 19:00 and 21:00 notes on a real phone.
+- Known limits:
+  - Habits keep the plan's own words, which are in English even for Hindi and Kannada clients (the planner writes plans in English).
+  - The care team pages do not show the ticks yet. They are saved, so a Today-board column can come later.
+  - Only people who join from now on get the welcome. People who joined before do not.
+  - New Hindi and Kannada text (welcome, list, notes, report): AI-written, add it to the native-speaker check.
+- Files: new `lib/saathi/checklist.ts`, `welcome.ts`, `report.ts` and their tests; changed `opener.ts`, `prompt.ts`, `saathi.ts`, `reminders.ts` (copied into `web/lib/saathi` by `npm run sync:planner`); in `web/`: `TodayCard.tsx`, `ClientHome.tsx`, `SaathiChat.tsx` (bold text in Saathi's messages), `app/[lang]/app/actions.ts`, `app.css`, `client-i18n.ts`, `start/actions.ts`, `lib/agents.ts`, `lib/saathi-inbox.ts`, the new `api/cron/report` and the evening part of `api/cron/remind`.
+
 ### If time runs short, cut
+- Today's list, the welcome and the day's report (not live yet): leave them out, or after going live revert their commit and deploy. The database change can stay; nothing else depends on it.
 - The more premium client app look and Saathi's face (live): to undo, revert commit 5523a9c (the face), then 68ba8f4, and deploy. The app works the same without them.
 - Phone reminders (live): to stop them, remove the two reminder jobs from `web/vercel.json` and deploy. The care team's "no check-in for 2 days" alert still works without them.
 - The "Add to home screen" card (the site can still be added from the browser menu).

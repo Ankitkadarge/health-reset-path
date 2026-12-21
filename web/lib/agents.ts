@@ -1,5 +1,6 @@
 // The AI agents at work on real records: the planner drafts a first plan after enrolment, the review agent
-// checks progress and drafts an adjusted plan, and Saathi writes the first message of each day.
+// checks progress and drafts an adjusted plan, and Saathi welcomes each new client once, writes the first
+// message of each day (with today's list) and the short report at the end of the day.
 // Server only. They reach the database through narrow functions that check the bot key (SAATHI_BOT_KEY),
 // never with a service-role key. Every plan they write is a DRAFT: only a clinician can approve it.
 import "server-only";
@@ -8,7 +9,11 @@ import { reviewPlan } from "@/lib/planner/review";
 import { adherence, type CheckinLite } from "@/lib/planner/adherence";
 import { daysSince, istDate } from "@/lib/planner/day";
 import { dailyOpener, openerFallback } from "@/lib/saathi/opener";
-import { firstName } from "@/lib/saathi/saathi";
+import { firstName, todaysItems } from "@/lib/saathi/saathi";
+import { welcomeText } from "@/lib/saathi/welcome";
+import { dayItems, type Tick } from "@/lib/saathi/checklist";
+import { fallbackWords, reportText, reportWords } from "@/lib/saathi/report";
+import { weeklyTarget } from "@/lib/saathi/brief";
 import { supabasePublic } from "@/lib/supabase-server";
 import { toSaathiContext, type Ctx } from "@/lib/saathi-inbox";
 
@@ -144,10 +149,49 @@ export async function ensureOpener(ctx: Ctx): Promise<boolean> {
     console.error("First message of the day failed, using the fixed one:", errText(e));
     text = "";
   }
-  if (!text) text = openerFallback(ctx.language, firstName(ctx.name), ctx.programme_day ?? null);
+  if (!text) text = openerFallback(ctx.language, firstName(ctx.name), ctx.programme_day ?? null, new Date(), todaysItems(toSaathiContext(ctx)));
   // The id makes it once a day even if two tabs open at the same moment.
   const { error } = await supabasePublic().rpc("saathi_record", { p_key: botKey(), p_signup_id: ctx.signup_id,
     p: { messages: [{ direction: "out", body: text, kind: "daily", wa_message_id: `daily-${ctx.signup_id}-${istDate(new Date())}` }] } });
   if (error) { console.error("Could not save the first message:", error.message); return false; }
+  return true;
+}
+
+
+/** Saathi's welcome, once, when someone finishes joining: the founder's words with their first name, conditions
+ *  and programme length, in their language. The id makes it once per client, however often they update the form.
+ *  Never throws: joining must not fail because of the welcome. */
+export async function sendWelcome(signupId: string, who: { language: string; name: string; conditions: readonly string[]; months: number | null }): Promise<boolean> {
+  try {
+    const body = welcomeText(who);
+    const { error } = await supabasePublic().rpc("saathi_record", { p_key: botKey(), p_signup_id: signupId,
+      p: { messages: [{ direction: "out", body, kind: "intro", wa_message_id: `intro-${signupId}` }] } });
+    if (error) { console.error("Could not save the welcome:", error.message); return false; }
+    return true;
+  } catch (e) { console.error("Could not save the welcome:", errText(e)); return false; }
+}
+
+/** A client due a report tonight (public.report_due). */
+export type ReportDue = {
+  signup_id: string; name: string | null; language: string | null; plan: unknown; plan_approved_at: string | null;
+  programme_day: number | null; ticks: Tick[] | null; notes: string[] | null; subs: { endpoint: string; p256dh: string; auth: string }[] | null;
+};
+
+/** The day's report in the chat: the steps done with a kind word, what went well, one step for tomorrow and a self-care idea.
+ *  The AI writes only the kind words (checked); without it, or if they fail the checks, fixed words are used.
+ *  The id makes it once a day. Returns false when it could not be saved. */
+export async function writeDayReport(d: ReportDue, now: Date = new Date(), useAI = true): Promise<boolean> {
+  const items = dayItems(d.plan, { programmeDay: d.programme_day, approvedAt: d.plan_approved_at, now });
+  if (!items.length) return false;
+  const input = { name: d.name ?? "", language: d.language, day: d.programme_day, items, ticks: d.ticks ?? [],
+    notes: (d.notes ?? []).slice(-12), weekly_target: weeklyTarget(d.plan) };
+  let words = fallbackWords(input);
+  if (useAI && process.env.OPENAI_API_KEY) {
+    try { words = await reportWords(input); }
+    catch (e) { console.error("Report words failed, using the fixed ones:", errText(e)); }
+  }
+  const { error } = await supabasePublic().rpc("saathi_record", { p_key: botKey(), p_signup_id: d.signup_id,
+    p: { messages: [{ direction: "out", body: reportText(input, words), kind: "report", wa_message_id: `report-${d.signup_id}-${istDate(now)}` }] } });
+  if (error) { console.error("Could not save the report:", error.message); return false; }
   return true;
 }
