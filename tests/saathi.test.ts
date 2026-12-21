@@ -44,7 +44,7 @@ import { dayItems } from "../lib/saathi/checklist.js";
 
 const turn = (o: Record<string, unknown> = {}) => ({
   intent: "movement", reply: "कोई बात नहीं! दुकान पर भीड़ में चलना मुश्किल है।", on_plan: "no", assessment_notes: "No walk today",
-  barrier: "none", barrier_detail: "", plan_change_request: false, flag_for_review: false, review_reason: "", red_flag: false, red_flag_reason: "", done_items: [], partly_items: [], ...o,
+  card: "", route: "answer", barrier: "none", barrier_detail: "", plan_change_request: false, flag_for_review: false, review_reason: "", red_flag: false, red_flag_reason: "", done_items: [], partly_items: [], ...o,
 });
 function fakeAI(answer: object, seen: { args?: Record<string, unknown> } = {}) {
   return { responses: { parse: async (args: Record<string, unknown>) => { seen.args = args; return { output_parsed: answer, output_text: "" }; } } } as never;
@@ -77,7 +77,9 @@ test("Saathi is told the client's picture, but no lab values", async () => {
   assert.match(sys, /\[meal:lunch\] lunch at 13:30 \(Moong dal\): open/);
   assert.match(sys, /Rajendra/);
   assert.doesNotMatch(sys, /TEST/);
-  assert.doesNotMatch(sys, /8\.6|hba1c|7\.2/i); // labs stay with the clinician
+  // Labs stay with the clinician: the part about the client has none, and the map's general answers carry none of their values.
+  assert.doesNotMatch(sys.slice(sys.indexOf("About this client")), /8\.6|hba1c|7\.2/i);
+  assert.doesNotMatch(sys, /8\.6|7\.2/);
   assert.equal(seen.args?.store, false);
 });
 

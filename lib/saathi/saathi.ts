@@ -2,6 +2,8 @@
 // It saves nothing itself: the caller stores the messages, check-in, alert and state changes
 // (local files for the terminal chat, Supabase for the web app).
 // Order matters: consent commands, then the red-flag check, then AI coaching.
+// The AI answers from the plan and the answer map, and names the route it took; the code acts on the route,
+// so a question that must reach the care team (tell) or an emergency (urgent) always does.
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { findRedFlag, urgentReply } from "./redflags.js";
@@ -10,6 +12,7 @@ import { SaathiTurn, saathiSystem, type SaathiBrief } from "./prompt.js";
 import { checkinLines, profileLines, recurringBarrier, todayFromPlan, weeklyTarget } from "./brief.js";
 import type { CheckinLite } from "../planner/adherence.js";
 import { dayItems, listForAI, progress, validKeys, type Tick } from "./checklist.js";
+import { appWordsLine, cardById, routeFor, type Card } from "./answers.js";
 
 export const SAATHI_MODEL = process.env.OPENAI_MODEL || "gpt-6.2-sol";
 
@@ -74,6 +77,7 @@ export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): Saat
     review_in_progress: !!review && (review.status === "drafting" || review.status === "drafted"),
     today_list: items.length ? listForAI(items, ctx.ticks) : null,
     list_counts: items.length ? { done: p.done, total: p.total } : null,
+    app_words: appWordsLine(ctx.language),
   };
 }
 
@@ -81,6 +85,9 @@ export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): Saat
 export function todaysItems(ctx: Pick<Context, "plan" | "programme">, now: Date = new Date()) {
   return ctx.plan ? dayItems(ctx.plan, { programmeDay: ctx.programme?.day ?? null, approvedAt: ctx.programme?.plan_approved_at ?? null, now }) : [];
 }
+
+/** An alert reason that names the answer-map card, so the care team can check the reply against the map. */
+const withCard = (reason: string, card?: Card) => (card ? `${reason} (answer card ${card.id})` : reason);
 
 export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Promise<Outcome> {
   const text = (msg.text ?? "").trim();
@@ -117,15 +124,21 @@ export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Pro
     store: false,
   });
   const turn = SaathiTurn.parse(response.output_parsed ?? JSON.parse(response.output_text));
+  // The route the app acts on: the stricter of the AI's route and the route of the answer-map card it followed.
+  const card = cardById(turn.card);
+  const route = routeFor(turn.route, card);
 
-  // The AI may spot an emergency the word list missed: escalate the same way.
-  if (turn.red_flag)
-    return { kind: "urgent", reply: urgentReply(lang), turn, effects: { urgent: true, alert: { severity: "urgent", reason: turn.red_flag_reason || "AI-detected red flag", message_excerpt: text.slice(0, 200) } } };
+  // The AI may spot an emergency the word list missed: escalate the same way. An urgent card or route counts too.
+  if (turn.red_flag || route === "urgent")
+    return { kind: "urgent", reply: urgentReply(lang), turn, effects: { urgent: true, alert: { severity: "urgent", reason: withCard(turn.red_flag_reason.trim() || card?.topic || "AI-detected red flag", card), message_excerpt: text.slice(0, 200) } } };
   const effects: Effects = {};
-  if (turn.flag_for_review) effects.alert = { severity: "review", reason: turn.review_reason || turn.intent, message_excerpt: text.slice(0, 200) };
+  // The tell route always reaches the care team, even if the AI forgot to flag it.
+  if (turn.flag_for_review || route === "tell")
+    effects.alert = { severity: "review", reason: withCard(turn.review_reason.trim() || card?.topic || turn.intent, card), message_excerpt: text.slice(0, 200) };
   const barrier = turn.barrier !== "none" ? turn.barrier : undefined;
   // Log a check-in for anything about the plan, and for any message that tells us why something did not happen.
-  if (!["off_topic", "greeting", "other"].includes(turn.intent) || barrier)
+  // A declined message (off topic, someone else's health) logs nothing.
+  if ((route !== "decline" && !["off_topic", "greeting", "other"].includes(turn.intent)) || barrier)
     effects.checkin = {
       type: msg.image ? "meal_photo" : TYPE[turn.intent], raw_message: text, had_photo: !!msg.image, on_plan: turn.on_plan, notes: turn.assessment_notes,
       ...(barrier ? { barrier, barrier_detail: turn.barrier_detail.trim().slice(0, 500) } : {}),

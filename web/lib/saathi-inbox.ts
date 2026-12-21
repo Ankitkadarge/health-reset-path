@@ -126,6 +126,6 @@ export async function saathiTurn(
     ...(e.consent === "withdrawn" && { status: "opted_out" }),
     ...(e.consent === "given" && { status: ctx.plan ? "active" : "in_intake" }),
   });
-  console.log(`Saathi: ${out.kind}${out.turn ? ` (${out.turn.intent}${e.checkin?.barrier ? `, reason: ${e.checkin.barrier}` : ""})` : ""}`);
+  console.log(`Saathi: ${out.kind}${out.turn ? ` (${out.turn.intent}, ${out.turn.route}${out.turn.card ? ` card ${out.turn.card}` : ""}${e.checkin?.barrier ? `, reason: ${e.checkin.barrier}` : ""})` : ""}`);
   return { reply: out.reply, kind: out.kind, ...(e.request_review && { request_review: e.request_review }) };
 }

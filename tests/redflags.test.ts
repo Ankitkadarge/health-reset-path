@@ -21,6 +21,13 @@ const flagged = [
   "पैर में घाव हो गया है",
   "I don't want to live anymore",
   "jeena nahi chahta",
+  // From the answer map (card G3), with the dotted and plain spellings people type
+  "Jeene ka mann nahi karta.",
+  "Sab khatam kar doon.",
+  "khud ko khatam kar lunga",
+  "जीने का मन नहीं करता",
+  "सब ख़त्म कर दूँ",
+  "खुद को खत्म कर लूँ",
   // Kannada (written by AI: a native speaker should add the words real clients use)
   "ಕೈ ಕಾಲು ನಡುಗುತ್ತಿದೆ, ತುಂಬಾ ಬೆವರು ಬರುತ್ತಿದೆ",
   "ನನ್ನ ಶುಗರ್ ೫೫ ಇದೆ",
@@ -46,6 +53,9 @@ const safe = [
   "ಬೆಳಿಗ್ಗೆ ಶುಗರ್ 124 ಇತ್ತು",
   "ಶುಗರ್ ಸರಿ ಇದೆ, 30 ನಿಮಿಷ ನಡೆದೆ",
   "शुगर ठीक है, 30 मिनट चला",
+  "khana khatam kar diya, plate saaf",
+  "kaam khatam karke walk ki",
+  "दवाई खत्म हो गई है, कल लाऊँगा",
 ];
 
 for (const t of flagged) test(`escalates: ${t}`, () => assert.ok(findRedFlag(t), "should be a red flag"));

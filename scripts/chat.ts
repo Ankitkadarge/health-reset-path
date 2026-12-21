@@ -28,7 +28,7 @@ for await (const raw of rl) {
       msg = { text: photo[4], image: { mime: /\.png$/i.test(file) ? "image/png" : "image/jpeg", base64: readFileSync(file).toString("base64") } };
     }
     const out = await handleMessage(plan, msg);
-    console.log(`Saathi: ${out.reply}${out.kind !== "coaching" ? `   [${out.kind}]` : out.turn ? `   [${out.turn.intent}, on plan: ${out.turn.on_plan}]` : ""}\n`);
+    console.log(`Saathi: ${out.reply}${out.kind !== "coaching" ? `   [${out.kind}]` : out.turn ? `   [${out.turn.intent}, ${out.turn.route}${out.turn.card ? ` card ${out.turn.card}` : ""}, on plan: ${out.turn.on_plan}]` : ""}\n`);
   } catch (e) { console.error("Error:", e instanceof Error ? e.message : e, "\n"); }
   process.stdout.write("You: ");
 }
