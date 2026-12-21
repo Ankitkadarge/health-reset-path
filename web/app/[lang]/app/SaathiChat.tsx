@@ -2,6 +2,7 @@
 // Chat with Saathi: the heart of the app. Same brain and safety checks everywhere; the care team sees every message.
 // One-tap chips above the box log the most common check-ins without typing.
 import { Fragment, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { AppDict } from "@/lib/app-i18n";
@@ -91,7 +92,8 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   return (
     <section className="card chat-card" aria-labelledby="chat-title">
       <div className="saathi-head">
-        <span className="saathi-avatar"><Icon name="chat" /></span>
+        {/* The same face as on the home page. The heading next to it says Saathi is an AI companion. */}
+        <Image className="saathi-avatar" src="/saathi.jpg" alt="" width={36} height={36} />
         <h2 id="chat-title">{a.chatTitle}</h2>
       </div>
       <ol className="client-chat" ref={list} aria-live="polite">
