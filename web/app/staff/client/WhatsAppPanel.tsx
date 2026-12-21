@@ -24,7 +24,8 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
   const load = useCallback(async () => {
     const sb = supabaseBrowser();
     const [m, c, a] = await Promise.all([
-      sb.from("messages").select("id, direction, body, kind, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(50),
+      // Same instant for a message and its reply: the id keeps them in the order they were saved.
+      sb.from("messages").select("id, direction, body, kind, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50),
       sb.from("checkins").select("id, type, raw_message, had_photo, on_plan, notes, barrier, barrier_detail, created_at").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(30),
       sb.from("alerts").select("id, signup_id, severity, reason, message_excerpt, created_at, resolved_at, resolver_name").eq("signup_id", signup.id).order("created_at", { ascending: false }).limit(30),
     ]);

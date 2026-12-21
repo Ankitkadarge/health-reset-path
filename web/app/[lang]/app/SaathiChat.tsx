@@ -73,8 +73,10 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   const card = useChatTop(fillScreen);
 
   useEffect(() => {
+    // A message and Saathi's reply are saved at the same instant, so the time alone can't tell which came first.
+    // The id can: it grows with each saved message, so the reply always sorts after what it answers.
     supabaseClientArea().from("messages").select("id, direction, body, created_at").eq("signup_id", signupId)
-      .order("created_at", { ascending: false }).limit(60)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(60)
       .then(({ data }) => setMsgs(((data as Msg[]) ?? []).reverse()));
   }, [signupId, version]);
 
