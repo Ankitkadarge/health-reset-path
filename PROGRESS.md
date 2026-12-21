@@ -309,7 +309,63 @@ The founder asked to make the web app's look and feel better. The client app, lo
 - Went live on 21 Dec, with the founder's OK, after the founder saw the before/after pictures. It was a deploy only, with no database change. Open the app on your phone and say if anything looks off.
 - Files: `web/app/[lang]/app/app.css`, `ClientHome.tsx`, `SaathiChat.tsx`, `TodayCard.tsx`, `ui.tsx` (the new ring), new `web/app/[lang]/PasswordInput.tsx`, `login/AuthForm.tsx`, `start/StartWizard.tsx`, `start/start.css`, 3 new icons in `Icon.tsx`, new values in `tokens.css`, the log in switch and password button in `globals.css`, words in `web/lib/client-i18n.ts`. Commit 44f6a8f.
 
+### Saathi's answer map (21 Dec, on the branch, not live yet)
+The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after saying the AI was not giving proper answers.
+- **Plan first, then the map.** Saathi answers from the client's approved plan first. When the plan is silent, it gives the map's approved answer in the client's language, filled in from their plan. "Can I eat mango?" now gets an answer, not "ask your doctor". Before, every health question went to the doctor.
+- **Five routes.** Every message takes one:
+  - answer: Saathi answers.
+  - tell: Saathi gives the general part, says the doctor is the right person for the rest, and tells the care team. This covers their own medicines, symptoms, readings and results.
+  - review: Saathi offers a plan review, and starts one only when the client says yes.
+  - urgent: the emergency reply, as before.
+  - decline: one friendly line, then back to their day.
+- **The code backs up the routes.**
+  - The AI now says which card and route it used. The app takes the stricter of the two.
+  - A tell question always reaches the care team, even if the AI forgot to flag it.
+  - An urgent card always gets the emergency reply.
+  - Off-topic messages and questions about someone else's health log nothing.
+  - On the care team's page, the alert reason names the card, e.g. "Wanting to stop or reduce a medicine (answer card C2)".
+- **All 59 cards** are in `lib/saathi/answers.ts`, as in the PDF, except for these small fixes:
+  - B1, B7 and I2 use the client's own reading or words instead of the example's.
+  - B5's example HbA1c is now 7.9, not the test client's own 8.6.
+  - H4 and H5 name the app's buttons as they are now: tap a row to tick it, and use the camera button for photos.
+  - E4 (fever, vomiting) now says the team was told, like every tell answer.
+  - G2 says the team was told only when low mood or poor sleep has lasted 2 weeks.
+- **Emergency word check**: it now also catches the map's two self-harm examples it missed ("Jeene ka mann nahi karta", "Sab khatam kar doon"), plus Hindi spellings. Kannada words still need a native speaker.
+- **Decisions in the PDF**:
+  - Decision 1 (approved general answers) is taken, because the founder asked to wire in the map.
+  - The other nine are still open. Until the founder answers, Saathi does this:
+    - 2. The word check stays as strict as it is. "Karela juice se sugar kam hoti hai?" and the five soft-word examples in the PDF still get the emergency reply.
+    - 3. Red flags keep the one fixed emergency reply. The self-harm reply has no Tele-MANAS number yet. This is the most important one to decide.
+    - 4. There is no BP rule. A BP reading takes the tell route.
+    - 5. There is no fixed sick-day rule. When the AI uses card E4, the team is told.
+    - 6. Readings are only noted. Saathi never says whether one is inside a target.
+    - 7. Saathi suggests no extra food for hunger beyond the plan.
+    - 8. Saathi gives no thyroid timing advice.
+    - 9. The four food details (sweeteners, festival sweets, fruit portions from the plan, cabbage) are used as written in the map.
+    - 10. Saathi does not name the approving clinician.
+- **Cost**: Saathi now reads the whole map with every message, about 8,000 more tokens (word pieces). The map comes first and is the same for every client, so the AI service can reuse it and charge less when messages come close together.
+- Tested:
+  - 138 automatic tests pass, 30 of them new:
+    - each route with a stand-in AI;
+    - every card;
+    - what Saathi is told;
+    - every red-flag example in the map gets the emergency reply;
+    - the map's other examples reach Saathi, apart from the soft words Decision 2 is about.
+  - Type checks, lint and a production build are clean.
+- Not tested yet: **with the real AI**, because this workspace has no AI key. The tests check the code and the instructions, not the AI's own judgement.
+  - To try it from a terminal that has the key, run `npm run try:answers`. It asks the first example question of each card as Rajendra (TEST), and shows the route, the card, any alert and the reply. Each question is one AI call (about 55).
+  - Or, once it is live, ask a few of the map's questions as a test client.
+- Hindi and Kannada replies are written by the AI from the English cards. Add a sample of them to the native-speaker check.
+- Files:
+  - new `lib/saathi/answers.ts`;
+  - `lib/saathi/prompt.ts`, `saathi.ts` and `redflags.ts`, copied into `web/lib/saathi` by `npm run sync:planner`;
+  - new `tests/answers.test.ts`, plus `tests/redflags.test.ts` and `tests/saathi.test.ts`;
+  - new `scripts/try-answers.ts`;
+  - log lines in `web/lib/saathi-inbox.ts` and `scripts/chat.ts`.
+- Commit 22054f1. No database change.
+
 ### If time runs short, cut
+- Saathi's answer map (not live yet): to undo, revert commit 22054f1. If it is live by then, deploy after the revert. There is no database change.
 - The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.
 - The "Today's list" column on the care team's board (live): to undo, revert commit 399f5a1 and deploy. The board works as before without it. The Medicines "Missed" fix is in the same commit, so it would go too.
