@@ -225,16 +225,17 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 - 84 automatic tests pass. Type checks, lint and a production build are clean.
 - Went live on 21 Dec, with the founder's OK, after the founder saw the before/after pictures. Not tried yet on a real phone: open the app on yours and say if anything looks off.
 
-### Saathi's face in the client app (21 Dec, on the branch, not live yet)
+### Saathi's face in the client app (21 Dec, live)
 - The founder asked for Saathi's face in the app. The top bar of the chat now shows the same small round photo as the home page (`web/public/saathi.jpg`), with a thin teal ring, in place of the chat icon.
 - The heading next to it now uses the home page's words, "Saathi, your AI companion" ("साथी, आपकी AI सहायक", "ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ"), in place of "Talk to Saathi". Next to a real-looking face, "AI companion" makes clear that no person is typing the replies. The photo shows only a face, no uniform, so Saathi does not look like a nurse (safety rule 3).
 - The Hindi and Kannada words are the home page's own, so there is nothing new to translate; they are already on the native-speaker list.
 - Files: `web/app/[lang]/app/SaathiChat.tsx`, `web/app/[lang]/app/app.css`, `web/lib/client-i18n.ts`.
 - Checked with made-up data (Rajendra TEST) on an Android phone, an iPhone, a small Android phone and a computer, in English, Hindi and Kannada: the photo loads (a 2 KB copy), is round, and the heading stays on one line. The chat's top bar is the same height as before. No page errors. 84 tests, type checks and lint pass.
 - Noticed while checking, not changed: on smaller screens (an iPhone 13 in Safari, a 360 × 740 Android phone) and in Kannada, the message box sits a little below the first screen, so the client scrolls a bit to reach it. It was already like this before the face was added.
+- Went live on 21 Dec, with the founder's OK, after the founder saw the before/after picture. Not tried yet on a real phone.
 
 ### If time runs short, cut
-- The more premium client app look (live): to undo, revert commit 68ba8f4 and deploy. The app works the same without it.
+- The more premium client app look and Saathi's face (live): to undo, revert commit 5523a9c (the face), then 68ba8f4, and deploy. The app works the same without them.
 - Phone reminders (live): to stop them, remove the two reminder jobs from `web/vercel.json` and deploy. The care team's "no check-in for 2 days" alert still works without them.
 - The "Add to home screen" card (the site can still be added from the browser menu).
 - Kannada (keep Hindi and English).
