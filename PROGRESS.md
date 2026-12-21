@@ -372,7 +372,7 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Checked: Saathi replied with the AI at 00:45 IST on 22 Dec, with the new key (seen in the founder's screenshot).
 - **Founder to-do:** close the three alerts on the Today board once you have looked at them.
 - Lesson: before deleting an OpenAI key, check whether the live app uses it. The safe order is: make a new key, put it in Vercel, redeploy, check that Saathi answers, and only then delete the old key.
-- Known issue after every update: a chat page that was open before the update shows "Something went wrong. Please try again." when you send. Close the app and open it again, and it works. Offered, not done: make the app reload itself when it is out of date.
+- Known issue after every update: a chat page that was open before the update shows "Something went wrong. Please try again." when you send. Close the app and open it again, and it works. Fixed on the branch, not live yet: see "Pages reload themselves after an update" below.
 
 ### Saathi's reply shows after the message (22 Dec, live)
 - The problem: in the chat, Saathi's reply sometimes showed above the client's message it answered (founder's screenshot, 22 Dec, 00:45 IST).
@@ -389,6 +389,28 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Type checks and lint are clean.
 - Went live on 22 Dec, with the founder's OK: the database change (migration "message_order") and a deploy (main 8500f6f; the same change is fb08683 on the branch).
 - Not checked yet: a new message on a phone after the update.
+
+### Pages reload themselves after an update (22 Dec, on the branch, not live)
+- **The problem.** A page that was open before an update (for example the chat, left open on a phone) keeps the old version until it reloads. It misses fixes, and sending can fail with "Something went wrong. Please try again." Closing and opening the app fixed it.
+- **Why it happened on 22 Dec.** The redeploy for the new key was made without the build cache, which changed the codes the pages use to reach the server, so the open page's codes were no longer known. Normal deploys keep those codes, but an open page still misses fixes until it reloads.
+- **What happens now:**
+  - When the app comes back on screen (opened again from the home screen, or its tab picked again), it asks which version is live, at most once a minute. An older page reloads at once, before the person starts.
+  - It does not reload if that would lose something: a message being sent, a picked file, or words typed in a box that is not kept. The chat box and the forms below are kept, so they don't stop it.
+  - If a send still fails because the page is older, the page reloads once and says "The app was just updated. Please try again." for 10 seconds, in English, Hindi or Kannada. What was typed is put back: the chat message and photo, and the choices and note in "My plan isn't working".
+  - The sign-up form keeps its answers. A picked report can't be kept, so after the reload the form opens at the blood-test step, scrolls to the report box and asks for the report again.
+  - Saathi's first message of the day is fetched by the app itself, so if that hits an older page, it reloads without the note.
+  - It can't loop: at most one reload a minute, and none if a reload came back on the same version. Other errors show the same messages as before.
+  - The care team's pages too: drafting a plan, running a review and sending the welcome.
+- **How it knows the version.** Each deploy gets a 12-character code, made from Vercel's id for the deploy (only the code is shown, never the id). `/api/version` shows the live one. A build on a laptop has no code, and the check is then off.
+- **Only from the next update on.** The first deploy with this can't reach pages opened before it: those still need closing and opening once. After that, pages left open reload themselves at each later update.
+- Tested:
+  - 168 automatic tests pass, 12 of them new: reloading once and never in a loop, the note shown once, what was typed kept and then dropped, and a browser that refuses to store anything;
+  - in a phone-sized browser, with two builds made from this code switched like a real deploy: 20 checks on the client app and the care team's pages, and 8 on the sign-up form, all pass. For example, a message and photo typed on the old version are back in the box after the reload, with the note, and there is no second reload;
+  - the quiet reload for Saathi's first message was added after the browser checks; an automatic test covers it;
+  - type checks and lint are clean.
+- Not tested yet: on a real phone with a real deploy. After going live, check that `/api/version` shows a code. The real test is the deploy after that one: leave the app open, deploy, then come back to it.
+- Native speakers should check the new Hindi and Kannada lines ("The app was just updated…" and "Please upload your report again…").
+- Code: commit 66cdb4f. New `web/lib/app-update.ts`, `web/app/UpdateCheck.tsx`, `web/app/api/version/route.ts` and `tests/app-update.test.ts`. Also changed: `web/next.config.ts`, both layouts, the chat, the "My plan isn't working" form, the Today card, the reminders, the client home page, the sign-up form, the care team's client page and chat panel, the words (`web/lib/client-i18n.ts`, `web/lib/start-i18n.ts`) and `web/app/globals.css`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -423,6 +445,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- Pages reloading themselves after an update (on the branch): without it, a page left open across an update can show "Something went wrong" until it is closed and opened again. Once live, to undo: revert its commit and deploy. There is no database change.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
 - Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
 - The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
