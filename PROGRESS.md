@@ -309,7 +309,7 @@ The founder asked to make the web app's look and feel better. The client app, lo
 - Went live on 21 Dec, with the founder's OK, after the founder saw the before/after pictures. It was a deploy only, with no database change. Open the app on your phone and say if anything looks off.
 - Files: `web/app/[lang]/app/app.css`, `ClientHome.tsx`, `SaathiChat.tsx`, `TodayCard.tsx`, `ui.tsx` (the new ring), new `web/app/[lang]/PasswordInput.tsx`, `login/AuthForm.tsx`, `start/StartWizard.tsx`, `start/start.css`, 3 new icons in `Icon.tsx`, new values in `tokens.css`, the log in switch and password button in `globals.css`, words in `web/lib/client-i18n.ts`. Commit 44f6a8f.
 
-### Saathi's answer map (21 Dec, on the branch, not live yet)
+### Saathi's answer map (21 Dec, live)
 The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after saying the AI was not giving proper answers.
 - **Plan first, then the map.** Saathi answers from the client's approved plan first. When the plan is silent, it gives the map's approved answer in the client's language, filled in from their plan. "Can I eat mango?" now gets an answer, not "ask your doctor". Before, every health question went to the doctor.
 - **Five routes.** Every message takes one:
@@ -363,9 +363,10 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
   - new `scripts/try-answers.ts`;
   - log lines in `web/lib/saathi-inbox.ts` and `scripts/chat.ts`.
 - Commit 22054f1. No database change.
+- Went live on 21 Dec, with the founder's OK. It was a deploy only, with no database change. It has not been tried with the real AI yet: ask Saathi a few of the map's questions as a test client and say if any reply looks wrong.
 
 ### If time runs short, cut
-- Saathi's answer map (not live yet): to undo, revert commit 22054f1. If it is live by then, deploy after the revert. There is no database change.
+- Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
 - The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.
 - The "Today's list" column on the care team's board (live): to undo, revert commit 399f5a1 and deploy. The board works as before without it. The Medicines "Missed" fix is in the same commit, so it would go too.
