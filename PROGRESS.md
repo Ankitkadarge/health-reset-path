@@ -288,7 +288,7 @@ The founder asked to see the ticks on the care team's Today board.
 - Went live on 21 Dec, with the founder's OK, after the founder saw the picture. It was a deploy only, with no database change.
 - Files: `lib/saathi/checklist.ts` (new `boardSummary`, copied into `web/lib/saathi` by `npm run sync:planner`), `tests/checklist.test.ts`, new `web/app/staff/board-lists.ts`, `web/app/staff/SignupList.tsx`, `web/app/staff/staff.css`.
 
-### A clearer, friendlier client app (21 Dec, on the branch, not live yet)
+### A clearer, friendlier client app (21 Dec, live)
 The founder asked to make the web app's look and feel better. The client app, log in and the first step of joining changed; the home page did not. Nothing a client can do has gone away, and the "not a doctor, call 112" words stay on every screen.
 - **Welcome panel**: smaller, so more of the chat shows. The ring now shows today's list: one piece for each step, orange when done, light orange when started. When every step is done it turns green with a tick, and glows once at that moment. Tapping it opens the Today tab. The programme day is still in words under the name.
 - **Tabs at the bottom on phones**, under the thumb, like phone apps, with a soft orange pill on the chosen one. They hide while typing, so the keyboard has room. On computers they stay under the welcome panel. A new tab opens at its top.
@@ -306,10 +306,11 @@ The founder asked to make the web app's look and feel better. The client app, lo
   - Found and fixed while checking: the tick inside the ring was drawn crooked and orange; the "well done" note was at the top of the list and pushed the rows down.
   - The founder got before/after pictures from the same made-up data.
 - Not tested yet: on a real phone, including the bottom tabs with the keyboard open on a real iPhone.
+- Went live on 21 Dec, with the founder's OK, after the founder saw the before/after pictures. It was a deploy only, with no database change. Open the app on your phone and say if anything looks off.
 - Files: `web/app/[lang]/app/app.css`, `ClientHome.tsx`, `SaathiChat.tsx`, `TodayCard.tsx`, `ui.tsx` (the new ring), new `web/app/[lang]/PasswordInput.tsx`, `login/AuthForm.tsx`, `start/StartWizard.tsx`, `start/start.css`, 3 new icons in `Icon.tsx`, new values in `tokens.css`, the log in switch and password button in `globals.css`, words in `web/lib/client-i18n.ts`. Commit 44f6a8f.
 
 ### If time runs short, cut
-- The clearer client app (not live yet): to undo, revert commit 44f6a8f. Nothing else depends on it.
+- The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.
 - The "Today's list" column on the care team's board (live): to undo, revert commit 399f5a1 and deploy. The board works as before without it. The Medicines "Missed" fix is in the same commit, so it would go too.
 - The more premium client app look and Saathi's face (live): to undo, revert commit 5523a9c (the face), then 68ba8f4, and deploy. The app works the same without them.
