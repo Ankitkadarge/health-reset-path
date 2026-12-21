@@ -369,9 +369,26 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - While sorting out the key for the reply tests, all the OpenAI keys were deleted at platform.openai.com, including the one the live app used.
 - From then until the redeploy, Saathi could not reply with the AI. At 00:28 IST three chat messages got Saathi's "having trouble" reply, and each put a review alert on the care team's board. Red-flag replies (call 112) kept working, because they are checked before the AI.
 - The founder saved a new key in Vercel (`OPENAI_API_KEY`). Production was then redeployed with the same code (main d442b7a), with the founder's OK; it was ready at 00:40 IST on 22 Dec. The home page loads.
-- Not checked yet: one chat message to Saathi with the new key.
+- Checked: Saathi replied with the AI at 00:45 IST on 22 Dec, with the new key (seen in the founder's screenshot).
 - **Founder to-do:** close the three alerts on the Today board once you have looked at them.
 - Lesson: before deleting an OpenAI key, check whether the live app uses it. The safe order is: make a new key, put it in Vercel, redeploy, check that Saathi answers, and only then delete the old key.
+- Known issue after every update: a chat page that was open before the update shows "Something went wrong. Please try again." when you send. Close the app and open it again, and it works. Offered, not done: make the app reload itself when it is out of date.
+
+### Saathi's reply shows after the message (22 Dec, live)
+- The problem: in the chat, Saathi's reply sometimes showed above the client's message it answered (founder's screenshot, 22 Dec, 00:45 IST).
+- The cause: a client's message and Saathi's reply are saved at the same instant, so both get the same time. The chat sorted by time only, so either could come first. The chat reloads after each reply, and that is when the order flipped.
+- The fix: when two messages have the same time, sort them by their id. The id grows with each saved message, and the client's message is always saved first, so the reply now always comes after it.
+- Changed in three places:
+  - the client's chat (`web/app/[lang]/app/SaathiChat.tsx`);
+  - the care team's chat panel (`web/app/staff/client/WhatsAppPanel.tsx`);
+  - the last 12 messages Saathi's AI reads before it replies (database function `saathi_context`, new migration `supabase/migrations/20261221193000_message_order.sql`). Before the fix, the AI could also read a reply before the message it answered.
+- Checked on the live database:
+  - all 33 message-and-reply pairs so far share the same instant;
+  - in all 33, the client's message has the smaller id;
+  - with the new order, no reply comes before its message.
+- Type checks and lint are clean.
+- Went live on 22 Dec, with the founder's OK: the database change (migration "message_order") and a deploy (main 8500f6f; the same change is fb08683 on the branch).
+- Not checked yet: a new message on a phone after the update.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
