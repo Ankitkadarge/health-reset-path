@@ -387,8 +387,9 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - a full run of the command against a stand-in AI service on this machine: printing, saving, the last-run comparison, the effort setting, a photo and a refused key;
   - type checks and lint are clean.
 - Not tested yet: **with the real AI**. This workspace had no OpenAI key and could not reach the AI service.
-  - A separate cloud environment, "health-reset-path", now exists for this project (21 Dec, with the founder's OK), so the key stays off the Default environment that every project uses. It keeps the same network and installs the project's packages when a session starts. That install step has not been tried in a fresh session yet.
-  - **Founder to-do:** add the OpenAI key in that environment's settings, under Network secrets, for api.openai.com. The form in the chat could not save it. Or run the tests on your own computer, with OPENAI_API_KEY in `.env.local`.
+  - A separate cloud environment, "health-reset-path", now exists for this project (21 Dec, with the founder's OK), so the key stays off the Default environment that every project uses. It keeps the same network and installs the project's packages when a session starts. That install step works: a fresh session (21 Dec) found the packages already installed.
+  - A key is now saved in that environment for api.openai.com (network secret "OpenAI API key"), but OpenAI rejects it: 401, invalid_api_key, checked six times over about 4 minutes on 21 Dec. The setup is right, so the saved key itself is wrong.
+  - **Founder to-do:** create a new secret key at platform.openai.com, copy it in full from the pop-up (OpenAI shows it only once), and replace the value of that network secret with just the key. Or run the tests on your own computer, with OPENAI_API_KEY in `.env.local`.
 - Next: run the 10 examples with the real AI and read the replies. Then the founder's 10 real messages, with consent. Then effort medium against low.
 - Also on the branch and not live: Saathi writes its reply last, after judging the message (tip 2, commit 64c2d06).
 - Files:
