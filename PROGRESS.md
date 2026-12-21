@@ -365,7 +365,37 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Commit 22054f1. No database change.
 - Went live on 21 Dec, with the founder's OK. It was a deploy only, with no database change. It has not been tried with the real AI yet: ask Saathi a few of the map's questions as a test client and say if any reply looks wrong.
 
+### Saathi's reply tests (21 Dec, on the branch, not live)
+The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
+- **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
+  - checks what code can check: the route, the care-team alert, on plan, the reason for a miss, a plan review, today's ticks and the reply language;
+  - checks every reply for promise words and for the client's script;
+  - shows the time and tokens each reply used;
+  - saves the run in `evals/saathi/runs/` and shows the last run's reply under each new one.
+- **The tests file.** `evals/saathi/examples.md` holds 10 made-up tests and how to write more. Real messages go in `evals/saathi/my-tests.md`, which the script uses when it exists.
+  - Everything in `evals/saathi/` except the examples is git-ignored, so real messages, photos and results never reach GitHub.
+  - Real messages do reach the AI service when the tests run. Only use someone's messages after they say yes, with names and numbers taken out.
+- **Comparing settings (tip 3).** `npm run try:replies -- --effort medium` sends the same tests with more AI thinking, without changing Saathi. Change one thing at a time, and run each setting twice, because replies vary a little.
+- `npm run try:replies -- --check` checks the file without the AI, for free.
+- **Found already, without the AI:**
+  - Saathi picks its reply language from a word list that does not know words like kha, sakta, hoon or kaun. So "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" get English replies. Example 6 checks this and fails until the word list is fixed.
+  - Saathi is sent the whole approved plan, including the "for the clinician" notes with lab values (HbA1c, TSH, lipids). It is told never to comment on medical details, but it would be safer not to send them.
+  - Neither is changed yet, to keep to one change at a time.
+- **Saathi itself is unchanged.** `respond()` can now be given a fixed time, for these tests only. The live app never passes one.
+- Tested:
+  - 156 automatic tests pass, 18 of them new, with a stand-in AI;
+  - a full run of the command against a stand-in AI service on this machine: printing, saving, the last-run comparison, the effort setting, a photo and a refused key;
+  - type checks and lint are clean.
+- Not tested yet: **with the real AI**. This workspace has no OpenAI key and cannot reach the AI service.
+- Next: run the 10 examples with the real AI and read the replies. Then the founder's 10 real messages, with consent. Then effort medium against low.
+- Also on the branch and not live: Saathi writes its reply last, after judging the message (tip 2, commit 64c2d06).
+- Files:
+  - new `scripts/reply-tests.ts`, `scripts/try-replies.ts`, `tests/reply-tests.test.ts` and `evals/saathi/examples.md`;
+  - `lib/saathi/saathi.ts`, copied into `web/lib/saathi`;
+  - `package.json` and `.gitignore`.
+
 ### If time runs short, cut
+- Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
 - Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
 - The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.

@@ -90,7 +90,8 @@ export function todaysItems(ctx: Pick<Context, "plan" | "programme">, now: Date 
 /** An alert reason that names the answer-map card, so the care team can check the reply against the map. */
 const withCard = (reason: string, card?: Card) => (card ? `${reason} (answer card ${card.id})` : reason);
 
-export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Promise<Outcome> {
+/** `now` is only for tests that need the same day and time on every run (scripts/try-replies.ts). */
+export async function respond(ctx: Context, msg: Incoming, client?: OpenAI, now: Date = new Date()): Promise<Outcome> {
   const text = (msg.text ?? "").trim();
   const lang: Lang = detectLanguage(text, ctx.language === "hi" || ctx.language === "kn" ? ctx.language : "en");
 
@@ -119,7 +120,7 @@ export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Pro
   const response = await (client ?? new OpenAI()).responses.parse({
     model: SAATHI_MODEL,
     reasoning: { effort: "low" },
-    instructions: saathiSystem(briefFor(ctx, lang)),
+    instructions: saathiSystem(briefFor(ctx, lang, now)),
     input: [...history, { role: "user", content }],
     text: { format: zodTextFormat(SaathiTurn, "saathi_turn") },
     store: false,
@@ -145,7 +146,7 @@ export async function respond(ctx: Context, msg: Incoming, client?: OpenAI): Pro
       ...(barrier ? { barrier, barrier_detail: turn.barrier_detail.trim().slice(0, 500) } : {}),
     };
   if (turn.plan_change_request) effects.request_review = { note: [text, turn.barrier_detail].filter(Boolean).join(" | ").slice(0, 1000) };
-  const items = todaysItems(ctx);
+  const items = todaysItems(ctx, now);
   const done = validKeys(turn.done_items, items);
   const partly = validKeys(turn.partly_items, items).filter((k) => !done.includes(k));
   if (done.length || partly.length)
