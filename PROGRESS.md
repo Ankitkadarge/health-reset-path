@@ -208,7 +208,24 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
   - The push keys are in Vercel, for production only: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (sensitive). They work as a pair: if one is ever replaced, replace both, and every client has to turn reminders on again.
   - The deploy added two daily jobs to Vercel Cron (3 in total). The first reminders go out on 21 Dec, between about 07:30 and 08:30 India time, to clients who have turned them on.
 
+### A more premium client app (21 Dec, on the preview branch, not live yet)
+- The founder found the client app plain. It now looks like a finished phone app. Nothing a client can do has changed: same tabs, same buttons, same words.
+  - **Welcome panel**: a deep navy card (the logo's navy) with "Hello, {name}", the programme day and a ring that fills over the programme, with today's day number in the middle. Log out is a small button inside it.
+  - **Tabs** have icons (chat, sun, clipboard, chart). The chosen one is lit in soft orange. They stay at the top while scrolling.
+  - **Chat** looks like a messaging app: rounded bubbles, the client's own in navy, Saathi's in white with its name in teal, a small date pill. Under it: one-tap check-ins with icons, then a rounded message box with a camera button and a round orange send button.
+  - **Today**: the meals as a timeline (time, dot, what to eat), then one row each for sleep, medicines and walking, with a green "Done today" once logged.
+  - **My plan**: a teal badge "Approved by {clinician} on {date}", an icon on each section, the 7 days of meals as rows that open, and the walking weeks with the minutes in a box.
+  - **Progress**: rounded bars with the label and percent above each one; reasons and reviews as calm lists.
+  - **Your details and choices** is a quiet settings row with an arrow. The emergency line has a phone icon.
+- Line icons replace the emoji inside the app (they look the same on every phone). The emoji stay in the text files, so the words did not change and need no new translation check.
+- Pages: `/app` and `/login` get a light grey-blue background with white cards. On phones the top bar is one row (logo, then the languages) so the chat's message box shows on the first screen. The brand name is still read out by screen readers.
+- Fixed on the way: the "Start" button on the join screen was underlined.
+- Files: `web/app/[lang]/app/app.css` (new styles), `ui.tsx` (new: card titles, meal timeline, habits list, ring), `ClientHome.tsx`, `SaathiChat.tsx`, `TodayCard.tsx`, `ProgressCard.tsx`, 12 new icons in `Icon.tsx`, new colours in `tokens.css`, the page background and top bar in `globals.css`.
+- Checked with made-up data (Rajendra TEST) on an Android phone, an iPhone and a computer, in English, Hindi and Kannada: chat, today, plan, progress, details, waiting for a plan, not joined yet, log in, the "Add to home screen" card. Also: typing, the walk box, the "Plan isn't working" form, keyboard focus, and reduced motion (the ring and fades stay still). No page errors. The landing page, `/start` and `/privacy` are unchanged.
+- 84 automatic tests pass. Type checks, lint and a production build are clean.
+
 ### If time runs short, cut
+- The more premium client app look (preview only): leave it off. The app works the same without it.
 - Phone reminders (live): to stop them, remove the two reminder jobs from `web/vercel.json` and deploy. The care team's "no check-in for 2 days" alert still works without them.
 - The "Add to home screen" card (the site can still be added from the browser menu).
 - Kannada (keep Hindi and English).

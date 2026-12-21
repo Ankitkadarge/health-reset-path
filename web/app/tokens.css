@@ -68,4 +68,22 @@
 
   /* Token gaps (not in the design system; listed in the final report) */
   --lh-indic-heading: 1.35;      /* Hindi/Kannada headings need more line height than the Latin scale */
+
+  /* Client app (/app and /login): the logo's navy, a cool mist behind white surfaces, softer corners */
+  --navy: #002454;               /* the logo's navy: the programme panel and the client's own chat bubbles */
+  --on-navy: rgba(255,255,255,.8);       /* quieter text on navy (about 10:1) */
+  --on-navy-line: rgba(255,255,255,.16); /* rules and the empty part of the ring on navy */
+  --mist: #F2F6F7;               /* app background */
+  --mist-dark: #E3EBED;          /* chat background, bar tracks, dividers on white */
+  --orange-10: #FEF0E6;          /* behind orange icons and the chosen tab */
+  --petrol-10: #E6F4F4;          /* behind the clinician-approval badge */
+  --green-10: #E6F5EB;           /* behind "Done today" (green-dark text on it is 4.8:1) */
+  --radius-card: 16px;  --radius-panel: 22px;  --radius-inner: 12px;  --radius-bubble: 18px;  --radius-tail: 6px;
+  --shadow-card: 0 1px 2px rgba(0,36,84,.06), 0 4px 16px rgba(0,36,84,.06);
+  --shadow-float: 0 2px 4px rgba(0,36,84,.08), 0 8px 24px rgba(0,36,84,.1);
+  --shadow-bubble: 0 1px 2px rgba(0,36,84,.08);
+  --t-panel: .22s ease-out;                   /* a tab's content arriving */
+  --t-ring: .9s cubic-bezier(.35,0,.25,1);    /* the programme ring filling once, on arrival */
+  --t-typing: 1.2s ease-in-out infinite;      /* Saathi's typing dots */
+  --t-typing-step: .15s;                      /* each dot starts a little after the one before */
 }

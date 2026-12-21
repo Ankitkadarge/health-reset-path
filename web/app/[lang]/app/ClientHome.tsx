@@ -18,6 +18,8 @@ import { PlanChangeForm } from "./PlanChangeForm";
 import { InstallCard } from "./InstallCard";
 import { RemindersCard, RemindersSetting, remindersSignOut } from "./Reminders";
 import { openerAction } from "./actions";
+import { Icon, type IconName } from "../Icon";
+import { CardTitle, HabitList, MealTimeline, ProgrammeRing, programmeDays } from "./ui";
 
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
 type Signup = { name: string; phone: string; language: Lang; status: string; programme_months: number | null };
@@ -25,6 +27,7 @@ type Changes = { list?: string[]; for_client?: { language?: string; text?: strin
 type Plan = { plan: PlanDraft; approver_name: string; approved_at: string; version: number; changes: Changes };
 type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[] };
 type Tab = "chat" | "today" | "plan" | "progress";
+const TAB_ICON: Record<Tab, IconName> = { chat: "chat", today: "sun", plan: "clipboard", progress: "chart" };
 
 export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: AppDict }) {
   const router = useRouter();
@@ -94,6 +97,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   const date = (iso: string) => new Date(iso).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { day: "numeric", month: "long", year: "numeric" });
   const paused = signup?.status === "opted_out";
   const day = data.startedAt ? daysSince(data.startedAt) + 1 : null;
+  const months = signup?.programme_months ?? null;
   const done: TodayDone = (() => {
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
     const types = new Set(data.checkins.filter((c) => new Date(c.at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === today).map((c) => c.type));
@@ -103,12 +107,15 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
   return (
     <div className="client-home">
-      <div className="client-top">
-        <div>
+      <div className="app-hero">
+        <div className="app-hero-text">
           <h1>{fill(a.hello, { name })}</h1>
-          {plan && day && signup?.programme_months && <p className="programme-day">{fill(app.programmeDay, { day: String(day), months: String(signup.programme_months) })}</p>}
+          {plan && day !== null && months !== null && <p className="programme-day">{fill(app.programmeDay, { day: String(day), months: String(months) })}</p>}
+          <button className="hero-logout" onClick={logout}>{a.logout}</button>
         </div>
-        <button className="link-button" onClick={logout}>{a.logout}</button>
+        {plan && day !== null && months !== null && data.startedAt && (
+          <ProgrammeRing day={day} total={programmeDays(data.startedAt, months)} label={a.day} />
+        )}
       </div>
 
       <InstallCard t={app.install} />
@@ -116,16 +123,21 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
       {!signup ? (
         <section className="card join-card">
-          <h2>{app.joinTitle}</h2>
+          <CardTitle icon="form">{app.joinTitle}</CardTitle>
           <p>{app.joinText}</p>
           <p><Link className="button button-primary" href={`/${lang}/start`}>{app.joinButton}</Link></p>
           <p className="hint">{a.notLinked}</p>
         </section>
       ) : !plan && (
         <section className="card status-card">
-          <h2>{app.statusTitle}</h2>
+          <CardTitle icon="clinician">{app.statusTitle}</CardTitle>
           <ol className="status-steps">
-            {app.statusSteps.map((s, i) => <li key={s} className={i === 0 ? "done" : i === 1 ? "now" : undefined} aria-current={i === 1 ? "step" : undefined}>{s}</li>)}
+            {app.statusSteps.map((s, i) => (
+              <li key={s} className={i === 0 ? "done" : i === 1 ? "now" : undefined} aria-current={i === 1 ? "step" : undefined}>
+                <span className="step-dot">{i === 0 && <Icon name="check" />}</span>
+                <span>{s}</span>
+              </li>
+            ))}
           </ol>
           <p>{a.waiting}</p>
         </section>
@@ -134,7 +146,10 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       {signup && plan && (
         <div className="app-tabs" role="tablist" aria-label={a.planTitle}>
           {(["chat", "today", "plan", "progress"] as const).map((k) => (
-            <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="app-tab" onClick={() => setTab(k)}>{app.tabs[k]}</button>
+            <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="app-tab" onClick={() => setTab(k)}>
+              <Icon name={TAB_ICON[k]} />
+              <span>{app.tabs[k]}</span>
+            </button>
           ))}
         </div>
       )}
@@ -148,12 +163,12 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
       {signup && plan && tab === "today" && (
         <div role="tabpanel" id="panel-today" aria-labelledby="tab-today">
-          <TodayCard lang={lang} a={a} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} done={done} paused={paused} onLogged={bump} />
+          <TodayCard lang={lang} a={a} areas={app.areas} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} done={done} paused={paused} onLogged={bump} />
           <section className="card">
-            <h2>{a.target}</h2>
-            <p>{plan.plan.weekly_target_for_saathi.target}</p>
+            <CardTitle icon="target">{a.target}</CardTitle>
+            <p className="goal-text">{plan.plan.weekly_target_for_saathi.target}</p>
             <h3>{a.habits}</h3>
-            <ul>{plan.plan.daily_habits.map((h, i) => <li key={i}><strong>{h.habit}</strong> ({h.when}): {h.how}</li>)}</ul>
+            <HabitList habits={plan.plan.daily_habits} />
           </section>
         </div>
       )}
@@ -176,7 +191,11 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
       {signup && (
         <details className="card client-more">
-          <summary>{app.detailsAndChoices}</summary>
+          <summary>
+            <span className="card-icon"><Icon name="person" /></span>
+            <span className="client-more-title">{app.detailsAndChoices}</span>
+            <Icon name="chevron" className="chev" />
+          </summary>
           <dl className="client-facts">
             <dt>{a.phone}</dt><dd>{signup.phone}</dd>
             <dt>{a.language}</dt><dd>{LANG_NAMES[signup.language]}</dd>
@@ -193,7 +212,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         </details>
       )}
 
-      <p className="hint">{a.emergency}</p>
+      <p className="app-emergency"><Icon name="call" /><span>{a.emergency}</span></p>
     </div>
   );
 }
@@ -205,8 +224,9 @@ function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, c
   return (
     <>
       <section className="card">
-        <h2>{a.planTitle}</h2>
-        <p className="hint">{fill(app.versionNote, { v: String(version) })} · {fill(a.approvedBy, { name: approver_name, date: date(approved_at) })}</p>
+        <CardTitle icon="clipboard">{a.planTitle}</CardTitle>
+        <p className="approval"><Icon name="shield" /><span>{fill(a.approvedBy, { name: approver_name, date: date(approved_at) })}</span></p>
+        <p className="plan-version">{fill(app.versionNote, { v: String(version) })}</p>
         {version > 1 && changeText && (<>
           <h3>{app.changesTitle}</h3>
           <p className="client-msg client-change" lang={changes?.for_client?.language}>{changeText}</p>
@@ -214,38 +234,47 @@ function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, c
         <h3>{a.message}</h3>
         <p className="client-msg" lang={p.client_summary.language}>{p.client_summary.text}</p>
         <h3>{a.target}</h3>
-        <p>{p.weekly_target_for_saathi.target}</p>
+        <p className="goal-text">{p.weekly_target_for_saathi.target}</p>
       </section>
 
       <section className="card">
-        <h2>{a.medicines}</h2>
-        <p className="hint">{a.medicinesNote}</p>
-        <ul>{p.medication_reminders.map((m, i) => <li key={i}><strong>{m.medicine}:</strong> {m.reminder}</li>)}</ul>
+        <CardTitle icon="pill">{a.medicines}</CardTitle>
+        <p className="card-note">{a.medicinesNote}</p>
+        <ul className="med-list">{p.medication_reminders.map((m, i) => <li key={i}><strong>{m.medicine}</strong> <span>{m.reminder}</span></li>)}</ul>
       </section>
 
       <section className="card">
-        <h2>{a.meals}</h2>
-        {p.diet_plan.days.map((d) => (
-          <details key={d.day}>
-            <summary>{a.day} {d.day}: {d.theme}</summary>
-            <ul className="meal-list">
-              {d.meals.map((m, i) => (
-                <li key={i}><strong>{m.time} {m.slot}:</strong> {m.items.map((it) => `${it.food} (${it.portion})`).join(", ")}{m.note && <> <em>{m.note}</em></>}</li>
-              ))}
-            </ul>
-          </details>
-        ))}
+        <CardTitle icon="utensils">{a.meals}</CardTitle>
+        <div className="meal-days">
+          {p.diet_plan.days.map((d) => (
+            <details key={d.day}>
+              <summary>
+                <span className="meal-day-tag">{a.day} {d.day}</span>
+                <span className="meal-day-theme">{d.theme}</span>
+                <Icon name="chevron" className="chev" />
+              </summary>
+              <MealTimeline meals={d.meals} notes />
+            </details>
+          ))}
+        </div>
       </section>
 
       <section className="card">
-        <h2>{a.walking}</h2>
-        <ul>{p.activity_plan.weeks.map((w, i) => <li key={i}><strong>{w.week}: {w.daily_minutes} {a.minutes}.</strong> {w.what}. {w.how}</li>)}</ul>
-        <ul>{p.activity_plan.safety_notes.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        <CardTitle icon="walk">{a.walking}</CardTitle>
+        <ol className="walk-weeks">
+          {p.activity_plan.weeks.map((w, i) => (
+            <li key={i}>
+              <span className="walk-minutes"><b>{w.daily_minutes}</b> {a.minutes}</span>
+              <span className="walk-text"><strong>{w.week}</strong> {w.what}. {w.how}</span>
+            </li>
+          ))}
+        </ol>
+        <ul className="safety-notes">{p.activity_plan.safety_notes.map((s, i) => <li key={i}>{s}</li>)}</ul>
       </section>
 
       <section className="card">
-        <h2>{a.habits}</h2>
-        <ul>{p.daily_habits.map((h, i) => <li key={i}><strong>{h.habit}</strong> ({h.when}): {h.how}</li>)}</ul>
+        <CardTitle icon="repeat">{a.habits}</CardTitle>
+        <HabitList habits={p.daily_habits} />
       </section>
     </>
   );

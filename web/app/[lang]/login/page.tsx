@@ -16,7 +16,7 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/login">) 
   return (
     <>
       <SiteHeader lang={lang} path="/login" />
-      <main className="band">
+      <main className="band band-app">
         <div className="wrap account">
           <AuthForm lang={lang} t={CLIENT[lang]} />
         </div>

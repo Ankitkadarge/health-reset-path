@@ -1,63 +1,379 @@
-/* The client app (/app): chat first, tabs for today, plan and progress. Tokens only. */
-.programme-day { margin: var(--s-5) 0 0; color: var(--gray-60); font-size: 14px; line-height: 20px; }
-/* The programme day sits under the greeting it belongs to, with the space below the pair. */
-.client-top { margin-bottom: var(--s-20); }
-.client-top h1 { margin-bottom: 0; }
+/* The client app (/app): a navy welcome panel, tabs with icons, then chat, today, plan and progress.
+   Tokens only. Shared pieces (card titles, meal timeline, ring) are in ui.tsx.
+   Colour roles: navy = the client (welcome panel, their own messages), orange = actions and progress,
+   petrol = Saathi and the clinician's approval. Everything is scoped to .client-home so the shared
+   styles on other pages stay as they are. */
 
-.app-tabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--s-20); background: var(--white); box-shadow: var(--ring-hairline); }
-.app-tab { min-height: 48px; padding: var(--s-10) var(--s-5); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gray-70); font: 600 16px/20px var(--font-body); cursor: pointer; transition: var(--t-base); }
-.app-tab:hover { background: var(--gray-5); }
-.app-tab[aria-selected="true"] { border-bottom-color: var(--orange); color: var(--gray-90); }
+/* ---------- Page and cards ---------- */
+.client-home { font-size: 17px; line-height: 27px; }
+.client-home p { max-width: none; }
+.client-home .card {
+  margin: 0 0 var(--s-15);
+  padding: var(--s-20);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 768px) {
+  .client-home .card { margin-bottom: var(--s-20); padding: var(--s-30); }
+}
+.client-home .card h2 { margin: 0 0 var(--s-10); color: var(--gray-90); font-size: 22px; line-height: 1.3; }
+.client-home .card h3 { margin: var(--s-20) 0 var(--s-10); font-size: 18px; line-height: 1.35; }
+.client-home .card p + p { margin-top: var(--s-10); }
+.client-home .card-title { display: flex; align-items: center; gap: 12px; }
+.card-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-inner); background: var(--orange-10); }
+.card-icon .icon { width: 22px; height: 22px; color: var(--orange-dark); }
+.client-home .card-note { margin: 0 0 var(--s-15); color: var(--gray-60); font-size: 15px; line-height: 22px; }
+
+/* Small rounded labels: the time of a habit, how often a reason came up, the day in the meal plan */
+.habit-when, .count-tag, .meal-day-tag {
+  display: inline-block; padding: 0 var(--s-10); border-radius: var(--radius-pill);
+  background: var(--mist); color: var(--gray-70); font-size: 13px; line-height: 22px; font-weight: 700; white-space: nowrap;
+}
+.count-tag { background: var(--orange-10); color: var(--gray-90); }
+
+/* Notes after an action: green for done, red for a problem */
+.client-home .form-done, .client-home .form-alert {
+  margin: var(--s-15) 0 0; padding: 12px var(--s-15); border: 0; border-radius: var(--radius-inner);
+  font-size: 16px; line-height: 24px;
+}
+.client-home .form-done { background: var(--green-10); box-shadow: inset 4px 0 0 var(--green); }
+.client-home .form-alert { background: var(--gray-5); box-shadow: inset 4px 0 0 var(--red); }
+
+/* ---------- Welcome panel: greeting, programme day and the ring ---------- */
+.app-hero {
+  display: flex; align-items: center; gap: var(--s-20);
+  margin: 0 0 var(--s-15); padding: var(--s-20);
+  border-radius: var(--radius-panel);
+  background: var(--navy); color: var(--white);
+}
+.app-hero-text { flex: 1; min-width: 0; }
+.client-home .app-hero h1 { margin: 0; color: var(--white); font-size: 26px; line-height: 1.2; }
+.app-hero .programme-day { margin: 6px 0 0; color: var(--on-navy); font-size: 15px; line-height: 21px; }
+.hero-logout {
+  margin-top: 12px; min-height: 32px; padding: 0 var(--s-15);
+  border: 1px solid var(--on-navy-line); border-radius: var(--radius-pill);
+  background: none; color: var(--on-navy); font: 600 14px/30px var(--font-body); cursor: pointer; transition: var(--t-base);
+}
+.hero-logout:hover { border-color: var(--on-navy); color: var(--white); }
+
+.ring { position: relative; flex: none; display: grid; place-content: center; justify-items: center; width: 84px; height: 84px; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; }
+.ring-track { stroke: var(--on-navy-line); }
+.ring-fill { stroke: var(--orange); stroke-linecap: round; }
+.ring-label { position: relative; color: var(--on-navy); font-size: 12px; line-height: 14px; font-weight: 600; }
+.ring-day { position: relative; color: var(--white); font: 800 26px/28px var(--font-body); font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  .app-hero { gap: var(--s-30); padding: var(--s-30); }
+  .client-home .app-hero h1 { font-size: 32px; }
+  .app-hero .programme-day { font-size: 17px; line-height: 24px; }
+  .ring { width: 100px; height: 100px; }
+  .ring-day { font-size: 32px; line-height: 34px; }
+}
+
+/* ---------- Tabs: icon over the word on phones, side by side on wider screens ---------- */
+.app-tabs {
+  position: sticky; top: var(--s-10); z-index: 3;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  margin: 0 0 var(--s-15); padding: 5px;
+  border-radius: var(--radius-card);
+  background: var(--white); box-shadow: var(--shadow-float);
+}
+.app-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 58px; padding: 6px 4px;
+  border: 0; border-radius: var(--radius-inner);
+  background: none; color: var(--gray-60);
+  font: 600 13px/16px var(--font-body); text-align: center;
+  cursor: pointer; transition: var(--t-base);
+}
+.app-tab .icon { width: 22px; height: 22px; color: inherit; }
+.app-tab:hover { background: var(--mist); color: var(--gray-90); }
+.app-tab[aria-selected="true"] { background: var(--orange-10); color: var(--gray-90); }
+.app-tab[aria-selected="true"] .icon { color: var(--orange-dark); }
 .app-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (min-width: 768px) {
+  .app-tab { flex-direction: row; gap: var(--s-10); min-height: 48px; font-size: 16px; line-height: 20px; }
+}
 
-.chat-card .client-chat { max-height: 58vh; min-height: 240px; }
-.chat-day { justify-self: center; max-width: none !important; padding: 2px var(--s-10) !important; background: transparent !important; color: var(--gray-60); font-size: 13px; }
-.chat-chips { display: flex; gap: var(--s-10); overflow-x: auto; padding: 0 0 var(--s-10); margin: 0 0 var(--s-5); scrollbar-width: thin; }
-.chip { flex: none; display: inline-flex; align-items: center; gap: var(--s-5); min-height: 40px; padding: var(--s-5) var(--s-15); border: 1px solid var(--gray-30); border-radius: var(--radius-pill); background: var(--white); color: var(--gray-90); font: 600 15px/20px var(--font-body); cursor: pointer; transition: var(--t-base); white-space: nowrap; }
-.chip:hover { background: var(--gray-5); }
+/* ---------- Chat with Saathi ---------- */
+.client-home .chat-card { padding: 0; overflow: hidden; }
+.saathi-head { display: flex; align-items: center; gap: 10px; padding: 9px var(--s-15); border-bottom: 1px solid var(--mist-dark); }
+.saathi-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-round); background: var(--petrol-dark); }
+.saathi-avatar .icon { width: 19px; height: 19px; color: var(--white); }
+.client-home .saathi-head h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+@media (min-width: 768px) { .saathi-head { padding: 12px var(--s-20); } }
+
+/* Messages sit at the bottom, near the box, the way messaging apps show them. The list is sized so
+   that, on a phone, the message box still shows on the first screen under the welcome panel and tabs. */
+.client-home .client-chat {
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 240px; max-height: 40vh; max-height: clamp(240px, calc(100svh - 520px), 560px);
+  margin: 0; padding: var(--s-15);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--mist);
+}
+.client-home .client-chat > :first-child { margin-top: auto; }
+.client-home .client-chat li {
+  position: relative; align-self: flex-start; max-width: 85%;
+  padding: 8px 14px 10px;
+  border-radius: var(--radius-bubble); border-top-left-radius: var(--radius-tail);
+  background: var(--white); box-shadow: var(--shadow-bubble);
+}
+.client-home .client-chat li.from-me {
+  align-self: flex-end;
+  border-top-left-radius: var(--radius-bubble); border-top-right-radius: var(--radius-tail);
+  background: var(--navy); color: var(--white); box-shadow: none;
+}
+.client-home .client-chat .who { display: block; color: var(--petrol-dark); font-size: 13px; line-height: 18px; font-weight: 700; }
+/* "You" is said to screen readers; on screen the side and colour show it */
+.client-home .client-chat .from-me .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.client-home .client-chat p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.client-home .client-chat .from-me p { margin: 0; }
+.client-home .client-chat li.chat-day {
+  align-self: center; max-width: none; margin: 6px 0; padding: 1px 12px;
+  border-radius: var(--radius-pill); background: var(--mist-dark); box-shadow: none;
+  color: var(--gray-70); font-size: 13px; line-height: 20px; font-weight: 600;
+}
+.client-home .client-chat li.chat-empty { align-self: center; max-width: 30em; background: none; box-shadow: none; color: var(--gray-60); text-align: center; }
+.typing p { display: flex; align-items: center; gap: 5px; height: 24px; }
+.typing-dot { width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--gray-40); }
+
+/* Under the messages: one-tap check-ins, then the message box */
+.chat-tools { padding: 12px var(--s-15) var(--s-15); border-top: 1px solid var(--mist-dark); }
+@media (min-width: 768px) {
+  .chat-tools { padding: var(--s-15) var(--s-20) var(--s-20); }
+  .client-home .client-chat { max-height: clamp(280px, calc(100svh - 620px), 560px); }
+}
+.chat-chips {
+  display: flex; gap: 8px; margin: 0 calc(-1 * var(--s-15)) 8px; padding: 4px var(--s-15);
+  overflow-x: auto; scrollbar-width: none;
+}
+.chat-chips::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .chat-chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 40px; padding: 6px 14px 6px 11px;
+  border: 1px solid var(--mist-dark); border-radius: var(--radius-pill);
+  background: var(--white); color: var(--gray-90);
+  font: 600 15px/20px var(--font-body); white-space: nowrap; cursor: pointer; transition: var(--t-base);
+}
+.chip .icon { width: 18px; height: 18px; color: var(--orange-dark); }
+.chip:hover { border-color: var(--gray-20); background: var(--mist); }
 .chip:disabled { opacity: .5; cursor: default; }
 .chip:focus-visible, .chip-pick:focus-within { outline: none; box-shadow: var(--focus-ring); }
-.chip-quiet { border-style: dashed; }
-.chat-walk { margin-top: var(--s-5); }
-.chat-photo-button { min-width: 48px; padding-left: var(--s-10); padding-right: var(--s-10); }
-.chat-hint { padding-left: 0; }
-@media (max-width: 480px) { .chat-card .chat-form { grid-template-columns: auto minmax(0, 1fr) auto; } .chat-card .chat-form > button:first-of-type { grid-column: auto; } }
+.chip-quiet { border-style: dashed; border-color: var(--gray-25); }
+.chip-quiet .icon { color: var(--gray-60); }
 
+.client-home .composer {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--mist-dark); border-radius: var(--radius-pill);
+  background: var(--mist); transition: var(--t-base);
+}
+.client-home .composer:focus-within { border-color: var(--gray-40); background: var(--white); box-shadow: var(--focus-ring); }
+.client-home .composer input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 4px;
+  border: 0; border-radius: 0; background: transparent;
+  color: var(--gray-90); font: 17px/24px var(--font-body);
+}
+.client-home .composer input:focus, .client-home .composer input:focus-visible { outline: none; box-shadow: none; }
+.composer-button {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: var(--radius-round); cursor: pointer; transition: var(--t-base);
+}
+.composer-button .icon { width: 22px; height: 22px; }
+.composer-photo { background: transparent; }
+.composer-photo .icon { color: var(--gray-70); }
+.composer-photo:hover { background: var(--mist-dark); }
+.composer-send { background: var(--orange-dark); }
+.composer-send .icon { width: 20px; height: 20px; color: var(--white); }
+.composer-send:hover { background: var(--orange-hover); }
+.composer-button:disabled { opacity: .4; cursor: default; }
+.composer-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.client-home .chat-hint { margin: 10px 0 0; padding: 0 var(--s-5); }
+.client-home .chat-photo { display: flex; gap: var(--s-15); align-items: center; margin: 0 0 var(--s-10); }
+.client-home .chat-photo img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius-inner); }
+
+/* Number boxes (minutes walked): filled, rounded at the top, with the underline the forms use */
+.client-home .quick-row input, .client-home .checkin-actions input {
+  width: 6em; height: 44px; padding: 0 12px;
+  border: 0; border-bottom: 1px solid var(--gray-60); border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+  background: var(--mist); color: var(--gray-90); font: inherit;
+}
+.client-home .quick-row input:focus, .client-home .checkin-actions input:focus { outline: none; border-bottom-color: var(--gray-90); }
+.client-home .chat-walk { margin: 4px 0 12px; }
+.client-home .chat-walk label { font-weight: 600; }
+
+/* Buttons in the app can hold long words in Hindi and Kannada: let them grow instead of cutting */
+.client-home .checkin-actions .button,
+.client-home .chat-walk .button,
+.client-home .progress-ask .button {
+  height: auto; min-height: 44px; min-width: 0; padding: 10px 18px;
+  font-size: 16px; line-height: 22px; text-align: center; white-space: normal;
+}
+.client-home .progress-ask .button .icon { width: 20px; height: 20px; }
+
+/* "Plan isn't working" form, in the chat or the progress tab */
 .plan-change { padding: var(--s-15) 0 0; }
-.plan-change h3 { margin-top: 0; }
+.chat-tools .plan-change { padding-top: 0; }
+.client-home .plan-change h3 { margin-top: 0; }
 .chip-picks { display: flex; flex-wrap: wrap; gap: var(--s-10); }
 .chip-pick { white-space: normal; }
 .chip-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.chip-pick:has(input:checked) { border-color: var(--orange); background: var(--orange-25); }
-.plan-change textarea { order: 2; width: 100%; padding: var(--s-15); border: 0; border-bottom: 1px solid var(--gray-60); border-radius: var(--radius-0); background: var(--gray-7); font: inherit; }
+.chip-pick:has(input:checked) { border-color: var(--orange); background: var(--orange-10); }
+.plan-change textarea {
+  order: 2; width: 100%; padding: var(--s-15);
+  border: 0; border-bottom: 1px solid var(--gray-60); border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+  background: var(--mist); font: inherit;
+}
 
-.status-steps { list-style: none; margin: 0 0 var(--s-20); padding: 0; display: grid; gap: var(--s-10); }
-.status-steps li { position: relative; padding-left: var(--s-30); color: var(--gray-60); }
-.status-steps li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border: 2px solid var(--gray-30); border-radius: var(--radius-round); }
+/* ---------- Waiting for the plan: three steps on a line ---------- */
+.status-steps { list-style: none; margin: var(--s-10) 0 var(--s-20); padding: 0; }
+.status-steps li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: var(--s-20); color: var(--gray-60); }
+.status-steps li:last-child { padding-bottom: 0; }
+.status-steps li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 30px; bottom: 4px; width: 2px; background: var(--mist-dark); }
+.step-dot { display: grid; place-items: center; width: 24px; height: 24px; margin-top: 2px; border: 2px solid var(--gray-25); border-radius: var(--radius-round); background: var(--white); }
+.step-dot .icon { width: 14px; height: 14px; color: var(--white); stroke-width: 3; }
 .status-steps li.done { color: var(--gray-90); }
-.status-steps li.done::before { border-color: var(--green); background: var(--green); }
+.status-steps li.done .step-dot { border-color: var(--green); background: var(--green); }
 .status-steps li.now { color: var(--gray-90); font-weight: 600; }
-.status-steps li.now::before { border-color: var(--orange); }
+.status-steps li.now .step-dot { border-color: var(--orange); }
+.status-steps li.now .step-dot::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--orange); }
+.client-home .join-card .button { margin-top: var(--s-10); }
 
-.progress-days { margin-bottom: var(--s-15); }
-.progress-bars { list-style: none; margin: 0 0 var(--s-20); padding: 0; display: grid; gap: var(--s-10); }
-.progress-bars li { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: var(--s-10); align-items: center; }
-.progress-track { height: 10px; background: var(--gray-10); }
-.progress-fill { display: block; height: 100%; background: var(--orange); }
-.progress-pct { font-size: 14px; color: var(--gray-70); white-space: nowrap; }
-.barrier-list, .review-list { padding-left: var(--s-20); }
-.barrier-list li, .review-list li { margin-bottom: var(--s-10); }
-.hint-inline { color: var(--gray-60); }
+/* ---------- Meals: the time, a dot on a line, then what to eat ---------- */
+.meal-timeline { list-style: none; margin: var(--s-10) 0 0; padding: 0; }
+.meal-timeline li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); column-gap: var(--s-15); }
+.meal-time { color: var(--gray-70); font-size: 15px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meal-body { position: relative; display: grid; padding: 0 0 var(--s-15) var(--s-20); border-left: 2px solid var(--mist-dark); }
+.meal-timeline li:last-child .meal-body { padding-bottom: 0; border-left-color: transparent; }
+.meal-body::before {
+  content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px;
+  border: 2px solid var(--orange); border-radius: var(--radius-round); background: var(--white);
+}
+.meal-slot { font-size: 17px; line-height: 26px; }
+.meal-items { color: var(--gray-70); font-size: 16px; line-height: 24px; }
+.meal-note { margin-top: 2px; color: var(--gray-60); font-size: 15px; line-height: 22px; }
 
-.client-change { border-left: 4px solid var(--petrol); }
-.client-more summary { font-weight: 600; cursor: pointer; }
-.client-more[open] summary { margin-bottom: var(--s-15); }
-.join-card .button { margin-top: var(--s-10); }
+/* ---------- Today's check-ins: one row each for sleep, medicines and walking ---------- */
+.checkins { list-style: none; margin: 0; padding: 0; }
+.checkins > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-15); padding: var(--s-15) 0; }
+.checkins > li + li { border-top: 1px solid var(--mist-dark); }
+.checkins > li:first-child { padding-top: var(--s-5); }
+.checkins > li:last-child { padding-bottom: 0; }
+.checkin-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-round); background: var(--orange-10); }
+.checkin-icon .icon { width: 20px; height: 20px; color: var(--orange-dark); }
+.checkin-main { min-width: 0; }
+.checkin-label { display: block; margin: 0 0 var(--s-10); padding-top: 9px; font-weight: 700; line-height: 22px; }
+.checkin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-10); }
+.client-home .today-done {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px 4px 10px;
+  border-radius: var(--radius-pill); background: var(--green-10); color: var(--green-dark);
+  font-size: 15px; line-height: 22px; font-weight: 700;
+}
+.today-done .icon { width: 18px; height: 18px; color: var(--green-dark); stroke-width: 3; }
 
-/* "Add to home screen" card (InstallCard.tsx). The app icon has round corners, the way phones show it. */
+/* ---------- This week's goal and the daily habits ---------- */
+.client-home .goal-text { margin: 0; padding: 12px var(--s-15); border-radius: var(--radius-inner); background: var(--mist); font-size: 18px; line-height: 27px; font-weight: 600; }
+.habit-list { list-style: none; margin: 0; padding: 0; }
+.habit-list li { position: relative; padding: 10px 0 10px 22px; }
+.habit-list li + li { border-top: 1px solid var(--mist-dark); }
+.habit-list li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--orange); }
+.habit-when { margin-left: 4px; vertical-align: 1px; }
+.habit-how { display: block; color: var(--gray-70); font-size: 16px; line-height: 24px; }
+
+/* ---------- My plan ---------- */
+.approval {
+  display: inline-flex; align-self: flex-start; align-items: flex-start; gap: 8px;
+  margin: var(--s-5) 0; padding: 8px 14px 8px 10px;
+  border-radius: var(--radius-inner); background: var(--petrol-10);
+  color: var(--petrol-dark); font-size: 15px; line-height: 22px; font-weight: 600;
+}
+.approval .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--petrol-dark); }
+.client-home .plan-version { margin: 0; color: var(--gray-60); font-size: 14px; line-height: 20px; }
+.client-home .client-msg { margin: 0; padding: 12px var(--s-15); border-radius: var(--radius-inner); background: var(--mist); }
+.client-home .client-change { border-left: 0; background: var(--petrol-10); }
+
+.med-list { list-style: none; margin: 0; padding: 0; }
+.med-list li { display: grid; padding: 10px 0; }
+.med-list li + li { border-top: 1px solid var(--mist-dark); }
+.med-list li:first-child { padding-top: 0; }
+.med-list span { color: var(--gray-70); font-size: 16px; line-height: 24px; }
+
+.client-home .meal-days details { padding: 0; border-top: 1px solid var(--mist-dark); }
+.client-home .meal-days details:first-child { border-top: 0; }
+.client-home .meal-days summary {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0;
+  list-style: none; cursor: pointer; font-weight: 600;
+}
+.meal-days summary::-webkit-details-marker, .client-more > summary::-webkit-details-marker { display: none; }
+.meal-day-tag { flex: none; min-width: 4.6em; text-align: center; }
+.meal-day-theme { flex: 1; min-width: 0; }
+.chev { width: 20px; height: 20px; color: var(--gray-50); transition: var(--t-base); }
+details[open] > summary .chev { transform: rotate(90deg); }
+.client-home .meal-days details[open] { padding-bottom: var(--s-15); }
+
+.walk-weeks { list-style: none; margin: 0 0 var(--s-15); padding: 0; }
+.walk-weeks li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-15); align-items: start; padding: 12px 0; }
+.walk-weeks li + li { border-top: 1px solid var(--mist-dark); }
+.walk-weeks li:first-child { padding-top: var(--s-5); }
+.walk-minutes {
+  display: grid; place-content: center; height: 64px; text-align: center;
+  border-radius: var(--radius-inner); background: var(--orange-10);
+  color: var(--gray-70); font-size: 12px; line-height: 14px; font-weight: 600;
+}
+.walk-minutes b { display: block; color: var(--gray-90); font-size: 24px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.walk-text { color: var(--gray-70); font-size: 16px; line-height: 24px; }
+.walk-text strong { display: block; color: var(--gray-90); font-size: 17px; line-height: 26px; }
+.safety-notes { margin: 0; padding: 12px var(--s-15) 12px 34px; border-radius: var(--radius-inner); background: var(--mist); color: var(--gray-70); font-size: 15px; line-height: 22px; }
+.safety-notes li + li { margin-top: 6px; }
+
+/* ---------- Progress ---------- */
+.progress-days { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-15); }
+.progress-days .icon { width: 20px; height: 20px; }
+.progress-bars { list-style: none; margin: 0 0 var(--s-10); padding: 0; display: grid; gap: var(--s-15); }
+.progress-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px var(--s-10); }
+.progress-label { font-weight: 600; }
+.progress-pct { color: var(--gray-70); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress-track { grid-column: 1 / -1; display: block; height: 10px; overflow: hidden; border-radius: var(--radius-pill); background: var(--mist-dark); }
+.progress-fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--orange); }
+.barrier-list, .review-list { list-style: none; margin: 0; padding: 0; }
+.barrier-list li, .review-list li { padding: 10px 0; }
+.barrier-list li + li, .review-list li + li { border-top: 1px solid var(--mist-dark); }
+.barrier-list li:first-child, .review-list li:first-child { padding-top: 0; }
+.count-tag { margin-left: 4px; vertical-align: 1px; }
+.barrier-example { display: block; color: var(--gray-60); font-size: 15px; line-height: 22px; }
+.review-date { margin-left: 4px; color: var(--gray-60); font-size: 14px; }
+.review-status { display: block; color: var(--gray-70); font-size: 16px; line-height: 24px; }
+.client-home .progress-ask { margin: var(--s-20) 0 0; }
+
+/* ---------- Your details and choices: a quiet settings section ---------- */
+.client-home .client-more { padding: 0 var(--s-20); border-top: 0; }
+.client-home .client-more > summary {
+  display: flex; align-items: center; gap: 12px; min-height: 64px;
+  margin: 0 calc(-1 * var(--s-20)); padding: 12px var(--s-20);
+  list-style: none; cursor: pointer; font-weight: 700;
+}
+.client-home .client-more[open] { padding-bottom: var(--s-20); }
+.client-home .client-more[open] > summary { margin-bottom: var(--s-15); border-bottom: 1px solid var(--mist-dark); }
+.client-more-title { flex: 1; min-width: 0; }
+.client-more .card-icon { width: 36px; height: 36px; background: var(--mist); }
+.client-more .card-icon .icon { width: 20px; height: 20px; color: var(--gray-70); }
+@media (min-width: 768px) {
+  .client-home .client-more { padding: 0 var(--s-30); }
+  .client-home .client-more > summary { margin: 0 calc(-1 * var(--s-30)); padding: 12px var(--s-30); }
+  .client-home .client-more[open] { padding-bottom: var(--s-30); }
+}
+
+/* ---------- The emergency line at the end ---------- */
+.app-emergency { display: flex; align-items: flex-start; gap: 10px; margin: var(--s-20) 0 0; padding: 0 var(--s-5); color: var(--gray-70); font-size: 14px; line-height: 20px; }
+.app-emergency .icon { width: 18px; height: 18px; margin-top: 1px; color: var(--red-dark); }
+
+/* ---------- "Add to home screen" card (InstallCard.tsx). The app icon has round corners, the way phones show it. ---------- */
 .account .card.install-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-15); align-items: start; padding: var(--s-20); font-size: 16px; line-height: 24px; }
 .install-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: var(--ring-hairline); }
-.install-card h2 { margin: 0 0 var(--s-5); font-size: 20px; line-height: 26px; }
+.client-home .install-card h2 { margin: 0 0 var(--s-5); font-size: 20px; line-height: 26px; }
 .install-card p { margin: 0; }
 .install-steps { margin: var(--s-10) 0 0; padding-left: var(--s-20); display: grid; gap: var(--s-5); }
 .install-steps .icon-inline { width: 20px; height: 20px; margin: 0 2px; vertical-align: -4px; color: inherit; }
@@ -65,9 +381,25 @@
 .install-done { font-weight: 600; }
 
 /* Saathi's phone reminders (Reminders.tsx): the same card as "Add to home screen", with a bell for the icon. */
-.reminders-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 13px; background: var(--orange-25); }
+.reminders-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 13px; background: var(--orange-10); }
 .reminders-icon .icon { width: 28px; height: 28px; }
 .reminders-card .reminders-failed, .reminders-setting .reminders-failed { margin: var(--s-10) 0 0; color: var(--red); font-weight: 600; }
 .reminders-setting { margin: 0 0 var(--s-20); }
-.reminders-setting h3 { margin-top: 0; }
+.client-home .reminders-setting h3 { margin-top: 0; }
 .reminders-setting p { margin: 0 0 var(--s-10); }
+
+/* ---------- Motion: the ring fills once, a tab's content fades in, Saathi's dots while it writes ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ring-fill { animation: ring-in var(--t-ring) both; }
+  .client-home [role="tabpanel"] { animation: panel-in var(--t-panel); }
+  .typing-dot { animation: typing-dot var(--t-typing); }
+  .typing-dot:nth-child(2) { animation-delay: var(--t-typing-step); }
+  .typing-dot:nth-child(3) { animation-delay: calc(2 * var(--t-typing-step)); }
+}
+@keyframes ring-in { from { stroke-dasharray: 0 214; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* Hindi and Kannada letters reach above and below the Latin line: headings keep their extra room. Keep last. */
+:lang(hi) .client-home :is(h1, h2, h3),
+:lang(kn) .client-home :is(h1, h2, h3) { line-height: var(--lh-indic-heading); }

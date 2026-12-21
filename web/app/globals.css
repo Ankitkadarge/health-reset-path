@@ -136,6 +136,39 @@ hr {
   .band { padding-block: var(--s-90); }
 }
 
+/* The client's own pages (/app and /login): white surfaces on a cool mist, closer to the header */
+body:has(.band-app) {
+  background: var(--mist);
+}
+.band.band-app {
+  padding-block: var(--s-15) var(--s-60);
+  background: var(--mist);
+}
+@media (min-width: 992px) {
+  .band.band-app { padding-block: var(--s-30) var(--s-90); }
+}
+.band-app .account > .form,
+.band-app .account > .form-done {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.band-app .account > .form-done {
+  border-left: 0;
+  background: var(--white);
+  box-shadow: inset 4px 0 0 var(--green), var(--shadow-card);
+}
+.band-app .field input:not([type="radio"], [type="checkbox"], [type="file"]) {
+  border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+}
+/* On phones these pages get a one-row top bar (the logo, then the languages), so the chat fits
+   on the first screen. The name stays in the link for screen readers. */
+@media (max-width: 575.98px) {
+  body:has(.band-app) .top-inner { flex-wrap: nowrap; gap: var(--s-10); }
+  body:has(.band-app) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:has(.band-app) .langs a { padding-inline: 12px; }
+  body:has(.band-app) .langs a[aria-current="page"]::after { left: 12px; right: 12px; }
+}
+
 /* ---------- Header ---------- */
 .top {
   background: var(--white);
@@ -220,6 +253,7 @@ hr {
   background: var(--white);
   color: var(--gray-90);
   font: 600 18px/1 var(--font-body);
+  text-decoration: none; /* a link styled as a button inside a paragraph */
   cursor: pointer;
   transition: var(--t-base);
 }

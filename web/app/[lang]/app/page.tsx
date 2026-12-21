@@ -21,7 +21,7 @@ export default async function AppPage({ params }: PageProps<"/[lang]/app">) {
   return (
     <>
       <SiteHeader lang={lang} path="/app" />
-      <main className="band">
+      <main className="band band-app">
         <div className="wrap account">
           <ClientHome lang={lang} t={CLIENT[lang]} app={APP[lang]} />
         </div>
