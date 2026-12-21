@@ -12,7 +12,6 @@ export const SaathiTurn = z.object({
   intent: z.enum(["meal_photo", "meal_text", "sleep", "movement", "medication", "mood", "plan_question", "medical_question", "off_topic", "greeting", "other"]),
   card: z.string().describe("Id of the answer-map card your reply follows, such as A4. Empty string if no card fits."),
   route: z.enum(ROUTE_NAMES).describe("The route you took: answer, tell (answer and tell the care team), review (offer a plan review), urgent (an emergency) or decline (not about their programme)"),
-  reply: z.string().describe("Saathi's reply: 2 to 4 short lines, in the client's language"),
   on_plan: z.enum(["yes", "partly", "no", "n/a"]).describe("For a meal, movement, sleep or medicine the client reports in THIS message: how it compares with the approved plan. n/a for everything else, including when they only explain something already logged."),
   assessment_notes: z.string().describe("One line for the coordinator: what was eaten or done, compared with the plan"),
   barrier: z.enum([...BARRIERS, "none"]).describe(
@@ -25,6 +24,7 @@ export const SaathiTurn = z.object({
   red_flag_reason: z.string().describe("Empty string if no red flag"),
   done_items: z.array(z.string()).describe("Keys from today's list (e.g. meal:lunch, walk, habit:0) of steps THIS message clearly shows they did today, fully and as planned. Empty array if none or not sure."),
   partly_items: z.array(z.string()).describe("Keys from today's list of steps THIS message shows they did only partly or differently from the plan (a shorter walk, a meal with a change). Empty array if none or not sure."),
+  reply: z.string().describe("Saathi's reply: 2 to 4 short lines, in the client's language"),
 });
 export type SaathiTurn = z.infer<typeof SaathiTurn>;
 
