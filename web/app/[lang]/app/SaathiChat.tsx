@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { supabaseClientArea } from "@/lib/supabase-browser";
+import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { AppDict } from "@/lib/app-i18n";
 import type { Lang } from "@/lib/i18n";
@@ -14,9 +15,22 @@ import { Icon } from "../Icon";
 import { plain } from "./ui";
 
 type Msg = { id: string | number; direction: "in" | "out"; body: string; created_at?: string };
+type Photo = { mime: string; base64: string; preview: string };
+
+// What was in the message box (and the photo) when the page reloaded for an app update: put back once (lib/app-update.ts).
+type ChatDraft = { text: string; photo: { mime: string; base64: string } | null };
+function keptText(): string {
+  const t = peekDraft<ChatDraft>("chat")?.text;
+  return typeof t === "string" ? t.slice(0, 2000) : "";
+}
+function keptPhoto(): Photo | null {
+  const p = peekDraft<ChatDraft>("chat")?.photo;
+  if (!p || typeof p.base64 !== "string" || !/^image\/(jpeg|png|webp)$/.test(p.mime)) return null;
+  return { mime: p.mime, base64: p.base64, preview: `data:${p.mime};base64,${p.base64}` };
+}
 
 // Shrink a photo in the browser before sending (long side 1280 px, JPEG), so it uploads fast on mobile data.
-async function shrink(file: File): Promise<{ mime: string; base64: string; preview: string }> {
+async function shrink(file: File): Promise<Photo> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
@@ -61,13 +75,13 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   canCheckIn: boolean; fill?: boolean; onActivity: () => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
-  const [text, setText] = useState("");
-  const [photo, setPhoto] = useState<{ mime: string; base64: string; preview: string } | null>(null);
+  const [text, setText] = useState(keptText);
+  const [photo, setPhoto] = useState<Photo | null>(keptPhoto);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [walkOpen, setWalkOpen] = useState(false);
   const [minutes, setMinutes] = useState("");
-  const [changeOpen, setChangeOpen] = useState(false);
+  const [changeOpen, setChangeOpen] = useState(() => peekDraft("plan-change") !== null);
   const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const card = useChatTop(fillScreen);
@@ -82,6 +96,14 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
 
   useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [msgs, busy]);
 
+  // A reload for an app update keeps the message box and photo; they are back in place now, so forget the copy.
+  useEffect(() => dropDraft("chat"), []);
+  useEffect(() => keepOnUpdate(() => {
+    if (!text.trim() && !photo) return;
+    const kept = { text, photo: photo && { mime: photo.mime, base64: photo.base64 } };
+    if (!keepDraft("chat", kept)) keepDraft("chat", { ...kept, photo: null }); // a photo too big to keep: the words at least
+  }), [text, photo]);
+
   const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
   const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "signin" ? a.errSignin : e === "paused" ? a.errPaused : errors.generic);
 
@@ -92,7 +114,11 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
     const said = text.trim() || "📷";
     setMsgs((m) => [...(m ?? []), { id: `me-${Date.now()}`, direction: "in", body: said }]);
     const r = await chatAction(await token(), text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined)
-      .catch((err: unknown) => { console.error("chat send failed", err); return { ok: false as const, error: "bad" as const }; });
+      .catch((err: unknown) => {
+        if (reloadIfOutOfDate(err)) return null; // this page is an older version of the app: reloading, the message is kept
+        console.error("chat send failed", err); return { ok: false as const, error: "bad" as const };
+      });
+    if (!r) return;
     setBusy(false);
     if (r.ok) {
       setText(""); setPhoto(null);
@@ -107,7 +133,9 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   async function quick(kind: "sleep_good" | "meds_taken" | "walk") {
     if (busy) return;
     setBusy(true); setError("");
-    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined).catch(() => ({ ok: false as const, error: "bad" as const }));
+    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined)
+      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
+    if (!r) return; // reloading for the new version of the app
     setBusy(false);
     if (r.ok) { setWalkOpen(false); setMinutes(""); onActivity(); } else setError(failText(r.error));
   }
@@ -156,7 +184,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
           );
         })}
         {busy && (
-          <li className="from-saathi typing">
+          <li className="from-saathi typing" data-unsent="">
             <span className="who">Saathi</span>
             <p><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /><span className="visually-hidden">…</span></p>
           </li>
@@ -199,7 +227,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
               <Icon name="camera" />
             </button>
             <label htmlFor="chat-input" className="visually-hidden">{a.chatPlaceholder}</label>
-            <input id="chat-input" value={text} maxLength={2000} placeholder={a.chatPlaceholder} onChange={(e) => setText(e.target.value)} disabled={busy} autoComplete="off" />
+            <input id="chat-input" data-kept="" value={text} maxLength={2000} placeholder={a.chatPlaceholder} onChange={(e) => setText(e.target.value)} disabled={busy} autoComplete="off" />
             <button className="composer-button composer-send" disabled={busy || (!text.trim() && !photo)} aria-label={a.send}>
               <Icon name="send" />
             </button>

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Amaranth, Baloo_2, Baloo_Tamma_2, Noto_Sans_Devanagari, Noto_Sans_Kannada, Source_Sans_3 } from "next/font/google";
 import { DICTS, LANGS, isLang } from "@/lib/i18n";
+import { CLIENT } from "@/lib/client-i18n";
+import { UpdateCheck } from "../UpdateCheck";
 import "../tokens.css";
 import "../globals.css";
 
@@ -41,7 +43,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const fonts = [amaranth, source, baloo, balooKn, notoDeva, notoKn].map((f) => f.variable).join(" ");
   return (
     <html lang={lang} className={fonts}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Reloads a page left open across an update (see UpdateCheck.tsx). */}
+        <UpdateCheck note={CLIENT[lang].errors.updated} />
+      </body>
     </html>
   );
 }

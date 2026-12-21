@@ -9,6 +9,7 @@ import { DICTS } from "@/lib/i18n";
 import { REVIEW_STATUS_LABEL, STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Me, type Plan, type Review, type Signup } from "@/lib/staff-types";
 import { StaffShell } from "../StaffShell";
 import { draftPlanAction, runReviewAction } from "../actions";
+import { reloadIfOutOfDate } from "@/lib/app-update";
 import { PlanView } from "./PlanView";
 import { AccountLink } from "./AccountLink";
 import { WhatsAppPanel } from "./WhatsAppPanel";
@@ -277,8 +278,9 @@ function Plans({ signup, hasIntake, plans, reviews, me, session, onChange }: {
       try {
         const res = await draftPlanAction(data.session?.access_token ?? session.access_token, signup.id);
         if (!res.ok) setMsg(res.error);
-      } catch {
-        // Usually the site was updated while this page was open, or the draft ran out of time.
+      } catch (err) {
+        if (reloadIfOutOfDate(err)) return; // this page is an older version of the app: reloading
+        // Usually the draft ran out of time.
         setMsg("The draft did not finish. Reload this page (Ctrl+F5) and try again. If it happens again, tell the developer.");
       }
       onChange();
@@ -383,7 +385,8 @@ function Reviews({ signup, reviews, plans, session, onChange }: { signup: Signup
       try {
         const r = await runReviewAction(data.session?.access_token ?? session.access_token, signup.id);
         setMsg(r.ok ? (r.status === "drafted" ? "Done: an adjusted plan is waiting below for a clinician." : r.status === "no_change" ? "Done: no change recommended. See the review below." : "The review failed. See the error below.") : r.error);
-      } catch {
+      } catch (err) {
+        if (reloadIfOutOfDate(err)) return; // this page is an older version of the app: reloading
         setMsg("The review did not finish. Reload this page and try again.");
       }
       onChange();

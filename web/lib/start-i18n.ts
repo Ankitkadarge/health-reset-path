@@ -27,7 +27,7 @@ export type StartDict = {
   submit: string; submitting: string; checkEmail: string;
   doneTitle: string; doneText: string; doneUpdated: string; openApp: string; uploadFailed: string;
   errors: { fix: string; required: string; phone: string; age: string; number: string; time: string; bp: string; consent: string; generic: string;
-    phoneTaken: string; alreadyActive: string; busy: string; signin: string; weakPassword: string; exists: string; badLogin: string; file: string };
+    phoneTaken: string; alreadyActive: string; busy: string; signin: string; weakPassword: string; exists: string; badLogin: string; file: string; reportAgain: string };
 };
 
 const en: StartDict = {
@@ -100,7 +100,7 @@ const en: StartDict = {
     phoneTaken: "This mobile number is already registered. Log in with the account you used before, or contact us.",
     alreadyActive: "You are already in the programme. Open your app to continue.", busy: "Many people are joining right now. Please try again in a few minutes.",
     signin: "Please log in again.", weakPassword: "Please use at least 8 characters.", exists: "This email already has an account: log in instead.",
-    badLogin: "Email or password is wrong.", file: "Please choose a PDF or photo under 10 MB.",
+    badLogin: "Email or password is wrong.", file: "Please choose a PDF or photo under 10 MB.", reportAgain: "Please upload your report again, then send.",
   },
 };
 
@@ -174,7 +174,7 @@ const hi: StartDict = {
     phoneTaken: "यह मोबाइल नंबर पहले से रजिस्टर है। पहले वाले अकाउंट से लॉग इन करें, या हमसे संपर्क करें।",
     alreadyActive: "आप पहले से प्रोग्राम में हैं। आगे बढ़ने के लिए अपना ऐप खोलें।", busy: "अभी बहुत लोग जुड़ रहे हैं। कृपया कुछ मिनट बाद कोशिश करें।",
     signin: "कृपया फिर से लॉग इन करें।", weakPassword: "कृपया कम से कम 8 अक्षर रखें।", exists: "इस ईमेल का अकाउंट पहले से है: लॉग इन करें।",
-    badLogin: "ईमेल या पासवर्ड गलत है।", file: "कृपया 10 MB से छोटी PDF या फ़ोटो चुनें।",
+    badLogin: "ईमेल या पासवर्ड गलत है।", file: "कृपया 10 MB से छोटी PDF या फ़ोटो चुनें।", reportAgain: "कृपया अपनी रिपोर्ट फिर से अपलोड करें, फिर भेजें।",
   },
 };
 
@@ -248,7 +248,7 @@ const kn: StartDict = {
     phoneTaken: "ಈ ಮೊಬೈಲ್ ನಂಬರ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿದೆ. ಹಿಂದೆ ಬಳಸಿದ ಖಾತೆಯಿಂದ ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.",
     alreadyActive: "ನೀವು ಈಗಾಗಲೇ ಕಾರ್ಯಕ್ರಮದಲ್ಲಿದ್ದೀರಿ. ಮುಂದುವರಿಯಲು ನಿಮ್ಮ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.", busy: "ಈಗ ತುಂಬಾ ಜನ ಸೇರುತ್ತಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಕೆಲವು ನಿಮಿಷಗಳ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
     signin: "ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ.", weakPassword: "ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ.", exists: "ಈ ಇಮೇಲ್‌ಗೆ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ: ಲಾಗಿನ್ ಮಾಡಿ.",
-    badLogin: "ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.", file: "ದಯವಿಟ್ಟು 10 MB ಗಿಂತ ಚಿಕ್ಕ PDF ಅಥವಾ ಫೋಟೋ ಆರಿಸಿ.",
+    badLogin: "ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.", file: "ದಯವಿಟ್ಟು 10 MB ಗಿಂತ ಚಿಕ್ಕ PDF ಅಥವಾ ಫೋಟೋ ಆರಿಸಿ.", reportAgain: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ವರದಿಯನ್ನು ಮತ್ತೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ನಂತರ ಕಳುಹಿಸಿ.",
   },
 };
 
