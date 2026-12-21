@@ -8,6 +8,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { AppDict } from "@/lib/app-i18n";
 import { supabaseClientArea } from "@/lib/supabase-browser";
+import { reloadIfOutOfDate } from "@/lib/app-update";
 import { Icon } from "../Icon";
 import { useInstallCardShowing } from "./InstallCard";
 import { remindersConfirmAction } from "./reminders-actions";
@@ -122,7 +123,8 @@ function turnOn() {
     if ((await save(sub)) !== "ok") { await sub.unsubscribe().catch(() => false); throw new Error("not saved"); }
     write(OWNER, s.user.id);
     // A test note, so they see it work. If the push service won't take it, say so now, not silence at 8 tomorrow.
-    const test = await remindersConfirmAction(s.access_token, sub.endpoint).catch(() => ({ ok: false }));
+    const test = await remindersConfirmAction(s.access_token, sub.endpoint).catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false }));
+    if (!test) return; // an older version of the app: reloading. The reminders are saved already; only the test note is skipped.
     if (!test.ok) { await stop(sub); forget(OWNER); throw new Error("test note failed"); }
     set({ busy: false, status: "on", canAsk: false });
   })().catch(() => set({ busy: false, failed: true, status: permission() === "denied" ? "blocked" : "off", canAsk: permission() === "default" }));

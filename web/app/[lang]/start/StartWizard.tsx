@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabaseClientArea } from "@/lib/supabase-browser";
+import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
 import { fill } from "@/lib/client-i18n";
 import { CONDITIONS, LANGS, LANG_NAMES, type Lang } from "@/lib/i18n";
 import { ACTIVITY, ALCOHOL, DIET_TYPES, MONTHS, SEXES, SMOKING, emptyAnswers, enrolSchema, labsMissingOrOld, type EnrolField } from "@/lib/enrol-schema";
@@ -46,6 +47,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const [restored, setRestored] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [fileErr, setFileErr] = useState("");
+  const [reportAgain, setReportAgain] = useState(false);
   const [session, setSession] = useState<{ token: string; email: string } | null>(null);
   const [enrolled, setEnrolled] = useState(false);
   const [mode, setMode] = useState<"signup" | "login">("signup");
@@ -61,11 +63,15 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   useEffect(() => {
     let saved: { a?: Partial<Answers>; step?: Step } | null = null;
     try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { /* ignore */ }
+    // The page reloaded for an app update while a report was picked: the answers are back, the report has to be picked again.
+    const report = peekDraft("start-report") === true;
+    dropDraft("start-report");
     // The programme picked on the landing page (?months=3|6|12), unless saved answers already have one.
     const months = new URLSearchParams(location.search).get("months") ?? "";
     const picked = (MONTHS as readonly string[]).includes(months) ? { programme_months: months } : {};
     setA((cur) => ({ ...cur, ...picked, ...(saved?.a ?? {}) }));
     if (saved?.step && STEPS.includes(saved.step)) setStep(saved.step);
+    if (report) { setStep("labs"); setReportAgain(true); }
     setRestored(true);
 
     const sb = supabaseClientArea();
@@ -74,7 +80,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       if (!s) return;
       const { data } = await sb.from("profiles").select("signup_id").eq("id", s.user.id).maybeSingle();
       setEnrolled(!!data?.signup_id);
-      if (saved?.a?.consent) setStep("account"); // came back from the email link: everything is filled in
+      if (saved?.a?.consent && !report) setStep("account"); // came back from the email link: everything is filled in
     };
     sb.auth.getSession().then(({ data }) => onSession(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => { if (s) onSession(s); else setSession(null); });
@@ -84,6 +90,13 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   useEffect(() => {
     if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step }));
   }, [a, step, restored, done]);
+
+  // The answers above survive a reload for an app update; a picked report can't, so the reloaded page asks for it again
+  // and shows the report box, where the request is.
+  useEffect(() => (file ? keepOnUpdate(() => keepDraft("start-report", true)) : undefined), [file]);
+  useEffect(() => {
+    if (reportAgain && step === "labs") document.getElementById("f-report")?.scrollIntoView({ block: "center" });
+  }, [reportAgain, step]);
 
   const set = (k: EnrolField, v: string | string[] | boolean) => { setA((cur) => ({ ...cur, [k]: v })); setErrs((e) => ({ ...e, [k]: undefined })); };
   const val = (k: EnrolField) => String(a[k] ?? "");
@@ -160,7 +173,8 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       }
       localStorage.removeItem(STORE);
       setDone({ updated: r.updated, uploadFailed });
-    } catch {
+    } catch (err) {
+      if (reloadIfOutOfDate(err)) return; // this page is an older version of the app: reloading, the answers are kept
       setAlert(t.errors.generic);
     } finally {
       setBusy(false);
@@ -183,7 +197,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const input = (k: EnrolField, label: string, o: { hint?: string; type?: string; inputMode?: "numeric" | "decimal" | "tel" | "text"; short?: boolean; auto?: string; max?: number } = {}) => (
     <div className={`field${o.short ? " field-short" : ""}`}>
       <label htmlFor={`f-${k}`}>{label}</label>
-      <input id={`f-${k}`} type={o.type ?? "text"} inputMode={o.inputMode} autoComplete={o.auto ?? "off"} maxLength={o.max ?? 300}
+      <input id={`f-${k}`} data-kept="" type={o.type ?? "text"} inputMode={o.inputMode} autoComplete={o.auto ?? "off"} maxLength={o.max ?? 300}
         value={val(k)} onChange={(e) => set(k, e.target.value)} aria-invalid={!!errs[k] || undefined}
         aria-describedby={[o.hint && `h-${k}`, errs[k] && `e-${k}`].filter(Boolean).join(" ") || undefined} />
       {o.hint && <p className="hint" id={`h-${k}`}>{o.hint}</p>}
@@ -193,7 +207,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const area = (k: EnrolField, label: string, hint?: string, max = 1000) => (
     <div className="field">
       <label htmlFor={`f-${k}`}>{label}</label>
-      <textarea id={`f-${k}`} rows={3} maxLength={max} value={val(k)} onChange={(e) => set(k, e.target.value)}
+      <textarea id={`f-${k}`} data-kept="" rows={3} maxLength={max} value={val(k)} onChange={(e) => set(k, e.target.value)}
         aria-invalid={!!errs[k] || undefined} aria-describedby={[hint && `h-${k}`, errs[k] && `e-${k}`].filter(Boolean).join(" ") || undefined} />
       {hint && <p className="hint" id={`h-${k}`}>{hint}</p>}
       {err(k)}
@@ -232,7 +246,8 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       </ol>
       <p className="wizard-count">{fill(t.stepOf, { n: String(index + 1), total: String(STEPS.length) })}: <strong>{t.steps[step]}</strong></p>
 
-      <form className="form" onSubmit={step === "account" ? send : next} noValidate>
+      {/* data-unsent: a picked report or a send in progress would be lost if the page reloaded for an update now. */}
+      <form className="form" onSubmit={step === "account" ? send : next} noValidate data-unsent={file || busy ? "" : undefined}>
         {alert && <p className="form-alert" role="alert">{alert}</p>}
 
         {step === "consent" && (<>
@@ -258,7 +273,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
             <label htmlFor="f-phone">{t.phone}</label>
             <div className="phone">
               <span aria-hidden="true">+91</span>
-              <input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={val("phone")}
+              <input id="f-phone" data-kept="" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={val("phone")}
                 onChange={(e) => set("phone", e.target.value)} aria-invalid={!!errs.phone || undefined} aria-describedby="h-phone" />
             </div>
             <p className="hint" id="h-phone">{t.phoneHint}</p>
@@ -319,6 +334,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
               aria-describedby="h-report" aria-invalid={!!fileErr || undefined} />
             <p className="hint" id="h-report">{t.uploadHint}</p>
             {fileErr && <p className="field-error">{fileErr}</p>}
+            {reportAgain && !file && <p className="field-error" role="alert">{t.errors.reportAgain}</p>}
           </div>
           {labsOld && (
             <aside className="card suggested-tests">

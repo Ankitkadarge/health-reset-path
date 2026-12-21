@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseClientArea } from "@/lib/supabase-browser";
+import { reloadIfOutOfDate } from "@/lib/app-update";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { AppDict } from "@/lib/app-i18n";
@@ -100,7 +101,8 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
     if (opened.current || !data?.plan || !data.signup || data.signup.status === "opted_out") return;
     opened.current = true;
     supabaseClientArea().auth.getSession().then(async ({ data: s }) => {
-      const r = await openerAction(s.session?.access_token ?? "").catch(() => null);
+      // An older version of the app reloads, quietly: the person did nothing, so there is nothing to try again.
+      const r = await openerAction(s.session?.access_token ?? "").catch((err: unknown) => { reloadIfOutOfDate(err, false); return null; });
       if (r?.added) setVersion((v) => v + 1);
     });
   }, [data]);

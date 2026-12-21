@@ -619,6 +619,32 @@ body:has(.band-app) {
   margin-bottom: 0;
 }
 
+/* "The app was just updated. Please try again.": a short note at the top of the screen after a page reloaded
+   because a send failed on an old version (UpdateCheck.tsx). The box is always there and lets taps through. */
+.update-note {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top, 0px) + var(--s-10)) var(--s-15) auto;
+  z-index: var(--z-tooltip);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.update-note p {
+  max-width: 420px;
+  margin: 0;
+  padding: var(--s-10) var(--s-20);
+  background: var(--navy);
+  color: var(--white);
+  border-radius: var(--radius-inner);
+  box-shadow: var(--shadow-popover);
+  font: 600 17px/1.4 var(--font-body);
+  text-align: center;
+  animation: update-note-in .21s ease-out;
+}
+@keyframes update-note-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
 /* Fields: label above, filled box with an underline, hint and error below */
 .field {
   display: flex;

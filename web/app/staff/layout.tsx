@@ -3,6 +3,7 @@
 // rules, not by this page: someone who is not on the staff list sees nothing.
 import type { Metadata, Viewport } from "next";
 import { Amaranth, Source_Sans_3 } from "next/font/google";
+import { UpdateCheck } from "../UpdateCheck";
 import "../tokens.css";
 import "../globals.css";
 import "./staff.css";
@@ -26,7 +27,11 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
   const indic = { "--f-head": "sans-serif", "--f-head-kn": "sans-serif", "--f-body-hi": "sans-serif", "--f-body-kn": "sans-serif" } as React.CSSProperties;
   return (
     <html lang="en" className={`${amaranth.variable} ${source.variable}`} style={indic}>
-      <body className="staff">{children}</body>
+      <body className="staff">
+        {children}
+        {/* Reloads a page left open across an update (see UpdateCheck.tsx). */}
+        <UpdateCheck note="The app was just updated. Please try again." />
+      </body>
     </html>
   );
 }

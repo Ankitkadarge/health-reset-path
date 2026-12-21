@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { when, type Signup } from "@/lib/staff-types";
 import { sendWelcomeAction } from "../actions";
+import { reloadIfOutOfDate } from "@/lib/app-update";
 
 type Msg = { id: number; direction: "in" | "out"; body: string; kind: string | null; created_at: string };
 type Checkin = { id: number; type: string; raw_message: string | null; had_photo: boolean; on_plan: string; notes: string | null; barrier: string | null; barrier_detail: string | null; created_at: string };
@@ -42,7 +43,9 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
   async function welcome() {
     setBusy(true); setNote("");
     const { data } = await supabaseBrowser().auth.getSession();
-    const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id);
+    const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id)
+      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "The welcome did not send. Reload this page and try again." }));
+    if (!r) return; // this page is an older version of the app: reloading
     setBusy(false);
     setNote(r.ok ? r.note : r.error);
     load(); onChange();

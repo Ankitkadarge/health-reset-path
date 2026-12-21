@@ -5,6 +5,7 @@
 // The list and its count come from ClientHome, so the ring in the welcome panel always matches this card.
 import { useState } from "react";
 import { supabaseClientArea } from "@/lib/supabase-browser";
+import { reloadIfOutOfDate } from "@/lib/app-update";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { Lang } from "@/lib/i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
@@ -36,7 +37,9 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday
 
   async function log(kind: Quick) {
     setBusy(true); setNote(null);
-    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined).catch(() => ({ ok: false as const, error: "bad" as const }));
+    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined)
+      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
+    if (!r) return; // reloading for the new version of the app
     setBusy(false);
     if (r.ok) { setNote({ text: r.reply, ok: true }); setMinutes(""); onLogged(); }
     else setNote({ text: failText(r.error), ok: false });
@@ -46,7 +49,9 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday
     setBusy(true); setNote(null);
     onShow(item.key, done ? "done" : "open");
     setPopped(done ? item.key : null);
-    const r = await tickAction(await token(), item.key, done).catch(() => ({ ok: false as const, error: "bad" as const }));
+    const r = await tickAction(await token(), item.key, done)
+      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
+    if (!r) return; // reloading for the new version of the app
     setBusy(false);
     if (r.ok) onLogged();
     else {
