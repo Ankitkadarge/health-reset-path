@@ -1,7 +1,8 @@
 "use client";
 // Chat with Saathi: the heart of the app. Same brain and safety checks everywhere; the care team sees every message.
 // One-tap chips above the box log the most common check-ins without typing.
-import { Fragment, useEffect, useRef, useState } from "react";
+// With `fill`, the chat takes the rest of the screen (down to the tab bar), like a messaging app.
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
@@ -34,10 +35,30 @@ function Rich({ text }: { text: string }) {
 
 const istDay = (iso: string, lang: Lang) =>
   new Date(iso).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
+const istTime = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleTimeString(lang === "en" ? "en-IN" : `${lang}-IN`, { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
 
-export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn, onActivity }: {
+// How far the chat starts from the top of the page, kept in --chat-top so the CSS can size it to end above the
+// tab bar. Measured again when anything above it changes size (a card closed, fonts loaded, the phone turned).
+function useChatTop(fill: boolean) {
+  const card = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = card.current;
+    if (!fill || !el) return;
+    const measure = () => el.style.setProperty("--chat-top", `${Math.round(el.getBoundingClientRect().top + window.scrollY)}px`);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(document.body);
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+    return () => { watch.disconnect(); window.removeEventListener("resize", measure); };
+  }, [fill]);
+  return card;
+}
+
+export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn, fill: fillScreen = false, onActivity }: {
   lang: Lang; a: ClientDict["app"]; app: AppDict; errors: ClientDict["errors"]; signupId: string; version: number;
-  canCheckIn: boolean; onActivity: () => void;
+  canCheckIn: boolean; fill?: boolean; onActivity: () => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [text, setText] = useState("");
@@ -49,6 +70,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   const [changeOpen, setChangeOpen] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const card = useChatTop(fillScreen);
 
   useEffect(() => {
     supabaseClientArea().from("messages").select("id, direction, body, created_at").eq("signup_id", signupId)
@@ -97,14 +119,23 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
 
   let lastDay = "";
   return (
-    <section className="card chat-card" aria-labelledby="chat-title">
+    <section ref={card} className={fillScreen ? "card chat-card chat-fill" : "card chat-card"} aria-labelledby="chat-title">
       <div className="saathi-head">
-        {/* The same face as on the home page. The heading next to it says Saathi is an AI companion. */}
-        <Image className="saathi-avatar" src="/saathi.jpg" alt="" width={36} height={36} />
-        <h2 id="chat-title">{a.chatTitle}</h2>
+        {/* The same face as on the home page. The heading next to it says Saathi is an AI companion, and the line
+            under it that Saathi is not a doctor, with the emergency number, always in sight while chatting. */}
+        <Image className="saathi-avatar" src="/saathi.jpg" alt="" width={40} height={40} />
+        <div className="saathi-head-text">
+          <h2 id="chat-title">{a.chatTitle}</h2>
+          <p className="saathi-sub"><Icon name="call" />{a.aiNotDoctor}</p>
+        </div>
       </div>
       <ol className="client-chat" ref={list} aria-live="polite">
-        {msgs && msgs.length === 0 && <li className="chat-empty">{a.chatEmpty}</li>}
+        {msgs && msgs.length === 0 && (
+          <li className="chat-empty">
+            <Image className="chat-empty-face" src="/saathi.jpg" alt="" width={64} height={64} />
+            <span>{a.chatEmpty}</span>
+          </li>
+        )}
         {msgs?.map((m) => {
           const day = m.created_at ? istDay(m.created_at, lang) : "";
           const divider = day && day !== lastDay ? <li className="chat-day" aria-hidden="true">{day}</li> : null;
@@ -114,7 +145,10 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
               {divider}
               <li className={m.direction === "in" ? "from-me" : "from-saathi"}>
                 <span className="who">{m.direction === "in" ? a.you : "Saathi"}</span>
-                <p>{m.direction === "out" ? <Rich text={m.body} /> : m.body}</p>
+                <p>
+                  {m.direction === "out" ? <Rich text={m.body} /> : m.body}
+                  {m.created_at && <time className="msg-time" dateTime={m.created_at}>{istTime(m.created_at, lang)}</time>}
+                </p>
               </li>
             </Fragment>
           );
@@ -170,7 +204,8 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
           </form>
         )}
         {error && <p className="form-alert" role="alert">{error}</p>}
-        <p className="hint chat-hint">{fill(a.chatHint, {})}</p>
+        {/* What to say: while the chat is new. Later the chips and the camera say it. */}
+        {(!fillScreen || (msgs !== null && msgs.length < 4)) && <p className="hint chat-hint">{fill(a.chatHint, {})}</p>}
       </div>
     </section>
   );

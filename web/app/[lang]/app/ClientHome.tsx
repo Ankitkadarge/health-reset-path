@@ -10,9 +10,9 @@ import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { AppDict } from "@/lib/app-i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
 import type { CheckinLite } from "@/lib/planner/adherence";
-import { daysSince, istDate } from "@/lib/planner/day";
-import type { Tick, TickStatus } from "@/lib/saathi/checklist";
-import { walkMinutes } from "@/lib/saathi/checklist";
+import { daysSince, istDate, planDayIndex } from "@/lib/planner/day";
+import type { ItemStatus, Tick, TickStatus } from "@/lib/saathi/checklist";
+import { dayItems, progress, walkMinutes } from "@/lib/saathi/checklist";
 import { TodayCard } from "./TodayCard";
 import { SaathiChat } from "./SaathiChat";
 import { ProgressCard, type ReviewRow } from "./ProgressCard";
@@ -21,7 +21,7 @@ import { InstallCard } from "./InstallCard";
 import { RemindersCard, RemindersSetting, remindersSignOut } from "./Reminders";
 import { openerAction } from "./actions";
 import { Icon, type IconName } from "../Icon";
-import { CardTitle, HabitList, MealTimeline, ProgrammeRing, programmeDays } from "./ui";
+import { CardTitle, HabitList, MealTimeline, TodayRing } from "./ui";
 
 /** Minutes walked today, from today's one-tap walks ("Walked 20 min ..."). */
 function walkedOn(checkins: CheckinLite[], day: string) {
@@ -56,6 +56,11 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   const [version, setVersion] = useState(0); // goes up after a check-in or chat, to reload
   const [tab, setTab] = useState<Tab>("chat");
   const [asking, setAsking] = useState(false);
+  // A tick shows at once (on the list and in the ring); it is dropped when the saved ticks come back from the database.
+  const [shown, setShown] = useState<{ base: Tick[] | null; map: Record<string, ItemStatus> }>({ base: null, map: {} });
+  // The ring and the list celebrate once, at the moment the last step is ticked (not on every visit).
+  const [seen, setSeen] = useState<string | null>(null);
+  const [cheer, setCheer] = useState(false);
   const opened = useRef(false);
   const a = t.app;
 
@@ -113,28 +118,52 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
     router.replace(`/${lang}/login`);
   }
 
-  if (!data) return <p>{t.working}</p>;
-  const { profile, signup, plan } = data;
+  // Today's list, worked out here so the ring in the welcome panel and the Today tab always show the same count.
+  const plan = data?.plan ?? null;
+  const day = data?.startedAt ? daysSince(data.startedAt) + 1 : null;
+  // Only once the data has loaded in the browser: the page itself is built ahead, without a date.
+  const today = data ? istDate(new Date()) : "";
+  const walkGoal = plan ? walkMinutes(plan.plan, day) : null;
+  const saved = data ? (data.ticks ?? ticksFromCheckins(data.checkins, today, walkGoal)) : [];
+  const local = data && shown.base === data.ticks ? shown.map : {};
+  const ticks: Tick[] = [
+    ...saved.filter((x) => !(x.item in local)),
+    ...Object.entries(local).flatMap(([item, status]) => (status === "open" ? [] : [{ item, status: status as TickStatus }])),
+  ];
+  const list = progress(plan ? dayItems(plan.plan, { programmeDay: day, approvedAt: plan.approved_at }) : [], ticks);
+  const count = data && plan ? `${list.done}/${list.total}` : null;
+  if (count !== seen) {
+    setSeen(count);
+    const [before, total] = (seen ?? "").split("/").map(Number);
+    if (seen && count && before < total && list.total > 0 && list.done === list.total) setCheer(true);
+    else if (list.done !== list.total) setCheer(false);
+  }
+
+  if (!data) return <AppSkeleton label={t.working} />;
+  const { profile, signup } = data;
   const name = (signup?.name ?? profile.name ?? "").replace(/\s*\(TEST\)/, "").split(/\s+/)[0];
   const date = (iso: string) => new Date(iso).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { day: "numeric", month: "long", year: "numeric" });
   const paused = signup?.status === "opted_out";
-  const day = data.startedAt ? daysSince(data.startedAt) + 1 : null;
   const months = signup?.programme_months ?? null;
-  const today = istDate(new Date());
-  const walkGoal = plan ? walkMinutes(plan.plan, day) : null;
-  const ticks = data.ticks ?? ticksFromCheckins(data.checkins, today, walkGoal);
   const bump = () => setVersion((v) => v + 1);
+  const tabs = !!(signup && plan);
+  const showTick = (key: string, status: ItemStatus | null) => setShown({
+    base: data.ticks,
+    map: status === null ? Object.fromEntries(Object.entries(local).filter(([k]) => k !== key)) : { ...local, [key]: status },
+  });
+  // A new tab starts at the top, the way phone apps do.
+  const pick = (k: Tab) => { setTab(k); window.scrollTo({ top: 0, behavior: "instant" }); };
 
   return (
-    <div className="client-home">
+    <div className={tabs ? "client-home has-tabs" : "client-home"} data-tab={tabs ? tab : undefined}>
       <div className="app-hero">
         <div className="app-hero-text">
           <h1>{fill(a.hello, { name })}</h1>
           {plan && day !== null && months !== null && <p className="programme-day">{fill(app.programmeDay, { day: String(day), months: String(months) })}</p>}
-          <button className="hero-logout" onClick={logout}>{a.logout}</button>
         </div>
-        {plan && day !== null && months !== null && data.startedAt && (
-          <ProgrammeRing day={day} total={programmeDays(data.startedAt, months)} label={a.day} />
+        {tabs && list.total > 0 && (
+          <TodayRing statuses={list.items.map((i) => i.status)} label={a.todayTitle} cheer={cheer}
+            ariaLabel={`${a.listTitle}: ${fill(a.listProgress, { done: String(list.done), total: String(list.total) })}`} onOpen={() => pick("today")} />
         )}
       </div>
 
@@ -163,12 +192,12 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         </section>
       )}
 
-      {signup && plan && (
+      {tabs && (
         <div className="app-tabs" role="tablist" aria-label={a.planTitle}>
           {(["chat", "today", "plan", "progress"] as const).map((k) => (
-            <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="app-tab" onClick={() => setTab(k)}>
-              <Icon name={TAB_ICON[k]} />
-              <span>{app.tabs[k]}</span>
+            <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="app-tab" onClick={() => pick(k)}>
+              <span className="tab-icon"><Icon name={TAB_ICON[k]} /></span>
+              <span className="tab-label">{app.tabs[k]}</span>
             </button>
           ))}
         </div>
@@ -177,14 +206,14 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       {signup && profile.signup_id && (!plan || tab === "chat") && (
         <div role={plan ? "tabpanel" : undefined} id="panel-chat" aria-labelledby={plan ? "tab-chat" : undefined}>
           <SaathiChat lang={lang} a={a} app={app} errors={t.errors} signupId={profile.signup_id} version={version}
-            canCheckIn={!!plan && !paused} onActivity={bump} />
+            canCheckIn={!!plan && !paused} fill={tabs} onActivity={bump} />
         </div>
       )}
 
       {signup && plan && tab === "today" && (
         <div role="tabpanel" id="panel-today" aria-labelledby="tab-today">
-          <TodayCard lang={lang} a={a} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at} programmeDay={day}
-            ticks={ticks} walkedToday={walkedOn(data.checkins, today)} paused={paused} onLogged={bump} />
+          <TodayCard lang={lang} a={a} errors={t.errors} plan={plan.plan} approvedAt={plan.approved_at}
+            list={list} walkedToday={walkedOn(data.checkins, today)} paused={paused} cheer={cheer} onShow={showTick} onLogged={bump} />
           <section className="card">
             <CardTitle icon="target">{a.target}</CardTitle>
             <p className="goal-text">{plan.plan.weekly_target_for_saathi.target}</p>
@@ -208,19 +237,21 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         </div>
       )}
 
-      {signup && (
-        <details className="card client-more">
-          <summary>
-            <span className="card-icon"><Icon name="person" /></span>
-            <span className="client-more-title">{app.detailsAndChoices}</span>
-            <Icon name="chevron" className="chev" />
-          </summary>
+      <details className="card client-more">
+        <summary>
+          <span className="card-icon"><Icon name="person" /></span>
+          <span className="client-more-title">{app.detailsAndChoices}</span>
+          <Icon name="chevron" className="chev" />
+        </summary>
+        {signup && (
           <dl className="client-facts">
             <dt>{a.phone}</dt><dd>{signup.phone}</dd>
             <dt>{a.language}</dt><dd>{LANG_NAMES[signup.language]}</dd>
           </dl>
-          {plan && <RemindersSetting t={app.reminders} />}
-          <p><Link href={`/${lang}/privacy`}>{a.privacy}</Link></p>
+        )}
+        {plan && <RemindersSetting t={app.reminders} />}
+        <p><Link href={`/${lang}/privacy`}>{a.privacy}</Link></p>
+        {signup && (<>
           <h3>{a.choicesTitle}</h3>
           {paused && <p>{a.optedOut}</p>}
           <div className="client-actions">
@@ -228,10 +259,24 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
             <button className="button button-secondary" onClick={() => request("delete")}>{a.del}</button>
           </div>
           {note && <p className="form-done" role="status">{note}</p>}
-        </details>
-      )}
+        </>)}
+        <p className="client-logout">
+          <button type="button" className="button button-secondary" onClick={logout}><Icon name="logout" />{a.logout}</button>
+        </p>
+      </details>
 
       <p className="app-emergency"><Icon name="call" /><span>{a.emergency}</span></p>
+    </div>
+  );
+}
+
+// While the app loads: the shapes of the welcome panel and a card, so nothing jumps when the words arrive.
+function AppSkeleton({ label }: { label: string }) {
+  return (
+    <div className="client-home app-skeleton" aria-busy="true">
+      <div className="app-hero"><span className="sk sk-title" /><span className="sk sk-line" /></div>
+      <div className="card"><span className="sk sk-line" /><span className="sk sk-line" /><span className="sk sk-line sk-short" /></div>
+      <p className="visually-hidden" role="status">{label}</p>
     </div>
   );
 }
@@ -240,6 +285,7 @@ function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, c
   plan: Plan; a: ClientDict["app"]; app: AppDict; date: (s: string) => string;
 }) {
   const changeText = changes?.for_client?.text?.trim();
+  const todayMeals = planDayIndex(approved_at, p.diet_plan.days.length); // today's day of the meal plan opens first
   return (
     <>
       <section className="card">
@@ -265,11 +311,12 @@ function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, c
       <section className="card">
         <CardTitle icon="utensils">{a.meals}</CardTitle>
         <div className="meal-days">
-          {p.diet_plan.days.map((d) => (
-            <details key={d.day}>
+          {p.diet_plan.days.map((d, i) => (
+            <details key={d.day} open={i === todayMeals} className={i === todayMeals ? "is-today" : undefined}>
               <summary>
                 <span className="meal-day-tag">{a.day} {d.day}</span>
                 <span className="meal-day-theme">{d.theme}</span>
+                {i === todayMeals && <span className="today-tag">{a.todayTitle}</span>}
                 <Icon name="chevron" className="chev" />
               </summary>
               <MealTimeline meals={d.meals} notes />

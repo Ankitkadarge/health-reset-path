@@ -1,14 +1,17 @@
 "use client";
 // Client sign-up and login with email and password. After either, the person goes to /app.
+// It opens on "Log in": the home page's "Already a member? Log in" and the app send people here, and new
+// people join through /start. A switch at the top changes between the two.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { Lang } from "@/lib/i18n";
+import { PasswordInput } from "../PasswordInput";
 
 export function AuthForm({ lang, t }: { lang: Lang; t: ClientDict }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [mode, setMode] = useState<"signup" | "login">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -56,7 +59,14 @@ export function AuthForm({ lang, t }: { lang: Lang; t: ClientDict }) {
   if (sentTo) return <p className="form-done" role="status">{fill(t.checkEmail, { email: sentTo })}</p>;
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form auth-form" onSubmit={submit} noValidate>
+      <div className="auth-switch" role="group">
+        {(["login", "signup"] as const).map((m) => (
+          <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setError(""); }}>
+            {m === "login" ? t.loginButton : t.signupButton}
+          </button>
+        ))}
+      </div>
       <h1>{mode === "signup" ? t.signupTitle : t.loginTitle}</h1>
       {mode === "signup" && (
         <div className="field">
@@ -71,18 +81,13 @@ export function AuthForm({ lang, t }: { lang: Lang; t: ClientDict }) {
       <div className="field">
         <label htmlFor="a-pass">{t.password}</label>
         {mode === "signup" && <p className="hint" id="a-pass-hint">{t.passwordHint}</p>}
-        <input id="a-pass" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"}
+        <PasswordInput lang={lang} id="a-pass" autoComplete={mode === "signup" ? "new-password" : "current-password"}
           aria-describedby={mode === "signup" ? "a-pass-hint" : undefined} value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       {error && <p className="form-alert" role="alert">{error}</p>}
       <button className="button button-primary button-wide" disabled={busy}>
         {busy ? t.working : mode === "signup" ? t.signupButton : t.loginButton}
       </button>
-      <p>
-        <button type="button" className="link-button" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setError(""); }}>
-          {mode === "signup" ? t.toLogin : t.toSignup}
-        </button>
-      </p>
     </form>
   );
 }

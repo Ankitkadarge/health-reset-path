@@ -160,6 +160,31 @@ body:has(.band-app) {
 .band-app .field input:not([type="radio"], [type="checkbox"], [type="file"]) {
   border-radius: var(--radius-inner) var(--radius-inner) 0 0;
 }
+/* Log in: a two-way switch at the top (log in or create an account), and a button in the password box
+   to show the letters while typing them. */
+.auth-switch {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  margin: 0 0 var(--s-30); padding: 4px;
+  border-radius: var(--radius-pill); background: var(--mist);
+}
+.auth-switch button {
+  min-height: 44px; padding: 6px var(--s-10);
+  border: 0; border-radius: var(--radius-pill); background: none;
+  color: var(--gray-70); font: 600 16px/20px var(--font-body); cursor: pointer; transition: var(--t-base);
+}
+.auth-switch button:hover { color: var(--gray-90); }
+.auth-switch button[aria-pressed="true"] { background: var(--white); color: var(--gray-90); font-weight: 700; box-shadow: var(--shadow-card); }
+.auth-switch button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.password-box { order: 2; position: relative; }
+.field .password-box input:not([type="radio"], [type="checkbox"], [type="file"]) { padding-right: 56px; }
+.password-eye {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: var(--radius-round); background: none; color: var(--gray-60); cursor: pointer; transition: var(--t-base);
+}
+.password-eye .icon { width: 22px; height: 22px; }
+.password-eye:hover { background: var(--gray-10); color: var(--gray-90); }
+.password-eye:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
 /* On phones these pages get a one-row top bar (the logo, then the languages), so the chat fits
    on the first screen. The name stays in the link for screen readers. */
 @media (max-width: 575.98px) {

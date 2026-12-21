@@ -12,6 +12,18 @@ import { MAX_REPORT_BYTES, REPORT_TYPES } from "@/lib/signup-schema";
 import type { StartDict } from "@/lib/start-i18n";
 import { confirmReport } from "@/app/actions";
 import { enrollAction } from "./actions";
+import { Icon, type IconName } from "../Icon";
+import { PasswordInput } from "../PasswordInput";
+
+// The consent points, in order: what we collect, why, who sees it, clinician approval, stopping and deleting,
+// not an emergency service. Same icons as the home page uses for the same ideas.
+const CONSENT_ICONS: IconName[] = ["form", "target", "team", "approved", "lock", "call"];
+// Each point starts with its gist ("Why:", "Who sees it:" or its first sentence), shown in bold so the list
+// can be scanned. The words themselves are unchanged.
+function gist(text: string): [string, string] {
+  const m = /^(.+?[:।.])\s+([\s\S]+)$/.exec(text);
+  return m ? [m[1], m[2]] : ["", text];
+}
 
 type Answers = Record<EnrolField, string | string[] | boolean>;
 const STORE = "hrp-start-v1";
@@ -225,7 +237,12 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
 
         {step === "consent" && (<>
           <p>{t.consentIntro}</p>
-          <ul className="consent-points">{t.consentPoints.map((p) => <li key={p}>{p}</li>)}</ul>
+          <ul className="icon-list consent-points">
+            {t.consentPoints.map((p, i) => {
+              const [head, rest] = gist(p);
+              return <li key={p}><Icon name={CONSENT_ICONS[i] ?? "check"} /><span>{head && <><strong>{head}</strong> </>}{rest}</span></li>;
+            })}
+          </ul>
           <div className="field">
             <label className="consent">
               <input type="checkbox" checked={a.consent === true} onChange={(e) => set("consent", e.target.checked)} aria-invalid={!!errs.consent || undefined} />
@@ -351,7 +368,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
             </div>
             <div className="field">
               <label htmlFor="f-pass">{t.password}</label>
-              <input id="f-pass" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password}
+              <PasswordInput lang={lang} id="f-pass" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password}
                 onChange={(e) => setPassword(e.target.value)} aria-describedby={mode === "signup" ? "h-pass" : undefined} />
               {mode === "signup" && <p className="hint" id="h-pass">{t.passwordHint}</p>}
             </div>

@@ -1,40 +1,36 @@
 "use client";
 // Today's list: the day's small steps from the approved plan (how they slept, medicines as prescribed, meals at
 // their times, the walk, a few habits), ticked off as the day goes. Sleep, medicines and the walk use the one-tap
-// check-ins; meals and habits are ticked here. Saathi's evening note and report use the same ticks.
+// check-ins; meals and habits are ticked here, by tapping the row. Saathi's evening note and report use the same ticks.
+// The list and its count come from ClientHome, so the ring in the welcome panel always matches this card.
 import { useState } from "react";
 import { supabaseClientArea } from "@/lib/supabase-browser";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { Lang } from "@/lib/i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
 import { daysSince } from "@/lib/planner/day";
-import { dayItems, itemLabel, progress, type DayItem, type ItemStatus, type Tick } from "@/lib/saathi/checklist";
+import { itemLabel, type DayItem, type ItemStatus, type progress } from "@/lib/saathi/checklist";
 import { quickAction, tickAction } from "./actions";
 import { Icon, type IconName } from "../Icon";
 import { CardTitle, plain } from "./ui";
 
 const KIND_ICON: Record<DayItem["kind"], IconName> = { sleep: "moon", meds: "pill", meal: "utensils", walk: "walk", habit: "repeat" };
 type Quick = "sleep_good" | "sleep_bad" | "meds_taken" | "meds_missed" | "walk";
+type List = ReturnType<typeof progress>;
 
-export function TodayCard({ lang, a, errors, plan, approvedAt, programmeDay, ticks, walkedToday, paused, onLogged }: {
-  lang: Lang; a: ClientDict["app"]; errors: ClientDict["errors"]; plan: PlanDraft; approvedAt: string; programmeDay: number | null;
-  ticks: Tick[]; walkedToday: number; paused: boolean; onLogged: () => void;
+export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday, paused, cheer, onShow, onLogged }: {
+  lang: Lang; a: ClientDict["app"]; errors: ClientDict["errors"]; plan: PlanDraft; approvedAt: string;
+  list: List; walkedToday: number; paused: boolean; cheer: boolean;
+  onShow: (key: string, status: ItemStatus | null) => void; onLogged: () => void;
 }) {
   const [minutes, setMinutes] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null);
-  // A tick shows at once; it is dropped when the saved ticks come back from the database.
-  const [shown, setShown] = useState<{ base: Tick[]; map: Record<string, ItemStatus> }>({ base: ticks, map: {} });
-  const local = shown.base === ticks ? shown.map : {};
+  const [popped, setPopped] = useState<string | null>(null); // the step just ticked: its tick pops in once
 
-  const items = dayItems(plan, { programmeDay, approvedAt });
-  const merged: Tick[] = [
-    ...ticks.filter((t) => !(t.item in local)),
-    ...Object.entries(local).flatMap(([item, status]) => (status === "open" ? [] : [{ item, status }])),
-  ];
-  const p = progress(items, merged);
   const theme = plan.diet_plan.days[daysSince(approvedAt) % plan.diet_plan.days.length]?.theme;
-  const walkGoal = items.find((i) => i.kind === "walk")?.minutes ?? null;
+  const walkGoal = list.items.find((i) => i.kind === "walk")?.minutes ?? null;
+  const complete = list.total > 0 && list.done === list.total;
   const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "paused" ? a.errPaused : e === "signin" ? a.errSignin : errors.generic);
   const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
 
@@ -48,28 +44,20 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, programmeDay, tic
 
   async function toggle(item: DayItem, done: boolean) {
     setBusy(true); setNote(null);
-    setShown({ base: ticks, map: { ...local, [item.key]: done ? "done" : "open" } });
+    onShow(item.key, done ? "done" : "open");
+    setPopped(done ? item.key : null);
     const r = await tickAction(await token(), item.key, done).catch(() => ({ ok: false as const, error: "bad" as const }));
     setBusy(false);
     if (r.ok) onLogged();
     else {
-      setShown({ base: ticks, map: Object.fromEntries(Object.entries(local).filter(([k]) => k !== item.key)) });
+      onShow(item.key, null);
       setNote({ text: failText(r.error), ok: false });
     }
   }
 
-  const donePill = <span className="today-done"><Icon name="check" />{a.loggedToday}</span>;
-  function actions(i: (typeof p.items)[number], label: string) {
-    if (i.kind === "meal" || i.kind === "habit") {
-      const done = i.status === "done";
-      return (
-        <button type="button" className={done ? "step-toggle is-done" : "button button-secondary step-toggle"} aria-pressed={done}
-          aria-label={`${label}: ${done ? a.doneUndo : a.markDone}`} disabled={busy || paused} onClick={() => toggle(i, !done)}>
-          <Icon name="check" />{done ? a.loggedToday : a.markDone}
-        </button>
-      );
-    }
-    if (i.status === "done") return donePill;
+  // Under the words of a step that is ticked with a check-in: its buttons, the minutes box, or "missed".
+  function actions(i: List["items"][number]) {
+    if (i.status === "done") return null;
     if (i.kind === "meds" && i.status === "missed") return <span className="missed-pill">{a.missedLabel}</span>;
     if (i.kind === "sleep") return (<>
       <button className="button button-secondary" disabled={busy || paused} onClick={() => log("sleep_good")}>{plain(a.sleptWell)}</button>
@@ -82,42 +70,71 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, programmeDay, tic
     return (
       <form className="step-walk" onSubmit={(e) => { e.preventDefault(); if (minutes !== "") log("walk"); }}>
         <label htmlFor="walk-min">{a.walkedLabel}</label>
-        <input id="walk-min" type="number" inputMode="numeric" min={0} max={300} value={minutes} onChange={(e) => setMinutes(e.target.value)} disabled={paused} />
+        <span className="walk-box">
+          <input id="walk-min" type="number" inputMode="numeric" min={0} max={300} value={minutes}
+            onChange={(e) => setMinutes(e.target.value)} disabled={paused} />
+          <span aria-hidden="true">{a.minShort}</span>
+        </span>
         <button className="button button-primary" disabled={busy || paused || minutes === ""}>{a.logWalk}</button>
       </form>
     );
   }
 
-  const share = p.total ? p.done / p.total : 0;
   return (
-    <section className="card today" aria-labelledby="today-title">
+    <section className={complete ? "card today is-complete" : "card today"} aria-labelledby="today-title">
       <CardTitle icon="sun"><span id="today-title">{a.listTitle}</span></CardTitle>
       <p className="card-note">{fill(a.todayDay, { n: String(daysSince(approvedAt) + 1) })}{theme && `: ${theme}`}</p>
+      {/* One segment per step, like the ring at the top */}
       <div className="list-meter">
-        <span className="list-meter-bar" aria-hidden="true"><span style={{ width: `${Math.round(share * 100)}%` }} /></span>
-        <span className="list-meter-text" role="status">{fill(a.listProgress, { done: String(p.done), total: String(p.total) })}</span>
+        <span className="list-segments" aria-hidden="true">
+          {list.items.map((i) => <span key={i.key} className={`seg-${i.status}`} />)}
+        </span>
+        <span className="list-meter-text" role="status">{fill(a.listProgress, { done: String(list.done), total: String(list.total) })}</span>
       </div>
 
       <ol className="day-list">
-        {p.items.map((i) => {
+        {list.items.map((i) => {
           const label = itemLabel(i, lang);
+          const done = i.status === "done";
           const detail = i.kind === "meal" ? i.text
             // Minutes are known only from the minutes box: a walk told to Saathi in the chat shows the plan's words instead.
             : i.kind === "walk" ? (i.status === "partly" && walkGoal && walkedToday > 0 ? fill(a.walkSoFar, { n: String(walkedToday), goal: String(walkGoal) }) : i.text)
             : i.kind === "habit" ? i.note : null;
+          const words = (<>
+            <span className="step-label">{label}{i.time && <span className="step-time">{i.time}</span>}</span>
+            {detail && <span className="step-detail">{detail}</span>}
+          </>);
+          const mark = <span className="step-mark" aria-hidden="true"><Icon name={KIND_ICON[i.kind]} /></span>;
+          const check = <span className="step-check" aria-hidden="true"><Icon name="check" /></span>;
           return (
-            <li key={i.key} className={`step step-${i.status}`}>
-              <span className="step-mark" aria-hidden="true"><Icon name={i.status === "done" ? "check" : KIND_ICON[i.kind]} /></span>
-              <div className="step-main">
-                <span className="step-label">{label}{i.time && <span className="step-time">{i.time}</span>}</span>
-                {detail && <span className="step-detail">{detail}</span>}
-                <div className="step-actions">{actions(i, label)}</div>
-              </div>
+            <li key={i.key} className={`step step-${i.status}${popped === i.key && done ? " pop" : ""}`}>
+              {i.kind === "meal" || i.kind === "habit" ? (
+                // Meals and habits: the whole row is the button. Tap again to undo.
+                <button type="button" className="step-row step-toggle" aria-pressed={done} disabled={busy || paused} onClick={() => toggle(i, !done)}>
+                  {mark}
+                  <span className="step-main">{words}<span className="visually-hidden">{done ? a.doneUndo : a.markDone}</span></span>
+                  {check}
+                </button>
+              ) : (
+                // Sleep, medicines and the walk: their buttons or the minutes box go under the words, across the row.
+                <div className="step-row">
+                  {mark}
+                  <div className="step-main">
+                    {words}
+                    {i.kind === "walk" && i.status === "partly" && walkGoal && walkedToday > 0 && (
+                      <span className="walk-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((walkedToday / walkGoal) * 100))}%` }} /></span>
+                    )}
+                    {done && <span className="visually-hidden">{a.loggedToday}</span>}
+                  </div>
+                  {done ? check : <div className="step-actions">{actions(i)}</div>}
+                </div>
+              )}
             </li>
           );
         })}
       </ol>
-      {p.total > 0 && p.done === p.total && <p className="form-done list-all-done"><Icon name="check" />{a.allDone}</p>}
+      {/* Under the list, so nothing above the step just ticked moves when it appears */}
+      {complete && <p className={cheer ? "list-cheer is-cheer" : "list-cheer"} role="status"><span className="list-cheer-mark"><Icon name="check" /></span><span>{a.allDone}</span></p>}
       {note && <p className={note.ok ? "form-done" : "form-alert"} role={note.ok ? "status" : "alert"}>{note.text}</p>}
       <p className="hint list-hint">{a.listNote}</p>
     </section>

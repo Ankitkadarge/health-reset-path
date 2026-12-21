@@ -83,7 +83,16 @@
   --shadow-float: 0 2px 4px rgba(0,36,84,.08), 0 8px 24px rgba(0,36,84,.1);
   --shadow-bubble: 0 1px 2px rgba(0,36,84,.08);
   --t-panel: .22s ease-out;                   /* a tab's content arriving */
-  --t-ring: .9s cubic-bezier(.35,0,.25,1);    /* the programme ring filling once, on arrival */
   --t-typing: 1.2s ease-in-out infinite;      /* Saathi's typing dots */
   --t-typing-step: .15s;                      /* each dot starts a little after the one before */
+
+  /* Client app, second pass: the tab bar at the bottom of phones, the ring of today's steps, ticks */
+  --bar-h: 68px;                              /* the phone tab bar, without the phone's own bottom edge */
+  --shadow-bar: 0 -1px 0 var(--mist-dark), 0 -8px 24px rgba(0,36,84,.07);
+  --on-navy-track: rgba(255,255,255,.24);     /* a step not done yet, in the ring on navy */
+  --glow-green: 0 0 0 0 rgba(0,154,56,.55);   /* the ring when the last step is ticked: starts here ... */
+  --glow-green-out: 0 0 0 18px rgba(0,154,56,0); /* ... and fades out to here */
+  --t-pop: .34s cubic-bezier(.3,1.6,.55,1);   /* a tick popping in */
+  --t-cheer: 1.1s ease-out;                   /* the ring and the list when every step is done */
+  --t-skeleton: 1.4s ease-in-out infinite;    /* the loading shapes breathing */
 }

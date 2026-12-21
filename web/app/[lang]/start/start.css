@@ -20,8 +20,11 @@
 .wizard-nav .button-primary { margin-left: auto; }
 .wizard-saved { padding: var(--s-15) 0 0; }
 
-.consent-points { margin: 0 0 var(--s-30); padding-left: var(--s-20); }
-.consent-points li { margin-bottom: var(--s-10); }
+/* Consent: one icon per point, as on the home page, with the gist of each point in bold */
+.consent-points { margin: var(--s-20) 0 var(--s-30); gap: var(--s-20); }
+.consent-points li { margin: 0; }
+.consent-points .icon { flex: none; margin-top: 1px; }
+.consent-points strong { font-weight: 700; }
 
 .programme-picks { display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 576px) { .programme-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

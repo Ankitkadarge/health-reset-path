@@ -10,10 +10,10 @@ export type ClientDict = {
   email: string;
   password: string;
   passwordHint: string;
+  showPassword: string;
+  hidePassword: string;
   signupButton: string;
   loginButton: string;
-  toLogin: string;
-  toSignup: string;
   checkEmail: string;
   working: string;
   errors: { generic: string; badLogin: string; weakPassword: string; exists: string; required: string };
@@ -48,6 +48,8 @@ export type ClientDict = {
     deleted: string;
     optedOut: string;
     emergency: string;
+    aiNotDoctor: string;  // under Saathi's name at the top of the chat
+    minShort: string;     // after the minutes box: "min"
     todayTitle: string;
     todayDay: string;
     quickTitle: string;
@@ -89,10 +91,10 @@ export const CLIENT: Record<Lang, ClientDict> = {
     email: "Email",
     password: "Password",
     passwordHint: "At least 8 characters.",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     signupButton: "Create account",
     loginButton: "Log in",
-    toLogin: "Already have an account? Log in",
-    toSignup: "New here? Create an account",
     checkEmail: "Almost done. We sent a link to {email}. Open it to confirm your account.",
     working: "Please wait…",
     errors: {
@@ -133,6 +135,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "Your request is recorded. Our team will delete your information and confirm with you.",
       optedOut: "You have stopped messages.",
       emergency: "Saathi is an AI companion, not a doctor. In an emergency, call 112.",
+      aiNotDoctor: "Not a doctor. In an emergency, call 112.",
+      minShort: "min",
       todayTitle: "Today",
       todayDay: "Day {n} of your plan",
       quickTitle: "Quick check-in",
@@ -172,10 +176,10 @@ export const CLIENT: Record<Lang, ClientDict> = {
     email: "ईमेल",
     password: "पासवर्ड",
     passwordHint: "कम से कम 8 अक्षर।",
+    showPassword: "पासवर्ड दिखाएँ",
+    hidePassword: "पासवर्ड छिपाएँ",
     signupButton: "अकाउंट बनाएँ",
     loginButton: "लॉग इन करें",
-    toLogin: "पहले से अकाउंट है? लॉग इन करें",
-    toSignup: "नए हैं? अकाउंट बनाएँ",
     checkEmail: "बस एक कदम बाकी। हमने {email} पर एक लिंक भेजा है। अकाउंट पक्का करने के लिए उसे खोलें।",
     working: "कृपया रुकें…",
     errors: {
@@ -216,6 +220,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "आपका अनुरोध दर्ज हो गया है। हमारी टीम आपकी जानकारी मिटाकर आपको बताएगी।",
       optedOut: "आपने संदेश बंद किए हुए हैं।",
       emergency: "साथी एक AI सहायक है, डॉक्टर नहीं। आपात स्थिति में 112 पर कॉल करें।",
+      aiNotDoctor: "डॉक्टर नहीं। आपात स्थिति में 112 पर कॉल करें।",
+      minShort: "मिनट",
       todayTitle: "आज",
       todayDay: "आपकी योजना का दिन {n}",
       quickTitle: "झटपट जानकारी दें",
@@ -255,10 +261,10 @@ export const CLIENT: Record<Lang, ClientDict> = {
     email: "ಇಮೇಲ್",
     password: "ಪಾಸ್‌ವರ್ಡ್",
     passwordHint: "ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು.",
+    showPassword: "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
+    hidePassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ",
     signupButton: "ಖಾತೆ ತೆರೆಯಿರಿ",
     loginButton: "ಲಾಗ್ ಇನ್",
-    toLogin: "ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ? ಲಾಗ್ ಇನ್ ಮಾಡಿ",
-    toSignup: "ಹೊಸಬರೇ? ಖಾತೆ ತೆರೆಯಿರಿ",
     checkEmail: "ಇನ್ನೊಂದು ಹೆಜ್ಜೆ. {email} ಗೆ ಒಂದು ಲಿಂಕ್ ಕಳುಹಿಸಿದ್ದೇವೆ. ಖಾತೆ ಖಚಿತಪಡಿಸಲು ಅದನ್ನು ತೆರೆಯಿರಿ.",
     working: "ದಯವಿಟ್ಟು ಕಾಯಿರಿ…",
     errors: {
@@ -299,6 +305,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       deleted: "ನಿಮ್ಮ ವಿನಂತಿ ದಾಖಲಾಗಿದೆ. ನಮ್ಮ ತಂಡ ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಿ ನಿಮಗೆ ತಿಳಿಸುತ್ತದೆ.",
       optedOut: "ನೀವು ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
       emergency: "ಸಾಥಿ ಒಬ್ಬ AI ಜೊತೆಗಾರ್ತಿ, ವೈದ್ಯರಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+      aiNotDoctor: "ವೈದ್ಯರಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+      minShort: "ನಿಮಿಷ",
       todayTitle: "ಇಂದು",
       todayDay: "ನಿಮ್ಮ ಯೋಜನೆಯ ದಿನ {n}",
       quickTitle: "ತ್ವರಿತ ಮಾಹಿತಿ",
