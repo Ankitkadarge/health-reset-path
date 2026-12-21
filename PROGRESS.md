@@ -288,7 +288,28 @@ The founder asked to see the ticks on the care team's Today board.
 - Went live on 21 Dec, with the founder's OK, after the founder saw the picture. It was a deploy only, with no database change.
 - Files: `lib/saathi/checklist.ts` (new `boardSummary`, copied into `web/lib/saathi` by `npm run sync:planner`), `tests/checklist.test.ts`, new `web/app/staff/board-lists.ts`, `web/app/staff/SignupList.tsx`, `web/app/staff/staff.css`.
 
+### A clearer, friendlier client app (21 Dec, on the branch, not live yet)
+The founder asked to make the web app's look and feel better. The client app, log in and the first step of joining changed; the home page did not. Nothing a client can do has gone away, and the "not a doctor, call 112" words stay on every screen.
+- **Welcome panel**: smaller, so more of the chat shows. The ring now shows today's list: one piece for each step, orange when done, light orange when started. When every step is done it turns green with a tick, and glows once at that moment. Tapping it opens the Today tab. The programme day is still in words under the name.
+- **Tabs at the bottom on phones**, under the thumb, like phone apps, with a soft orange pill on the chosen one. They hide while typing, so the keyboard has room. On computers they stay under the welcome panel. A new tab opens at its top.
+- **Chat fills the screen** down to the tabs, like a messaging app, so the message box is always on the first screen (before, it was a little below it on smaller phones and in Kannada). Under Saathi's name: "Not a doctor. In an emergency, call 112." with a phone icon, always in sight while chatting. Each message shows its time (India time). An empty chat shows Saathi's face. The "what to say" tip shows only while the chat is new.
+- **Today's list**: compact rows, each with a round tick on the right. Tap a meal or habit row to tick it, tap again to undo; sleep, medicines and the walk keep their buttons. The bar at the top has one piece per step. A tick shows at once, in the list and in the ring. When the last step is ticked, a green "Every step done today. Well done!" appears just under the list, so nothing above it moves. A missed medicine shows a grey "Missed today". The walk box has "min" after it.
+- **My plan**: today's day of meals opens by itself, with a "Today" tag.
+- **Log out** moved from the welcome panel into "Your details and choices", with an icon, so it is not tapped by mistake. That section now also shows before someone has joined, so log out is always there.
+- **While loading**: a calm outline of the page instead of "Please wait…".
+- **Log in**: opens on "Log in" (the home page's "Log in" link and the app send people here; new people join through /start), with a "Log in / Create account" switch at the top. The password box has an eye button to show what was typed, also in the last step of joining.
+- **Joining, consent step**: each point has an icon (the home page's icons) and its first phrase in bold, so it is easy to scan. The words did not change.
+- **New words**, 4 per language: "Show password", "Hide password", "Not a doctor. In an emergency, call 112." and "min". The Hindi and Kannada ones are AI-written: add them to the native-speaker check. Two link texts the log in page no longer uses ("Already have an account? Log in", "New here? Create an account") were removed; the joining form keeps its own.
+- Tested:
+  - 108 automatic tests pass. Type checks, lint and a production build are clean.
+  - Screens with made-up data (Rajendra TEST) on an Android phone, a small Android phone (360 × 740), an iPhone 13 and a computer, in English, Hindi and Kannada: chat (new, long, typing), today (nothing done, part done, a missed medicine, all done, the moment the last step is ticked at the top and at the bottom of the list), my plan, progress, details, waiting for a plan, not joined yet, loading, log in (both ways, password shown) and the consent step. No page errors. With motion turned off on the phone, nothing moves.
+  - Found and fixed while checking: the tick inside the ring was drawn crooked and orange; the "well done" note was at the top of the list and pushed the rows down.
+  - The founder got before/after pictures from the same made-up data.
+- Not tested yet: on a real phone, including the bottom tabs with the keyboard open on a real iPhone.
+- Files: `web/app/[lang]/app/app.css`, `ClientHome.tsx`, `SaathiChat.tsx`, `TodayCard.tsx`, `ui.tsx` (the new ring), new `web/app/[lang]/PasswordInput.tsx`, `login/AuthForm.tsx`, `start/StartWizard.tsx`, `start/start.css`, 3 new icons in `Icon.tsx`, new values in `tokens.css`, the log in switch and password button in `globals.css`, words in `web/lib/client-i18n.ts`. Commit 44f6a8f.
+
 ### If time runs short, cut
+- The clearer client app (not live yet): to undo, revert commit 44f6a8f. Nothing else depends on it.
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.
 - The "Today's list" column on the care team's board (live): to undo, revert commit 399f5a1 and deploy. The board works as before without it. The Medicines "Missed" fix is in the same commit, so it would go too.
 - The more premium client app look and Saathi's face (live): to undo, revert commit 5523a9c (the face), then 68ba8f4, and deploy. The app works the same without them.
