@@ -1,7 +1,7 @@
 // Today's list: only steps from the approved plan, in the order of the day, with fixed keys.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayItems, itemLabel, listForAI, listLines, progress, validKeys, walkMinutes } from "../lib/saathi/checklist.js";
+import { boardSummary, dayItems, itemLabel, listForAI, listLines, progress, validKeys, walkMinutes } from "../lib/saathi/checklist.js";
 import { samplePlan } from "./fixtures.js";
 
 const twoDaysAgo = () => new Date(Date.now() - 2 * 86_400_000).toISOString();
@@ -76,6 +76,20 @@ test("steps read well in each language, with meal times", () => {
   assert.equal(itemLabel(lunch, "kn"), "ಮಧ್ಯಾಹ್ನದ ಊಟ");
   assert.equal(itemLabel(items.find((i) => i.key === "walk")!, "hi"), "20 मिनट टहलना");
   assert.equal(itemLabel(lunch, "fr"), "Lunch");
+});
+
+test("the care team's board: how many are done, and short names for what is started, missed and still open", () => {
+  const items = dayItems(samplePlan(), { programmeDay: 9 });
+  const s = boardSummary(items, [{ item: "sleep", status: "done" }, { item: "meal:breakfast", status: "done" }, { item: "walk", status: "partly" }, { item: "meds", status: "missed" }]);
+  assert.equal(s.done, 2);
+  assert.equal(s.total, 9);
+  assert.deepEqual(s.started, ["Walk 20 min"]);
+  assert.deepEqual(s.missed, ["Medicines"]);
+  assert.deepEqual(s.open, ["Lunch", "Dinner", "Tea without sugar", "Water", "Sleep"]);
+  const none = boardSummary(items, null);
+  assert.equal(none.done, 0);
+  assert.equal(none.open.length, 9);
+  assert.equal(none.open[0], "Sleep check-in");
 });
 
 test("Saathi sees each step with its key and status", () => {

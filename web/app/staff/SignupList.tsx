@@ -1,5 +1,6 @@
 "use client";
 // The staff home: what needs a human (urgent first), plans waiting for a clinician, today's board, and every sign-up.
+// The board shows each client's check-ins today and how much of today's list they ticked off (board-lists.ts).
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -8,8 +9,11 @@ import { STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Review, type Signup }
 import type { Finding } from "@/lib/planner/checks";
 import { StaffShell } from "./StaffShell";
 import { closeAlert, type Alert } from "./client/WhatsAppPanel";
+import { loadBoardLists } from "./board-lists";
+import type { BoardSummary } from "@/lib/saathi/checklist";
 
 const COND = DICTS.en.conditions as Record<string, string>;
+const onBoard = (r: Signup) => r.status === "active" || r.status === "plan_approved";
 
 export function SignupList() {
   return <StaffShell>{() => <List />}</StaffShell>;
@@ -29,6 +33,8 @@ function List() {
   type Draft = { id: string; signup_id: string; version: number; drafted_at: string; safety_issues: Finding[] | null; review_id: string | null; signups: { name: string } | null; reviews: { trigger: Review["trigger"] } | null };
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [today, setToday] = useState<{ signup_id: string; type: string; on_plan: string }[]>([]);
+  // Today's list per client: undefined while loading, null if it could not be read.
+  const [lists, setLists] = useState<Record<string, BoardSummary> | null | undefined>(undefined);
 
   useEffect(() => {
     loadAlerts();
@@ -38,7 +44,7 @@ function List() {
       .then(({ data }) => setDrafts((data as unknown as Draft[]) ?? []));
     // Today in India time.
     const start = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) + "T00:00:00+05:30").toISOString();
-    sb.from("checkins").select("signup_id, type, on_plan").gte("created_at", start).limit(5000)
+    sb.from("checkins").select("signup_id, type, on_plan").gte("created_at", start).order("created_at").limit(5000)
       .then(({ data }) => setToday((data as typeof today) ?? []));
     sb
       .from("signups")
@@ -51,19 +57,29 @@ function List() {
       });
   }, [loadAlerts]);
 
+  useEffect(() => {
+    if (!rows) return;
+    let alive = true;
+    loadBoardLists(rows.filter(onBoard).map((r) => r.id))
+      .then((l) => { if (alive) setLists(l); }, () => { if (alive) setLists(null); });
+    return () => { alive = false; };
+  }, [rows]);
+
   if (error) return <p className="notice notice-error">{error}</p>;
   if (!rows) return <p>Loading…</p>;
 
   const shown = filter === "all" ? rows : rows.filter((r) => r.status === filter);
-  const board = rows.filter((r) => r.status === "active" || r.status === "plan_approved").map((r) => {
+  const board = rows.filter(onBoard).map((r) => {
     const c = today.filter((x) => x.signup_id === r.id);
     const rated = c.filter((x) => x.on_plan !== "n/a");
     const colour = !rated.length ? "grey" : rated.some((x) => x.on_plan === "no") ? "red" : rated.some((x) => x.on_plan === "partly") ? "amber" : "green";
     const open = alerts.filter((a) => a.signup_id === r.id);
+    const lastMeds = c.filter((x) => x.type === "medication").at(-1);
     return {
       r, colour, open,
       meals: c.filter((x) => x.type === "meal_photo" || (x.type === "free_text" && x.on_plan !== "n/a")).length,
-      sleep: c.some((x) => x.type === "sleep"), meds: c.some((x) => x.type === "medication"), walk: c.some((x) => x.type === "movement"),
+      sleep: c.some((x) => x.type === "sleep"), walk: c.some((x) => x.type === "movement"),
+      meds: lastMeds ? (lastMeds.on_plan === "no" ? "missed" : "taken") : null,
     };
   }).sort((a, b) => Number(b.r.urgent_open) - Number(a.r.urgent_open) || ["red", "amber", "grey", "green"].indexOf(a.colour) - ["red", "amber", "grey", "green"].indexOf(b.colour));
   const COLOUR_LABEL: Record<string, string> = { green: "On plan", amber: "Partly", red: "Off plan", grey: "No check-in yet" };
@@ -109,14 +125,15 @@ function List() {
       {board.length === 0 ? <p className="muted">No clients with an approved plan yet.</p> : (
         <div className="table-scroll">
           <table className="staff-table">
-            <thead><tr><th>Client</th><th>Today</th><th>Meals</th><th>Sleep</th><th>Medicines</th><th>Walking</th><th>Last message</th><th>Open alerts</th></tr></thead>
+            <thead><tr><th>Client</th><th>Today</th><th>{"Today's list"}</th><th>Meals</th><th>Sleep</th><th>Medicines</th><th>Walking</th><th>Last message</th><th>Open alerts</th></tr></thead>
             <tbody>{board.map((b) => (
               <tr key={b.r.id}>
                 <td><Link href={`/staff/client?id=${b.r.id}`}>{b.r.name}</Link></td>
                 <td className="board-counts"><span className={`dot dot-${b.colour}`} aria-hidden="true" />{COLOUR_LABEL[b.colour]}</td>
+                <td className="board-list"><ListCell lists={lists} id={b.r.id} /></td>
                 <td>{b.meals || "—"}</td>
                 <td>{b.sleep ? "✓" : "—"}</td>
-                <td>{b.meds ? "✓" : "—"}</td>
+                <td>{b.meds === "missed" ? <strong className="text-danger">Missed</strong> : b.meds ? "✓" : "—"}</td>
                 <td>{b.walk ? "✓" : "—"}</td>
                 <td>{b.r.last_client_message_at ? when(b.r.last_client_message_at) : "never"}</td>
                 <td>{b.open.length ? <strong className={b.open.some((a) => a.severity === "urgent") ? "text-danger" : undefined}>{b.open.some((a) => a.severity === "urgent") ? "URGENT · " : ""}{b.open.length}</strong> : "—"}</td>
@@ -163,6 +180,27 @@ function List() {
           </table>
         </div>
       )}
+    </>
+  );
+}
+
+/** One client's list today: a short bar and "3 of 9", then what was missed, started or is still open. */
+function ListCell({ lists, id }: { lists: Record<string, BoardSummary> | null | undefined; id: string }) {
+  if (lists === undefined) return <span className="muted">Loading…</span>;
+  if (lists === null) return <span className="muted">Could not load</span>;
+  const s = lists[id];
+  if (!s) return <>—</>;
+  const ticked = s.done + s.started.length + s.missed.length > 0;
+  return (
+    <>
+      <span className="board-meter-row">
+        <span className="board-meter" aria-hidden="true"><span style={{ width: `${s.total ? Math.round((s.done / s.total) * 100) : 0}%` }} /></span>
+        {s.done} of {s.total}{s.total > 0 && s.done === s.total ? ", all done" : ""}
+      </span>
+      {s.missed.length > 0 && <strong className="board-note text-danger">Missed: {s.missed.join(", ")}</strong>}
+      {s.started.length > 0 && <span className="board-note">Started: {s.started.join(", ")}</span>}
+      {!ticked ? <span className="board-note muted">Nothing ticked yet</span>
+        : s.open.length > 0 && <span className="board-note muted">Still open: {s.open.join(", ")}</span>}
     </>
   );
 }

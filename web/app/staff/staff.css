@@ -92,3 +92,10 @@
 .board-counts { white-space: nowrap; }
 .text-danger { color: var(--red); }
 .staff .table-scroll + h1, .staff .table-scroll + .list-head, .staff .muted + h1, .staff .alert-list + h1 { margin-top: var(--s-60); }
+
+/* Today's list on the Today board: a short bar and "3 of 9", then what was missed, started or is still open */
+.board-list { min-width: 14em; }
+.board-meter-row { display: flex; align-items: center; gap: var(--s-10); font-weight: 600; white-space: nowrap; }
+.board-meter { flex: none; width: 64px; height: 6px; border-radius: var(--radius-pill); background: var(--gray-20); overflow: hidden; }
+.board-meter span { display: block; height: 100%; background: var(--green); }
+.board-note { display: block; margin-top: 2px; font-size: 14px; line-height: 1.35; }

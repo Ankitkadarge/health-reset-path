@@ -261,7 +261,7 @@ The founder asked for 4 things: a welcome the first time someone joins; each mor
 - Not tested yet: a whole day with a real client account and the real AI, and the 19:00 and 21:00 notes on a real phone.
 - Known limits:
   - Habits keep the plan's own words, which are in English even for Hindi and Kannada clients (the planner writes plans in English).
-  - The care team pages do not show the ticks yet. They are saved, so a Today-board column can come later.
+  - The care team pages do not show the ticks yet. A Today-board column is ready on the branch, not live yet (next section).
   - Only people who join from now on get the welcome. People who joined before do not.
   - New Hindi and Kannada text (welcome, list, notes, report): AI-written, add it to the native-speaker check.
 - Went live on 21 Dec, with the founder's OK, after the founder saw the pictures:
@@ -270,8 +270,27 @@ The founder asked for 4 things: a welcome the first time someone joins; each mor
 - Noticed after going live, fixed and live on 21 Dec with the founder's OK: the card where clients turn on reminders still said "around 8 in the morning, and around 7 in the evening if you haven't checked in yet". It now says: around 8 in the morning, around 7 in the evening if steps are left, and around 9 at night when the report is ready; at most 3 a day, never with health details (EN / HI / KN, in `web/lib/app-i18n.ts`). Add the new Hindi and Kannada lines to the native-speaker check.
 - Files: new `lib/saathi/checklist.ts`, `welcome.ts`, `report.ts` and their tests; changed `opener.ts`, `prompt.ts`, `saathi.ts`, `reminders.ts` (copied into `web/lib/saathi` by `npm run sync:planner`); in `web/`: `TodayCard.tsx`, `ClientHome.tsx`, `SaathiChat.tsx` (bold text in Saathi's messages), `app/[lang]/app/actions.ts`, `app.css`, `client-i18n.ts`, `start/actions.ts`, `lib/agents.ts`, `lib/saathi-inbox.ts`, the new `api/cron/report` and the evening part of `api/cron/remind`.
 
+### Today's list on the care team's Today board (21 Dec, on the branch, not live yet)
+The founder asked to see the ticks on the care team's Today board.
+- **New "Today's list" column**, for each client with an approved plan:
+  - a short bar and "2 of 9";
+  - then "Missed: Medicines" in red, "Started: Walk 20 min", and "Still open: Lunch, Dinner, …" in grey;
+  - "9 of 9, all done" when everything is ticked, and "Nothing ticked yet" before the first tick.
+- It counts with the same code as the client's own Today tab, from their newest approved plan (day 1 is the first approval), so the care team and the client always see the same number. It reads with the staff sign-in. The care team could already read the ticks, so there is no database change.
+- **Medicines column fix.** It showed ✓ for any medicine check-in today, even "I missed it". It now says "Missed" in red when the latest one today was missed.
+- If the list cannot be read, the cell says "Could not load" and the rest of the board still works.
+- Tested:
+  - 108 automatic tests pass (1 new: the board's counts and step names).
+  - Type checks, lint and a production build are clean.
+  - Screens with made-up clients (Rajendra, Meena and Arjun, all TEST) on a computer and a phone: part done with a missed medicine, all done, nothing ticked yet, loading, and could not load. No page errors.
+- Known limits:
+  - Step names on the board are in English, like the rest of the care team's pages. Habits use the plan's own words.
+  - On a phone the board scrolls sideways, like the other staff tables.
+- Files: `lib/saathi/checklist.ts` (new `boardSummary`, copied into `web/lib/saathi` by `npm run sync:planner`), `tests/checklist.test.ts`, new `web/app/staff/board-lists.ts`, `web/app/staff/SignupList.tsx`, `web/app/staff/staff.css`.
+
 ### If time runs short, cut
 - Today's list, the welcome and the day's report (live): to undo, revert commit 60b5121 and deploy. The database change can stay; the older code works with it.
+- The "Today's list" column on the care team's board (on the branch, not live): leave it out. The board works as before without it.
 - The more premium client app look and Saathi's face (live): to undo, revert commit 5523a9c (the face), then 68ba8f4, and deploy. The app works the same without them.
 - Phone reminders (live): to stop them, remove the two reminder jobs from `web/vercel.json` and deploy. The care team's "no check-in for 2 days" alert still works without them.
 - The "Add to home screen" card (the site can still be added from the browser menu).

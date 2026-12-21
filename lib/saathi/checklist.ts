@@ -154,6 +154,23 @@ export function listLines(items: DayItem[], lang: string | null | undefined, mar
   return items.map((i) => `${mark(i)} ${itemLabel(i, lang)}${i.time ? ` · ${i.time}` : ""}`);
 }
 
+/** A step's short English name for the care team. */
+function boardName(i: DayItem): string {
+  if (i.kind === "sleep") return "Sleep check-in";
+  if (i.kind === "meds") return "Medicines";
+  if (i.kind === "walk") return i.minutes ? `Walk ${i.minutes} min` : "Walk";
+  if (i.kind === "meal" && i.meal) return L.en.meal[i.meal];
+  return i.text ?? "";
+}
+
+/** Today's list for the care team's Today board: how many steps are done, and which are started, missed or still open. */
+export function boardSummary(items: DayItem[], ticks: Tick[] | null | undefined) {
+  const p = progress(items, ticks);
+  const named = (s: ItemStatus) => p.items.filter((i) => i.status === s).map(boardName);
+  return { done: p.done, total: p.total, started: named("partly"), missed: named("missed"), open: named("open") };
+}
+export type BoardSummary = ReturnType<typeof boardSummary>;
+
 /** Today's list as Saathi sees it: key, the plan's words and today's status, so the AI can tell what is done. */
 export function listForAI(items: DayItem[], ticks: Tick[] | null | undefined): string[] {
   return progress(items, ticks).items.map((i) => {
