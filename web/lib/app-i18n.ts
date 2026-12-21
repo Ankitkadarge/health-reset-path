@@ -93,7 +93,7 @@ const en: AppDict = {
   reminders: {
     label: "Reminders",
     title: "Daily reminders from Saathi",
-    text: "A short note on this phone around 8 in the morning, and around 7 in the evening if you haven't checked in yet. It never shows health details.",
+    text: "Short notes on this phone: around 8 in the morning, around 7 in the evening if steps are left, and around 9 at night when your report is ready. At most 3 a day, never with health details.",
     button: "Turn on reminders",
     notNow: "Not now",
     on: "Reminders are on for this phone.",
@@ -158,7 +158,7 @@ const hi: AppDict = {
   reminders: {
     label: "रिमाइंडर",
     title: "साथी से रोज़ के रिमाइंडर",
-    text: "इस फ़ोन पर सुबह लगभग 8 बजे एक छोटा संदेश, और अगर आपने तब तक जानकारी नहीं दी है तो शाम लगभग 7 बजे भी। इसमें सेहत की कोई जानकारी नहीं दिखती।",
+    text: "इस फ़ोन पर छोटे संदेश: सुबह लगभग 8 बजे, शाम लगभग 7 बजे अगर कुछ कदम बाकी हों, और रात लगभग 9 बजे जब आपकी रिपोर्ट तैयार हो। दिन में ज़्यादा से ज़्यादा 3, और इनमें सेहत की कोई जानकारी नहीं दिखती।",
     button: "रिमाइंडर चालू करें",
     notNow: "अभी नहीं",
     on: "इस फ़ोन पर रिमाइंडर चालू हैं।",
@@ -223,7 +223,7 @@ const kn: AppDict = {
   reminders: {
     label: "ರಿಮೈಂಡರ್‌ಗಳು",
     title: "ಸಾಥಿಯಿಂದ ದಿನದ ರಿಮೈಂಡರ್‌ಗಳು",
-    text: "ಈ ಫೋನ್‌ಗೆ ಬೆಳಿಗ್ಗೆ ಸುಮಾರು 8 ಗಂಟೆಗೆ ಒಂದು ಚಿಕ್ಕ ಸಂದೇಶ, ಮತ್ತು ನೀವು ಇನ್ನೂ ಮಾಹಿತಿ ನೀಡದಿದ್ದರೆ ಸಂಜೆ ಸುಮಾರು 7 ಗಂಟೆಗೂ. ಇದರಲ್ಲಿ ಆರೋಗ್ಯದ ಯಾವುದೇ ವಿವರ ಕಾಣುವುದಿಲ್ಲ.",
+    text: "ಈ ಫೋನ್‌ಗೆ ಚಿಕ್ಕ ಸಂದೇಶಗಳು: ಬೆಳಿಗ್ಗೆ ಸುಮಾರು 8 ಗಂಟೆಗೆ, ಹೆಜ್ಜೆಗಳು ಬಾಕಿ ಇದ್ದರೆ ಸಂಜೆ ಸುಮಾರು 7 ಗಂಟೆಗೆ, ಮತ್ತು ನಿಮ್ಮ ವರದಿ ಸಿದ್ಧವಾದಾಗ ರಾತ್ರಿ ಸುಮಾರು 9 ಗಂಟೆಗೆ. ದಿನಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ 3, ಇವುಗಳಲ್ಲಿ ಆರೋಗ್ಯದ ಯಾವುದೇ ವಿವರ ಕಾಣುವುದಿಲ್ಲ.",
     button: "ರಿಮೈಂಡರ್ ಆನ್ ಮಾಡಿ",
     notNow: "ಈಗ ಬೇಡ",
     on: "ಈ ಫೋನ್‌ನಲ್ಲಿ ರಿಮೈಂಡರ್‌ಗಳು ಆನ್ ಆಗಿವೆ.",
