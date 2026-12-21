@@ -365,6 +365,14 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Commit 22054f1. No database change.
 - Went live on 21 Dec, with the founder's OK. It was a deploy only, with no database change. It has not been tried with the real AI yet: ask Saathi a few of the map's questions as a test client and say if any reply looks wrong.
 
+### New OpenAI key for the live app (night of 21 Dec, live)
+- While sorting out the key for the reply tests, all the OpenAI keys were deleted at platform.openai.com, including the one the live app used.
+- From then until the redeploy, Saathi could not reply with the AI. At 00:28 IST three chat messages got Saathi's "having trouble" reply, and each put a review alert on the care team's board. Red-flag replies (call 112) kept working, because they are checked before the AI.
+- The founder saved a new key in Vercel (`OPENAI_API_KEY`). Production was then redeployed with the same code (main d442b7a), with the founder's OK; it was ready at 00:40 IST on 22 Dec. The home page loads.
+- Not checked yet: one chat message to Saathi with the new key.
+- **Founder to-do:** close the three alerts on the Today board once you have looked at them.
+- Lesson: before deleting an OpenAI key, check whether the live app uses it. The safe order is: make a new key, put it in Vercel, redeploy, check that Saathi answers, and only then delete the old key.
+
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
 - **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
@@ -388,8 +396,8 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - type checks and lint are clean.
 - Not tested yet: **with the real AI**. This workspace had no OpenAI key and could not reach the AI service.
   - A separate cloud environment, "health-reset-path", now exists for this project (21 Dec, with the founder's OK), so the key stays off the Default environment that every project uses. It keeps the same network and installs the project's packages when a session starts. That install step works: a fresh session (21 Dec) found the packages already installed.
-  - A key is now saved in that environment for api.openai.com (network secret "OpenAI API key"), but OpenAI rejects it: 401, invalid_api_key, checked six times over about 4 minutes on 21 Dec. The setup is right, so the saved key itself is wrong.
-  - **Founder to-do:** create a new secret key at platform.openai.com, copy it in full from the pop-up (OpenAI shows it only once), and replace the value of that network secret with just the key. Or run the tests on your own computer, with OPENAI_API_KEY in `.env.local`.
+  - On 21 Dec, the key saved there (network secret "OpenAI API key") was refused. First OpenAI rejected the value saved as invalid; later it was saved as the wrong type, without the Bearer token. Since then all the old OpenAI keys were deleted (see above).
+  - **Founder to-do:** in that environment's settings, under Network secrets, delete "OpenAI API key" and add it again. Use host api.openai.com and type token (Bearer), and paste only the new `sk-proj-` key. Or run the tests on your own computer, with OPENAI_API_KEY in `.env.local`.
 - Next: run the 10 examples with the real AI and read the replies. Then the founder's 10 real messages, with consent. Then effort medium against low.
 - Also on the branch and not live: Saathi writes its reply last, after judging the message (tip 2, commit 64c2d06).
 - Files:
