@@ -271,6 +271,21 @@
   backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid rgb(14 34 70 / .07);
 }
+/* Once you scroll, the top bar lifts off the page: a soft shadow in place of its line (no movement) */
+@supports (animation-timeline: scroll()) {
+  .lp-top {
+    animation: lp-top-lift linear both;
+    animation-timeline: scroll();
+    animation-range: 0 96px;
+  }
+}
+@keyframes lp-top-lift {
+  to {
+    background-color: rgb(255 255 255 / .9);
+    border-bottom-color: rgb(14 34 70 / .03);
+    box-shadow: 0 14px 34px -26px rgb(14 34 70 / .55);
+  }
+}
 .lp-top-in {
   display: flex;
   align-items: center;
@@ -454,6 +469,8 @@
 @property --night { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --done { syntax: "<number>"; inherits: true; initial-value: 2; }
 @property --n { syntax: "<integer>"; inherits: true; initial-value: 2; }
+@property --cloud { syntax: "<color>"; inherits: true; initial-value: rgb(255 246 238 / .85); }
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #FFF0E3; }
 
 .lp-day {
   /* 7:00, dawn */
@@ -479,7 +496,7 @@
   transition:
     --sky-a 1.4s var(--lp-ease), --sky-b 1.4s var(--lp-ease), --sun-c 1.4s var(--lp-ease),
     --stage-ink 1s var(--lp-ease), --sun 1.8s var(--lp-ease), --night 1.4s var(--lp-ease),
-    --done .9s var(--lp-ease-out), --n .9s var(--lp-ease-out);
+    --done .9s var(--lp-ease-out), --n .9s var(--lp-ease-out), --cloud 1.4s var(--lp-ease);
 }
 /* 8:30, morning */
 .lp-day:has(.lp-t1:checked) {
@@ -1068,6 +1085,159 @@
   }
 }
 
+/* ---------- Day stage, second pass: a living sky, a phone that feels like an object ---------- */
+/* The whole hero takes a faint tint of the hour, as if the room's light changed with the day. */
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  --tint: #FFF0E3;
+  transition: --tint 1.6s var(--lp-ease);
+}
+.lp-hero::before {
+  content: "";
+  position: absolute;
+  inset: -72px 0 0; /* reaches under the see-through top bar */
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(64% 86% at 76% 34%, var(--tint), rgb(255 255 255 / 0) 72%);
+}
+@media (max-width: 1039px) {
+  .lp-hero::before {
+    background: radial-gradient(130% 55% at 50% 78%, var(--tint), rgb(255 255 255 / 0) 72%);
+  }
+}
+.lp-hero:has(.lp-t1:checked) { --tint: #FFF1DD; }
+.lp-hero:has(.lp-t2:checked) { --tint: #E2F2F7; }
+.lp-hero:has(.lp-t3:checked) { --tint: #F7E2E0; }
+.lp-hero:has(.lp-t4:checked) { --tint: #E2E7F3; }
+
+/* Soft clouds by day: warm at dawn, white at midday, lit pink at dusk, gone at night. They drift slowly. */
+.lp-day:has(.lp-t1:checked) { --cloud: rgb(255 255 255 / .9); }
+.lp-day:has(.lp-t2:checked) { --cloud: rgb(255 255 255 / .95); }
+.lp-day:has(.lp-t3:checked) { --cloud: rgb(255 205 190 / .5); }
+.lp-day:has(.lp-t4:checked) { --cloud: rgb(160 175 210 / 0); }
+.lp-cloud {
+  position: absolute;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--cloud);
+  filter: blur(5px);
+}
+.lp-cloud::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  bottom: 40%;
+  width: 46%;
+  height: 170%;
+  border-radius: 50%;
+  background: inherit;
+}
+.lp-cloud-1 { left: 5%; top: 20%; width: 150px; }
+.lp-cloud-2 { right: 6%; top: 46%; width: 104px; height: 16px; }
+.lp-cloud-3 { left: 52%; top: 9%; width: 84px; height: 13px; }
+/* On phones the phone covers most of the sky, and a cloud only peeks out from behind it or the button */
+@media (max-width: 639px) {
+  .lp-cloud {
+    display: none;
+  }
+}
+.lp-sky {
+  translate: calc(var(--tx, 0) * 10px) calc(var(--ty, 0) * 6px);
+  transition: translate .8s var(--lp-ease-out);
+}
+
+/* The phone: a camera notch, light on the glass, and a gentle lean toward the mouse (PhoneTilt.tsx). */
+.lp-phone {
+  position: relative;
+  transform: perspective(1400px) rotateY(calc(var(--tx, 0) * 7deg)) rotateX(calc(var(--ty, 0) * -5deg));
+  transition: transform .6s var(--lp-ease-out);
+}
+.lp-island {
+  width: 62px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0A1424;
+}
+.lp-status {
+  padding-top: 9px;
+}
+.lp-glass {
+  position: absolute;
+  inset: 8px;
+  border-radius: 38px;
+  pointer-events: none;
+  background: linear-gradient(calc(118deg + var(--tx, 0) * 18deg), rgb(255 255 255 / 0) 36%, rgb(255 255 255 / .16) 49%, rgb(255 255 255 / 0) 62%);
+}
+.lp-side {
+  transform: translate(calc(var(--tx, 0) * -8px), calc(var(--ty, 0) * -6px));
+  transition: transform .7s var(--lp-ease-out);
+}
+/* Saathi is there: a small green dot on her photo */
+.lp-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.lp-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1FA35B;
+  box-shadow: 0 0 0 2px #fff;
+}
+/* Today's ring, small, in the chat's top bar on phones */
+.lp-mini-ring {
+  display: none;
+}
+@media (max-width: 639px) {
+  .lp-mini-ring {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    background: #FFF1E3;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .lp-mini-ring svg {
+    width: 22px;
+    height: 22px;
+    rotate: -90deg;
+  }
+  .lp-mini-ring circle {
+    fill: none;
+    stroke-width: 7;
+  }
+  .lp-mini-count {
+    counter-reset: lp-done var(--n);
+  }
+}
+/* A step ticked: the ring's card glows once (one keyframes name per moment, so it plays again each time) */
+.lp-day:has(.lp-t1:checked) .lp-ring-card { animation: lp-tick-1 1s var(--lp-ease-out) .5s; }
+.lp-day:has(.lp-t2:checked) .lp-ring-card { animation: lp-tick-2 1s var(--lp-ease-out) .5s; }
+.lp-day:has(.lp-t4:checked) .lp-ring-card { animation: lp-tick-4 1s var(--lp-ease-out) .5s; }
+@keyframes lp-tick-1 { 30% { scale: 1.035; box-shadow: 0 0 0 7px rgb(226 116 26 / .16), 0 14px 32px -14px rgb(14 34 70 / .28); } }
+@keyframes lp-tick-2 { 30% { scale: 1.035; box-shadow: 0 0 0 7px rgb(226 116 26 / .16), 0 14px 32px -14px rgb(14 34 70 / .28); } }
+@keyframes lp-tick-4 { 30% { scale: 1.035; box-shadow: 0 0 0 7px rgb(226 116 26 / .22), 0 14px 32px -14px rgb(14 34 70 / .28); } }
+/* At night the stars twinkle */
+@keyframes lp-twinkle {
+  from { opacity: .2; }
+  to { opacity: .95; }
+}
+@keyframes lp-drift {
+  from { translate: -22px 0; }
+  to { translate: 22px 0; }
+}
+
 /* ---------- Who it's for ---------- */
 .lp-who {
   padding-block: 8px clamp(56px, 7vw, 88px);
@@ -1227,10 +1397,14 @@
   gap: 36px;
 }
 @media (min-width: 1040px) {
+  /* Top-aligned, not centred: the approved plan is a little longer, and the switch must not jump under the mouse */
   .lp-approve-grid {
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     gap: clamp(40px, 5vw, 72px);
-    align-items: center;
+    align-items: start;
+  }
+  .lp-approve-copy {
+    padding-top: 28px;
   }
 }
 .lp .lp-approve-copy p {
@@ -1310,6 +1484,17 @@
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(14 34 70 / .06), 0 28px 52px -28px rgb(14 34 70 / .32);
+}
+/* On approval a soft teal light reads down the plan once, top to bottom; the stamp lands as it reaches the end */
+.lp-doc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(rgb(11 114 119 / 0), rgb(11 114 119 / .07) 62%, rgb(11 114 119 / .2) 97%, rgb(11 114 119 / 0)) no-repeat;
+  background-size: 100% 200px;
+  background-position: 0 -200px;
 }
 .lp-doc-head {
   display: flex;
@@ -1394,11 +1579,13 @@
 }
 .lp-was {
   display: block;
+  text-decoration-color: transparent;
+  transition: color .3s, text-decoration-color .3s;
 }
 .lp-now {
   display: none;
   font-weight: 600;
-  background: linear-gradient(transparent 58%, #CBEBE6 58%);
+  background: linear-gradient(transparent 58%, #CBEBE6 58%) no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1449,7 +1636,7 @@
   color: var(--lp-ink-3);
   visibility: hidden;
   opacity: 0;
-  transition: opacity .4s .3s, visibility .4s .3s;
+  transition: opacity .25s, visibility .25s;
 }
 .lp-stamp {
   grid-area: 1 / 2;
@@ -1542,19 +1729,24 @@
   opacity: 0;
   transition: opacity .3s;
 }
-/* Approved: the clinician's change, the ticked notes, the stamp and "sent" */
+/* Approved: the clinician's change, the ticked notes, the stamp and "sent". In order, as a clinician would:
+   read down the plan (the light, .9s), cross out and highlight the change, tick each note, stamp it, send it. */
+.lp-approve-grid:has(.lp-p1:checked) .lp-doc::after {
+  animation: lp-review .9s var(--lp-ease) both;
+}
 .lp-approve-grid:has(.lp-p1:checked) .lp-was {
   color: var(--lp-ink-3);
   text-decoration: line-through;
   text-decoration-color: rgb(207 75 0 / .75);
+  transition-delay: .3s;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-now {
   display: inline;
-  animation: lp-fade .5s var(--lp-ease-out) both;
+  animation: lp-fade .4s var(--lp-ease-out) .3s both, lp-mark .7s var(--lp-ease-out) .45s both;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-edit {
   display: block;
-  animation: lp-fade .5s var(--lp-ease-out) both;
+  animation: lp-fade .5s var(--lp-ease-out) .5s both;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-doc-draft {
   opacity: 0;
@@ -1565,7 +1757,7 @@
   opacity: 1;
   visibility: visible;
   translate: none;
-  transition-delay: .55s;
+  transition-delay: 1.15s;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-doc-pending {
   opacity: 0;
@@ -1574,12 +1766,13 @@
 .lp-approve-grid:has(.lp-p1:checked) .lp-doc-foot {
   opacity: 1;
   visibility: visible;
+  transition: opacity .4s .95s, visibility .4s .95s;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-stamp {
   visibility: visible;
   opacity: 1;
   scale: 1;
-  transition-delay: .2s;
+  transition-delay: .8s;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-notes {
   background: #F0F9F7;
@@ -1602,11 +1795,11 @@
   opacity: 1;
 }
 .lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(2) .lp-note-mark,
-.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(2) .lp-note-mark .icon { transition-delay: .12s; }
-.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(3) .lp-note-mark,
-.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(3) .lp-note-mark .icon { transition-delay: .24s; }
-.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(4) .lp-note-mark,
-.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(4) .lp-note-mark .icon { transition-delay: .36s; }
+/* the notes tick one by one while the light reads down the plan, just before the stamp */
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(1) :is(.lp-note-mark, .lp-note-mark .icon) { transition-delay: .3s; }
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(2) :is(.lp-note-mark, .lp-note-mark .icon) { transition-delay: .45s; }
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(3) :is(.lp-note-mark, .lp-note-mark .icon) { transition-delay: .6s; }
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(4) :is(.lp-note-mark, .lp-note-mark .icon) { transition-delay: .75s; }
 
 /* ---------- Why daily support matters ---------- */
 .lp-why-grid {
@@ -1955,9 +2148,44 @@
 }
 
 /* ---------- Safety promises, and what happens with a warning sign ---------- */
+/* A quiet night sky: two tiles of small stars (different sizes, so the repeat never lines up), a cool light
+   from the top left and the first warmth of morning low on the right, where the next section's sun will rise. */
 .lp-safety {
-  background: var(--lp-night);
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 60% at 92% 112%, rgb(255 180 118 / .16), rgb(255 180 118 / 0) 70%),
+    radial-gradient(60% 70% at 4% -12%, rgb(47 95 168 / .4), rgb(47 95 168 / 0) 70%),
+    var(--lp-night);
   color: #fff;
+}
+.lp-safety::before,
+.lp-safety::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.lp-safety::before {
+  background-image:
+    radial-gradient(1.3px 1.3px at 24px 38px, #fff 55%, transparent),
+    radial-gradient(1px 1px at 140px 92px, #fff 55%, transparent),
+    radial-gradient(1.5px 1.5px at 262px 24px, #fff 55%, transparent),
+    radial-gradient(1px 1px at 318px 176px, #fff 55%, transparent),
+    radial-gradient(1.2px 1.2px at 92px 214px, #fff 55%, transparent),
+    radial-gradient(1px 1px at 206px 262px, #fff 55%, transparent);
+  background-size: 380px 290px;
+  opacity: .45;
+}
+.lp-safety::after {
+  background-image:
+    radial-gradient(1.8px 1.8px at 60px 140px, #FFE3C7 55%, transparent),
+    radial-gradient(1.2px 1.2px at 300px 60px, #fff 55%, transparent),
+    radial-gradient(1.5px 1.5px at 440px 262px, #fff 55%, transparent),
+    radial-gradient(1px 1px at 180px 330px, #fff 55%, transparent);
+  background-size: 530px 370px;
+  opacity: .4;
 }
 .lp-safety-grid {
   display: grid;
@@ -2097,6 +2325,7 @@
   color: var(--lp-teal);
 }
 .lp-seg {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
@@ -2107,8 +2336,28 @@
   border-radius: 22px;
   background: var(--lp-porcelain);
 }
+/* The chosen length sits on a white pill that slides across (3 columns, 4px gaps, 5px padding) */
+.lp-seg::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 18px) / 3);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .1), 0 10px 22px -12px rgb(14 34 70 / .35);
+  transition: translate .55s var(--lp-ease-out);
+}
+.lp-seg:has(.lp-m6:checked)::before {
+  translate: calc(100% + 4px) 0;
+}
+.lp-seg:has(.lp-m12:checked)::before {
+  translate: calc(200% + 8px) 0;
+}
 .lp-seg label {
   position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -2141,11 +2390,10 @@
   color: var(--lp-act);
 }
 .lp-seg label:hover {
-  background: rgb(255 255 255 / .6);
+  background: rgb(255 255 255 / .55);
 }
 .lp-seg label:has(input:checked) {
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(14 34 70 / .1), 0 10px 22px -12px rgb(14 34 70 / .35);
+  background: none;
 }
 .lp-seg label:has(input:focus-visible) {
   outline: 3px solid var(--lp-cobalt);
@@ -2235,7 +2483,22 @@
   height: 340px;
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(circle, #FFC27A 0 34%, #FF9A4A 35% 49%, rgb(255 154 74 / .22) 50%, transparent 70%);
+  background: radial-gradient(circle, #FFD08E 0 30%, #FFB062 31%, #FF9446 49%, rgb(255 148 70 / .24) 50%, transparent 70%);
+}
+/* the warm light around it */
+.lp-sunrise::after {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 166 96 / .3), rgb(255 166 96 / .1) 40%, rgb(255 166 96 / 0) 64%);
+}
+@media (min-width: 900px) {
+  .lp-sunrise {
+    bottom: -190px;
+    width: 430px;
+    height: 430px;
+  }
 }
 @media (max-width: 899px) {
   .lp-closing .lp-arc,
@@ -2386,6 +2649,42 @@
 @keyframes lp-sun-up {
   from { translate: -50% 60px; }
 }
+@keyframes lp-draw-y {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+@keyframes lp-draw-x {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@keyframes lp-node-on {
+  from { box-shadow: inset 0 0 0 2px var(--lp-ink), 0 0 0 0 rgb(226 116 26 / 0); }
+  45% { scale: 1.12; }
+  to { box-shadow: inset 0 0 0 2px var(--lp-ink), 0 0 0 7px rgb(226 116 26 / .22); }
+}
+@keyframes lp-spin {
+  from { rotate: -320deg; }
+}
+@keyframes lp-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes lp-twinkle-soft {
+  from { opacity: .15; }
+  to { opacity: .6; }
+}
+@keyframes lp-breathe {
+  from { scale: .94; opacity: .8; }
+  to { scale: 1.06; opacity: 1; }
+}
+@keyframes lp-review {
+  from { background-position: 0 -200px; }
+  to { background-position: 0 calc(100% + 200px); }
+}
+@keyframes lp-mark {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* The page's one entrance: the headline is there at once (it is what people read first, and the page's
@@ -2399,6 +2698,14 @@
   .lp-hero .lp-day {
     animation: lp-stage-in 1s var(--lp-ease-out) .12s both;
   }
+  .lp-cloud-1 { animation: lp-drift 26s ease-in-out infinite alternate; }
+  .lp-cloud-2 { animation: lp-drift 34s ease-in-out -9s infinite alternate-reverse; }
+  .lp-cloud-3 { animation: lp-drift 40s ease-in-out -20s infinite alternate; }
+  .lp-day:has(.lp-t4:checked) .lp-stars i { animation: lp-twinkle 2.6s ease-in-out infinite alternate; }
+  .lp-day:has(.lp-t4:checked) .lp-stars i:nth-child(3n) { animation-delay: -.9s; animation-duration: 3.4s; }
+  .lp-day:has(.lp-t4:checked) .lp-stars i:nth-child(2n) { animation-delay: -1.7s; }
+  .lp-safety::after { animation: lp-twinkle-soft 3.2s ease-in-out infinite alternate; }
+  .lp-sunrise::after { animation: lp-breathe 5s ease-in-out infinite alternate; }
   /* Tied to scrolling where the browser can: the dots fill in, the sun rises */
   @supports (animation-timeline: view()) {
     .lp-dots :is(.lp-dot-d, .lp-dot-p) {
@@ -2410,6 +2717,63 @@
       animation: lp-sun-up linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 50%;
+    }
+    /* How it works: an orange line draws along the path as you scroll, and each step lights up as the line
+       reaches it. On phones the line runs down: its tip stays 60% of the way down the screen. On wider screens
+       it runs across, drawn over 40% of a screen of scrolling, then the loop under steps 3 and 4 is drawn. */
+    .lp-how {
+      timeline-scope: --lp-path;
+    }
+    .lp-path {
+      view-timeline: --lp-path block;
+    }
+    .lp-path::after {
+      content: "";
+      position: absolute;
+      left: 23px;
+      top: 24px;
+      bottom: 24px;
+      width: 2px;
+      background: var(--lp-orange);
+      transform-origin: 50% 0;
+      animation: lp-draw-y linear both;
+      animation-timeline: --lp-path;
+      animation-range: entry-crossing 40vh entry-crossing calc(100% + 40vh);
+    }
+    .lp-node {
+      animation: lp-node-on linear both;
+      animation-timeline: view();
+      animation-range: entry-crossing 40vh entry-crossing calc(40vh + 80px);
+    }
+    .lp-loop .icon {
+      animation: lp-spin linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 50%;
+    }
+    @media (min-width: 900px) {
+      .lp-path::after {
+        left: 24px;
+        right: calc(25% - 33px);
+        top: 23px;
+        bottom: auto;
+        width: auto;
+        height: 2px;
+        transform-origin: 0 50%;
+        animation-name: lp-draw-x;
+        animation-range: entry-crossing 10vh entry-crossing 50vh;
+      }
+      .lp-step:nth-child(2) { --k: 1; }
+      .lp-step:nth-child(3) { --k: 2; }
+      .lp-step:nth-child(4) { --k: 3; }
+      .lp-node {
+        animation-timeline: --lp-path;
+        animation-range: entry-crossing calc(8vh + var(--k, 0) * 13.3vh) entry-crossing calc(13vh + var(--k, 0) * 13.3vh);
+      }
+      .lp .lp-loop {
+        animation: lp-wipe linear both;
+        animation-timeline: --lp-path;
+        animation-range: entry-crossing 46vh entry-crossing 60vh;
+      }
     }
   }
 }
