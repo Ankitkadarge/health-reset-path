@@ -123,8 +123,10 @@ function turnOn() {
     if ((await save(sub)) !== "ok") { await sub.unsubscribe().catch(() => false); throw new Error("not saved"); }
     write(OWNER, s.user.id);
     // A test note, so they see it work. If the push service won't take it, say so now, not silence at 8 tomorrow.
-    const test = await remindersConfirmAction(s.access_token, sub.endpoint).catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false }));
-    if (!test) return; // an older version of the app: reloading. The reminders are saved already; only the test note is skipped.
+    // An older version of the app reloads without "Please try again": the reminders are saved already, only the test
+    // note is skipped, and the reloaded page shows them as on.
+    const test = await remindersConfirmAction(s.access_token, sub.endpoint).catch((err: unknown) => (reloadIfOutOfDate(err, false) ? null : { ok: false }));
+    if (!test) return;
     if (!test.ok) { await stop(sub); forget(OWNER); throw new Error("test note failed"); }
     set({ busy: false, status: "on", canAsk: false });
   })().catch(() => set({ busy: false, failed: true, status: permission() === "denied" ? "blocked" : "off", canAsk: permission() === "default" }));
@@ -179,7 +181,8 @@ export function RemindersCard({ t, ok }: { t: AppDict["reminders"]; ok: string }
     );
   }
   return (
-    <section className="card install-card reminders-card" aria-labelledby="reminders-title">
+    // data-unsent: a reload for an app update waits while reminders are being turned on or off.
+    <section className="card install-card reminders-card" aria-labelledby="reminders-title" data-unsent={s.busy ? "reminders" : undefined}>
       {bell}
       <div>
         <h2 id="reminders-title">{t.title}</h2>
@@ -199,7 +202,7 @@ export function RemindersSetting({ t }: { t: AppDict["reminders"] }) {
   if (!PUBLIC_KEY || s.status === "checking") return null;
   const say = { unsupported: t.unsupported, "ios-first": t.iosFirst, blocked: t.blocked, off: t.off, on: t.on }[s.status];
   return (
-    <div className="reminders-setting">
+    <div className="reminders-setting" data-unsent={s.busy ? "reminders" : undefined}>
       <h3>{t.label}</h3>
       <p role="status">{say}</p>
       {s.failed && <p className="reminders-failed" role="alert">{t.failed}</p>}

@@ -169,7 +169,9 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       if (file && !r.updated) {
         const path = `${r.signup_id}/report.${REPORT_TYPES[file.type]}`;
         const up = await sb.storage.from("reports").upload(path, file, { contentType: file.type, upsert: false });
-        uploadFailed = !!up.error || !(await confirmReport(r.signup_id, path)).ok;
+        // The answers are in, so this never reloads the page, even for an app update: sending again would not attach
+        // the report (an update skips it). It says the report did not upload, so it can be shown to the care team later.
+        uploadFailed = !!up.error || !(await confirmReport(r.signup_id, path).catch(() => ({ ok: false }))).ok;
       }
       localStorage.removeItem(STORE);
       setDone({ updated: r.updated, uploadFailed });
@@ -213,8 +215,10 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       {err(k)}
     </div>
   );
+  // data-kept on each answer: the answers are kept in this browser as they are given, so a reload for an app update
+  // loses none of them (lib/app-update.ts).
   const radios = (k: EnrolField, label: string, options: readonly string[], names: Record<string, string>, row = false) => (
-    <fieldset className="field">
+    <fieldset className="field" data-kept="">
       <legend>{label}</legend>
       <div className={`choices${row ? " choices-row" : ""}`}>
         {options.map((o) => (
@@ -258,7 +262,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
               return <li key={p}><Icon name={CONSENT_ICONS[i] ?? "check"} /><span>{head && <><strong>{head}</strong> </>}{rest}</span></li>;
             })}
           </ul>
-          <div className="field">
+          <div className="field" data-kept="">
             <label className="consent">
               <input type="checkbox" checked={a.consent === true} onChange={(e) => set("consent", e.target.checked)} aria-invalid={!!errs.consent || undefined} />
               <span>{t.consentCheck}</span>
@@ -282,7 +286,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
           {input("age", t.age, { inputMode: "numeric", short: true, max: 3 })}
           {radios("sex", t.sex, SEXES, t.sexes, true)}
           {radios("language", t.language, LANGS, LANG_NAMES, true)}
-          <fieldset className="field">
+          <fieldset className="field" data-kept="">
             <legend>{t.programme}</legend>
             <div className="programme-picks">
               {MONTHS.map((m) => (
@@ -297,7 +301,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
         </>)}
 
         {step === "health" && (<>
-          <fieldset className="field">
+          <fieldset className="field" data-kept="">
             <legend>{t.conditions}</legend>
             <div className="choices">
               {CONDITIONS.map((c) => (

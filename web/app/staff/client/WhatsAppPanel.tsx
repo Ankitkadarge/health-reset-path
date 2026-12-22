@@ -3,9 +3,9 @@
 // (The WhatsApp welcome is only offered when WhatsApp is connected; the web app gets its welcome from the database.)
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import { when, type Signup } from "@/lib/staff-types";
+import { RELOAD_BY_HAND, when, type Signup } from "@/lib/staff-types";
 import { sendWelcomeAction } from "../actions";
-import { reloadIfOutOfDate } from "@/lib/app-update";
+import { reloadIfSafe } from "@/lib/app-update";
 
 type Msg = { id: number; direction: "in" | "out"; body: string; kind: string | null; created_at: string };
 type Checkin = { id: number; type: string; raw_message: string | null; had_photo: boolean; on_plan: string; notes: string | null; barrier: string | null; barrier_detail: string | null; created_at: string };
@@ -43,8 +43,11 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
   async function welcome() {
     setBusy(true); setNote("");
     const { data } = await supabaseBrowser().auth.getSession();
-    const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id)
-      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "The welcome did not send. Reload this page and try again." }));
+    const r = await sendWelcomeAction(data.session?.access_token ?? "", signup.id).catch((err: unknown) => {
+      const update = reloadIfSafe(err, "welcome");
+      return update === "reloading" ? null
+        : { ok: false as const, error: update === "by-hand" ? RELOAD_BY_HAND : "The welcome did not send. Reload this page and try again." };
+    });
     if (!r) return; // this page is an older version of the app: reloading
     setBusy(false);
     setNote(r.ok ? r.note : r.error);
@@ -77,7 +80,7 @@ export function WhatsAppPanel({ signup, hasApproved, onChange }: { signup: Signu
           {signup.welcome_status === "failed" && signup.welcome_error && <span className="muted"> ({signup.welcome_error})</span>}
         </span>
         {hasApproved && signup.status !== "opted_out" && (
-          <button className="button button-secondary" disabled={busy} onClick={welcome}>
+          <button className="button button-secondary" disabled={busy} onClick={welcome} data-unsent={busy ? "welcome" : undefined}>
             {busy ? "Sending…" : signup.welcome_status === "sent" ? "Send welcome again" : "Send welcome on WhatsApp"}
           </button>
         )}

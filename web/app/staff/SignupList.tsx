@@ -145,7 +145,8 @@ function List() {
 
       <div className="list-head">
         <h1>Sign-ups</h1>
-        <label className="inline-field">
+        {/* data-kept: only a filter, so a reload for an app update loses nothing that matters. */}
+        <label className="inline-field" data-kept="">
           Show{" "}
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All ({rows.length})</option>

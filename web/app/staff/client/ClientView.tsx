@@ -6,10 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { DICTS } from "@/lib/i18n";
-import { REVIEW_STATUS_LABEL, STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Me, type Plan, type Review, type Signup } from "@/lib/staff-types";
+import { RELOAD_BY_HAND, REVIEW_STATUS_LABEL, STATUS_LABEL, STATUSES, TRIGGER_LABEL, when, type Me, type Plan, type Review, type Signup } from "@/lib/staff-types";
 import { StaffShell } from "../StaffShell";
 import { draftPlanAction, runReviewAction } from "../actions";
-import { reloadIfOutOfDate } from "@/lib/app-update";
+import { reloadIfSafe, startSave } from "@/lib/app-update";
 import { PlanView } from "./PlanView";
 import { AccountLink } from "./AccountLink";
 import { WhatsAppPanel } from "./WhatsAppPanel";
@@ -105,7 +105,8 @@ function Details({ signup: s, onChange }: { signup: Signup; onChange: () => void
         <dd>{s.report_path ? <button className="link-button" onClick={openReport}>Open report</button> : "None uploaded"}</dd>
       </dl>
       <div className="row">
-        <label className="inline-field">
+        {/* data-kept: a new status is saved at once, so a reload for an app update loses nothing here. */}
+        <label className="inline-field" data-kept="">
           Status{" "}
           <select value={s.status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABEL[st]}</option>)}
@@ -204,8 +205,9 @@ function Intake({ signup, profile, onSaved }: { signup: Signup; profile: Record<
   const [msg, setMsg] = useState("");
   const [saving, setSaving] = useState(false);
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const saved = startSave(e.currentTarget); // once saved, these changes no longer stop a reload for an app update
     setSaving(true);
     const sb = supabaseBrowser();
     const { data: who } = await sb.rpc("whoami");
@@ -219,14 +221,14 @@ function Intake({ signup, profile, onSaved }: { signup: Signup; profile: Record<
       await sb.from("signups").update({ status: "in_intake" }).eq("id", signup.id);
     setSaving(false);
     setMsg(error ? error.message : "Intake saved.");
-    if (!error) onSaved();
+    if (!error) { saved(); onSaved(); }
   }
 
   return (
     <section className="staff-card">
       <h2>Full intake</h2>
       <p className="muted">Fill this in during the call with the client. The planner uses only what is here.</p>
-      <form onSubmit={save}>
+      <form onSubmit={save} data-unsent={saving ? "intake" : undefined}>
         {SECTIONS.map((sec) => (
           <fieldset key={sec.title} className="intake-section">
             <legend>{sec.title}</legend>
@@ -279,9 +281,10 @@ function Plans({ signup, hasIntake, plans, reviews, me, session, onChange }: {
         const res = await draftPlanAction(data.session?.access_token ?? session.access_token, signup.id);
         if (!res.ok) setMsg(res.error);
       } catch (err) {
-        if (reloadIfOutOfDate(err)) return; // this page is an older version of the app: reloading
-        // Usually the draft ran out of time.
-        setMsg("The draft did not finish. Reload this page (Ctrl+F5) and try again. If it happens again, tell the developer.");
+        const update = reloadIfSafe(err, "draft");
+        if (update === "reloading") return; // this page is an older version of the app: reloading
+        // Otherwise usually the draft ran out of time.
+        setMsg(update === "by-hand" ? RELOAD_BY_HAND : "The draft did not finish. Reload this page (Ctrl+F5) and try again. If it happens again, tell the developer.");
       }
       onChange();
     });
@@ -291,7 +294,8 @@ function Plans({ signup, hasIntake, plans, reviews, me, session, onChange }: {
     <section className="staff-card">
       <h2>Plans</h2>
       <p className="muted">The AI drafts. A clinician with a registration number approves or rejects. Nothing reaches the client before approval.</p>
-      <div className="row">
+      {/* data-unsent: a reload for an app update would cut off a draft that is running (and a second one could start). */}
+      <div className="row" data-unsent={pending ? "draft" : undefined}>
         <button className="button button-primary" onClick={draft} disabled={pending || !hasIntake || openDraft}>
           {pending ? "Drafting… (1 to 3 minutes)" : plans.length ? "Draft a new version" : "Draft a plan with AI"}
         </button>
@@ -386,8 +390,9 @@ function Reviews({ signup, reviews, plans, session, onChange }: { signup: Signup
         const r = await runReviewAction(data.session?.access_token ?? session.access_token, signup.id);
         setMsg(r.ok ? (r.status === "drafted" ? "Done: an adjusted plan is waiting below for a clinician." : r.status === "no_change" ? "Done: no change recommended. See the review below." : "The review failed. See the error below.") : r.error);
       } catch (err) {
-        if (reloadIfOutOfDate(err)) return; // this page is an older version of the app: reloading
-        setMsg("The review did not finish. Reload this page and try again.");
+        const update = reloadIfSafe(err, "review");
+        if (update === "reloading") return; // this page is an older version of the app: reloading
+        setMsg(update === "by-hand" ? RELOAD_BY_HAND : "The review did not finish. Reload this page and try again.");
       }
       onChange();
     });
@@ -398,7 +403,7 @@ function Reviews({ signup, reviews, plans, session, onChange }: { signup: Signup
       <h2>Progress reviews</h2>
       <p className="muted">Automatic on programme day 7, 15 and 30, then monthly; also when check-ins show the plan is hard to follow, or when the client asks.
         The AI looks for root causes in the check-ins and drafts an adjusted plan when needed. Every adjusted plan waits for a clinician below.</p>
-      <div className="row">
+      <div className="row" data-unsent={pending ? "review" : undefined}>
         <button className="button button-secondary" onClick={runNow} disabled={pending || !hasApproved || draftWaiting}>
           {pending ? "Reviewing… (about a minute)" : "Run a progress review now"}
         </button>
