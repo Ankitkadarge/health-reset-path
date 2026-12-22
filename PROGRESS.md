@@ -154,7 +154,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
-8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): swipe the home-screen app away and open it again; leave it for 2 minutes; open it again for 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below.
+8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking.
 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
@@ -523,9 +523,15 @@ All six are fixed.
   - the log line works: a test call shows "Update check (computer or other, browser, after: woke): up to date";
   - no server errors.
 - **Phone test (founder, next; no second deploy needed):**
-  1. Close the app fully once (swipe it away in the app switcher) and open it again. This loads the new version, with the clock.
-  2. Go to the home screen (or lock the phone) for 2 minutes, then open the app again and leave it open for 10 seconds.
-  3. The log should then show a line like "Update check (iPhone, home-screen app, after: woke): up to date" ("after: shown" is fine too). That proves the check now runs on the iPhone; at the next real update it will reload. Vercel keeps these logs for only an hour on this plan, so look soon after.
+  1. Open the app from the home screen, without swiping it away first, and leave it on screen for 10 seconds.
+  2. Lock the phone with the side button for 2 minutes. Locking keeps the app paused. Switching to other apps can make the iPhone close it, and a fresh start says nothing about the check.
+  3. Unlock and leave the app on screen for 10 seconds. The log should then show a line like "Update check (iPhone, home-screen app, after: woke): up to date" ("after: shown" is fine too). That proves the check now runs on the iPhone; at the next real update it will reload. Vercel keeps these logs for only an hour on this plan, so look soon after.
+- **First try (22 Dec, about 11 pm IST): no answer yet.**
+  - The app was opened five times between 10:59 and 11:02 pm. The first three were before the deploy finished, so they loaded the old version; the fourth (11:00 pm) loaded the new one.
+  - The fifth (11:02 pm) came after about 2.5 minutes away, and the app started afresh instead of waking: it was swiped away, or the iPhone closed it in the background.
+  - A fresh start loads the newest version, so the app was up to date each time. But the case the fix is for (an app paused and woken) did not come up, and the log has no "Update check" line from the iPhone.
+  - Also checked: the reminders' service worker doesn't handle page requests, and the app loads its data only when the page starts. So all five were fresh starts.
+  - The steps above were changed after this try: lock the phone, rather than swipe the app away or switch apps.
 - One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
 - Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
