@@ -154,6 +154,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
+8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): swipe the home-screen app away and open it again; leave it for 2 minutes; open it again for 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below.
 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
@@ -496,7 +497,7 @@ All six are fixed.
 - At 10:15 pm the app started afresh: the iPhone had closed it in the background after some hours, and a fresh start loads the newest version. So that phone is up to date now, but this was not the update check working.
 - Nothing was lost. An old page's sends still work after a normal deploy, which keeps the codes pages use to reach the server.
 
-### Auto reload on iPhones: the app notices it woke up (22 Dec, on the branch, not live)
+### Auto reload on iPhones: the app notices it woke up (22 Dec, live)
 - **What changes:**
   - A small clock in the page ticks every 5 seconds. A phone freezes an app it leaves; when the app comes back, the clock runs again, late by as long as the app was away. More than 20 seconds late means the app has just come back, so the page asks which version is live, the same as after a "back on screen" event. The events still work too.
   - It doesn't reload if the person has just started typing (tapped into a box or typed in the last 10 seconds), because the keyboard would close under their fingers. It waits until the next time the app comes back. A cursor left in a box from before doesn't count, so it can't hold updates back for good. Nothing typed is lost either way.
@@ -511,13 +512,22 @@ All six are fixed.
     - the log lines are right, including for an iPhone home-screen app, and odd values a page sends are left out of the log.
   - The earlier browser tests still pass on the new builds: the client app 20 of 20, sign-up 8 of 8 and the review fixes 33 of 33.
   - 174 tests pass; type checks and lint are clean.
-  - Not tested yet: a real iPhone.
-- **Phone test once it is live (no second deploy needed):**
+  - Not tested yet: a real iPhone (the phone test below).
+- Went live on 22 Dec at about 11 pm IST, with the founder's OK: a deploy only, with no database change (main 4a618cc; the same change is 4d49691 on the branch).
+  - Before the push, the change was put on top of the live code and checked there: 156 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
+  - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 20 seconds), so pages already open keep working.
+- Checked on the live site after the deploy:
+  - the new deploy serves both addresses;
+  - `/api/version` went from 4302063ca2b5 to 88d754541f0d; it is answered on each request and never cached;
+  - the code phones download has the clock and the 10-second typing rule;
+  - the log line works: a test call shows "Update check (computer or other, browser, after: woke): up to date";
+  - no server errors.
+- **Phone test (founder, next; no second deploy needed):**
   1. Close the app fully once (swipe it away in the app switcher) and open it again. This loads the new version, with the clock.
   2. Go to the home screen (or lock the phone) for 2 minutes, then open the app again and leave it open for 10 seconds.
-  3. The log should then show a line like "Update check (iPhone, home-screen app, after: woke): up to date" ("after: shown" is fine too). That proves the check now runs on the iPhone; at the next real update it will reload.
-- One thing to know: pages opened before this goes live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
-- Code: commit 4d49691 on the branch. Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
+  3. The log should then show a line like "Update check (iPhone, home-screen app, after: woke): up to date" ("after: shown" is fine too). That proves the check now runs on the iPhone; at the next real update it will reload. Vercel keeps these logs for only an hour on this plan, so look soon after.
+- One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
+- Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -552,7 +562,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
-- The iPhone wake-up check for the auto reload (on the branch, not live): leave it off. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
+- The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
