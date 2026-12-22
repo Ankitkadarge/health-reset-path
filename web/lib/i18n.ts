@@ -46,7 +46,6 @@ export const SOURCES: Record<SourceKey, { cite: string; href?: string }> = {
   },
 };
 
-type Bubble = { from: "saathi" | "me"; text: string };
 type Titled = { title: string; body: string };
 // `value` is the big number sighted readers see; `text` says the same in a full sentence
 // (screen readers read only the sentence).
@@ -61,7 +60,7 @@ export type Dict = {
   login: string;
   sourceLabel: string;
   // lead: who it is for. points: what happens, one sentence each (each gets an icon).
-  hero: { title: string; lead: string; points: [string, string]; login: string; noApp: string; chatLabel: string; chat: Bubble[] };
+  hero: { title: string; lead: string; points: [string, string]; login: string; noApp: string };
   mets: {
     title: string;
     intro: string[];
@@ -76,8 +75,6 @@ export type Dict = {
     plusLabel: string;
     plus: string[];
     note: string;
-    indiaTitle: string;
-    india: Figure[];
   };
   steps: { title: string; items: Titled[]; loop: string }; // loop: label on the box around steps 3 and 4
   why: {
@@ -154,13 +151,6 @@ const en: Dict = {
     ],
     login: "Already a member? Log in",
     noApp: "Nothing to install. It opens in your phone's browser.",
-    chatLabel: "An example conversation with Saathi",
-    chat: [
-      { from: "saathi", text: "Good morning, Ramesh ji! Yesterday's plan had a 15-minute walk after lunch. Did you manage it?" },
-      { from: "me", text: "No, the shop was too busy." },
-      { from: "saathi", text: "That happens. Would two 5-minute walks inside the market work better? I'll share this with your care team." },
-      { from: "me", text: "Yes, I can do that 👍" },
-    ],
   },
   mets: {
     title: "What is metabolic syndrome?",
@@ -187,11 +177,6 @@ const en: Dict = {
       "Fasting blood sugar (glucose) 100 mg/dL or more",
     ],
     note: "This is for discussion with your doctor. It is not a diagnosis.",
-    indiaTitle: "In India",
-    india: [
-      { value: "101 million", text: "An estimated 101 million Indians have diabetes." },
-      { value: "136 million", text: "An estimated 136 million Indians have prediabetes." },
-    ],
   },
   steps: {
     title: "How it works",
@@ -306,7 +291,6 @@ const en: Dict = {
       "Daily check-ins with Saathi in Hindi, English or Kannada",
       "Progress reviews on day 7, 15 and 30, then every month, with plan changes when something isn't working",
       "A care team that steps in when you need a person",
-      "Reminders to repeat your blood tests with your doctor",
     ],
   },
   safety: {
@@ -374,13 +358,6 @@ const hi: Dict = {
     ],
     login: "पहले से जुड़े हैं? लॉग इन करें",
     noApp: "कुछ भी इंस्टॉल करने की ज़रूरत नहीं। यह आपके फ़ोन के ब्राउज़र में ही खुलता है।",
-    chatLabel: "साथी के साथ बातचीत का एक उदाहरण",
-    chat: [
-      { from: "saathi", text: "नमस्ते रमेश जी! कल की योजना में दोपहर के खाने के बाद 15 मिनट टहलना था। क्या हो पाया?" },
-      { from: "me", text: "नहीं, दुकान पर बहुत भीड़ थी।" },
-      { from: "saathi", text: "कोई बात नहीं, ऐसा हो जाता है। क्या बाज़ार में ही दो बार 5-5 मिनट टहलना ठीक रहेगा? मैं यह बात आपकी केयर टीम को भी बता दूँगी।" },
-      { from: "me", text: "हाँ, यह हो जाएगा 👍" },
-    ],
   },
   mets: {
     title: "मेटाबॉलिक सिंड्रोम क्या है?",
@@ -407,11 +384,6 @@ const hi: Dict = {
       "खाली पेट शुगर (फ़ास्टिंग ग्लूकोज़) 100 mg/dL या ज़्यादा",
     ],
     note: "यह जानकारी अपने डॉक्टर से बात करने के लिए है। यह कोई डायग्नोसिस (बीमारी की पक्की पहचान) नहीं है।",
-    indiaTitle: "भारत में",
-    india: [
-      { value: "10.1 करोड़", text: "अनुमान है कि भारत में 10.1 करोड़ (101 मिलियन) लोगों को डायबिटीज़ है।" },
-      { value: "13.6 करोड़", text: "और 13.6 करोड़ (136 मिलियन) लोगों को प्री-डायबिटीज़ है।" },
-    ],
   },
   steps: {
     title: "यह कैसे काम करता है",
@@ -526,7 +498,6 @@ const hi: Dict = {
       "हिन्दी, अंग्रेज़ी या कन्नड़ में साथी के साथ रोज़ बातचीत",
       "7वें, 15वें और 30वें दिन, फिर हर महीने प्रगति की जाँच, और कुछ काम न करे तो योजना में बदलाव",
       "केयर टीम, जो ज़रूरत पड़ने पर ख़ुद बात करती है",
-      "अपने डॉक्टर से ब्लड टेस्ट दोबारा कराने की याद",
     ],
   },
   safety: {
@@ -594,13 +565,6 @@ const kn: Dict = {
     ],
     login: "ಈಗಾಗಲೇ ಸೇರಿದ್ದೀರಾ? ಲಾಗ್ ಇನ್ ಮಾಡಿ",
     noApp: "ಏನನ್ನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕಿಲ್ಲ. ಇದು ನಿಮ್ಮ ಫೋನ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ತೆರೆಯುತ್ತದೆ.",
-    chatLabel: "ಸಾಥಿ ಜೊತೆಗಿನ ಒಂದು ಸಂಭಾಷಣೆಯ ಉದಾಹರಣೆ",
-    chat: [
-      { from: "saathi", text: "ನಮಸ್ಕಾರ ರಮೇಶ್ ಅವರೇ! ನಿನ್ನೆಯ ಯೋಜನೆಯಲ್ಲಿ ಮಧ್ಯಾಹ್ನದ ಊಟದ ನಂತರ 15 ನಿಮಿಷ ನಡಿಗೆ ಇತ್ತು. ಮಾಡಲು ಸಾಧ್ಯವಾಯಿತೇ?" },
-      { from: "me", text: "ಇಲ್ಲ, ಅಂಗಡಿಯಲ್ಲಿ ತುಂಬಾ ಕೆಲಸ ಇತ್ತು." },
-      { from: "saathi", text: "ಪರವಾಗಿಲ್ಲ, ಹಾಗೆ ಆಗುತ್ತದೆ. ಮಾರುಕಟ್ಟೆಯ ಒಳಗೇ 5 ನಿಮಿಷದ ಎರಡು ಸಣ್ಣ ನಡಿಗೆ ಆಗಬಹುದೇ? ಇದನ್ನು ನಿಮ್ಮ ಆರೈಕೆ ತಂಡಕ್ಕೂ ತಿಳಿಸುತ್ತೇನೆ." },
-      { from: "me", text: "ಹೌದು, ಅದನ್ನು ಮಾಡಬಹುದು 👍" },
-    ],
   },
   mets: {
     title: "ಮೆಟಬಾಲಿಕ್ ಸಿಂಡ್ರೋಮ್ ಎಂದರೇನು?",
@@ -627,11 +591,6 @@ const kn: Dict = {
       "ಖಾಲಿ ಹೊಟ್ಟೆಯ ಸಕ್ಕರೆ (ಫಾಸ್ಟಿಂಗ್ ಗ್ಲೂಕೋಸ್) 100 mg/dL ಅಥವಾ ಹೆಚ್ಚು",
     ],
     note: "ಇದು ನಿಮ್ಮ ವೈದ್ಯರೊಂದಿಗೆ ಚರ್ಚಿಸಲು ಮಾತ್ರ. ಇದು ರೋಗನಿರ್ಣಯ ಅಲ್ಲ.",
-    indiaTitle: "ಭಾರತದಲ್ಲಿ",
-    india: [
-      { value: "10.1 ಕೋಟಿ", text: "ಭಾರತದಲ್ಲಿ 10.1 ಕೋಟಿ (101 ಮಿಲಿಯನ್) ಜನರಿಗೆ ಮಧುಮೇಹ ಇದೆ ಎಂದು ಅಂದಾಜಿಸಲಾಗಿದೆ." },
-      { value: "13.6 ಕೋಟಿ", text: "13.6 ಕೋಟಿ (136 ಮಿಲಿಯನ್) ಜನರಿಗೆ ಪ್ರಿ-ಡಯಾಬಿಟಿಸ್ ಇದೆ ಎಂದು ಅಂದಾಜಿಸಲಾಗಿದೆ." },
-    ],
   },
   steps: {
     title: "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
@@ -746,7 +705,6 @@ const kn: Dict = {
       "ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಾಥಿಯೊಂದಿಗೆ ಪ್ರತಿದಿನದ ಮಾತುಕತೆ",
       "7, 15 ಮತ್ತು 30ನೇ ದಿನ, ನಂತರ ಪ್ರತಿ ತಿಂಗಳು ಪ್ರಗತಿ ಪರಿಶೀಲನೆ, ಮತ್ತು ಏನಾದರೂ ಸರಿಹೋಗದಿದ್ದರೆ ಯೋಜನೆಯಲ್ಲಿ ಬದಲಾವಣೆ",
       "ನಿಮಗೆ ಒಬ್ಬ ವ್ಯಕ್ತಿಯ ಅಗತ್ಯವಿದ್ದಾಗ ಮುಂದೆ ಬರುವ ಆರೈಕೆ ತಂಡ",
-      "ನಿಮ್ಮ ವೈದ್ಯರೊಂದಿಗೆ ರಕ್ತ ಪರೀಕ್ಷೆಗಳನ್ನು ಮತ್ತೆ ಮಾಡಿಸಲು ನೆನಪು",
     ],
   },
   safety: {
