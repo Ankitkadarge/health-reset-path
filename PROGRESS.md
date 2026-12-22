@@ -682,7 +682,36 @@ The founder asked for a more beautiful landing page that feels like the next era
   - Checked on the live site afterwards: `/en` serves the new page (the day, the headline, Saathi's first message, the trimmed font, Saathi's real warning-sign reply, no photo in scrubs); the link-preview picture works (`/kn/opengraph-image` is a PNG, so its font files reach Vercel); `/api/version` is now 14faaa5912cc; and Vercel shows no server errors.
   - The previous live version (2d6fd54) stays in Vercel as an instant rollback.
 
+### The landing page, second pass (night of 22 to 23 Dec, on the branch, not live)
+The founder asked to make the landing page "even more aesthetic and cool". All of it is in the page's styles, plus one small script; the words are unchanged.
+- **The day with Saathi:**
+  - The light over the whole top of the page follows the hour: warm at dawn, cool blue at midday, pink at dusk, blue-grey at night.
+  - Soft clouds drift across the sky by day and are gone at night, when the stars twinkle. Phones show no clouds: the phone covers that part of the sky, and a cloud only peeked out from behind it.
+  - The phone looks like a real object: a camera notch, light on its glass, and on a computer it leans a little toward the mouse (`_landing/PhoneTilt.tsx`; nothing moves on touch screens or with "reduce motion").
+  - Saathi's photo has a small green "online" dot. Today's ring glows once each time a step is ticked. On phones, where the cards sit below the phone, a small ring ("4/7") also sits in the chat's top bar.
+- **How it works:** an orange line draws along the four steps as you scroll, each step lights up as the line reaches it, then the box around steps 3 and 4 is drawn and its arrows turn.
+- **The plan switch:** approving now happens in order, the way a clinician works: a soft light reads down the plan, the rice line is crossed out and the new line highlighted, the four notes tick one by one, the stamp lands, then "Sent to Ramesh ji's phone". On a computer the switch no longer jumps under the mouse when the approved plan grows longer.
+- **Programmes:** a white pill slides between 3, 6 and 12 months.
+- **Safety:** a quiet night sky behind the four promises: small stars that twinkle, and a little warmth low on the right, where the next section's sun rises.
+- **The end of the page:** a bigger, warmer sun with a soft glow.
+- **The top bar** lifts off the page with a soft shadow once you scroll.
+- **Speed** (Lighthouse, the same simulated phone on slow 4G). The live page and this one were built and measured side by side, in turn. They are the same: English 95 to 98 on both, Hindi 90 to 92 on both, Kannada 91 to 93 live and 91 to 92 new. On both versions the score flips between two values from run to run: the simulation counts the page's scripts either before or after the first paint. The page is 3 KB heavier. Accessibility, Best Practices and SEO: 100.
+- **Checks:**
+  - 200 tests pass. Type checks, lint and a production build are clean.
+  - Screens checked on a phone (390 px) and a computer (1440) in English, Hindi and Kannada: each moment of the day, "How it works" at four points while scrolling, the plan during and after approving, and each programme.
+  - With "reduce motion" nothing moves and the approved plan appears at once. Without JavaScript the day, the plan switch and the programmes still work.
+- Files: `web/app/[lang]/_landing/landing.css`, `web/app/[lang]/_landing/DayStage.tsx` and the new `web/app/[lang]/_landing/PhoneTilt.tsx`.
+- **For the founder to decide (found during this work): the landing page and demo mode.** Demo mode went live at 19:27 UTC on 22 Dec (commit 53b931f). While it is on, a new client's first plan reaches them before a clinician reviews it. The join form says so, but the live landing page still promises the opposite in seven places:
+  - the hero ("approved by a clinician", "A clinician approves your personal diet and activity plan");
+  - How it works, step 2 ("checks and approves it before you see it");
+  - the plan example ("Only then does it reach you");
+  - the safety promise ("Every plan, and every change to it, is approved ... before it reaches you");
+  - "Every programme includes" ("approved by a clinician");
+  - the end of the page ("A clinician approves your plan before Saathi's first check-in").
+  - Choices: leave it; show a short demo note on the landing page while demo mode is on (the page can ask the database the same question the join form asks); or reword those lines for the demo days.
+
 ### If time runs short, cut
+- The landing page's second pass (on the branch, not live): leave it off main. Nothing depends on it.
 - The new landing page (live): to undo, revert commit cd8807a on main and deploy (or use Vercel's instant rollback to the 2d6fd54 deploy). There is no database change; nothing else depends on it, except the join form browser check's way of picking a programme.
 - The launch video (Day 5): drop scene 8 (the care team board and the plan change). The rest of the script still makes sense without it.
 - The restart for a send that never gets an answer (live): to undo, revert commit 2d6fd54 and deploy. There is no database change. Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.

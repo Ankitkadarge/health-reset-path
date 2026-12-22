@@ -6,6 +6,7 @@ import { DAY_TOTAL, type Landing, type Msg } from "@/lib/landing-i18n";
 import { Icon } from "../Icon";
 import { DayPlayer } from "./DayPlayer";
 import { MealPhoto } from "./MealPhoto";
+import { PhoneTilt } from "./PhoneTilt";
 
 // Timing of the messages within one moment (ms): Saathi "types" for DOTS before each of her messages.
 const DOTS = 750;
@@ -38,10 +39,13 @@ export function DayStage({ id, L, saathi, meal }: { id: string; L: Landing["day"
 
   return (
     <section id={id} className="lp-day" aria-label={L.label} data-play="off">
-      {/* The sky behind the phone: the sun's glow crosses it during the day; at night, the moon and a few stars.
-          Decoration only. */}
+      {/* The sky behind the phone: the sun's glow crosses it and a few soft clouds drift by during the day; at night,
+          the moon and the stars. Decoration only. */}
       <div className="lp-sky" aria-hidden="true">
         <span className="lp-glow" />
+        <span className="lp-cloud lp-cloud-1" />
+        <span className="lp-cloud lp-cloud-2" />
+        <span className="lp-cloud lp-cloud-3" />
         <span className="lp-moon" />
         <span className="lp-stars">
           {Array.from({ length: 9 }, (_, i) => (
@@ -61,6 +65,7 @@ export function DayStage({ id, L, saathi, meal }: { id: string; L: Landing["day"
           ))}
         </p>
         <DayPlayer stage={id} play={L.play} pause={L.pause} replay={L.replay} />
+        <PhoneTilt stage={id} />
       </div>
 
       <div className="lp-day-main">
@@ -74,6 +79,7 @@ export function DayStage({ id, L, saathi, meal }: { id: string; L: Landing["day"
                   </span>
                 ))}
               </span>
+              <span className="lp-island" />
               <span className="lp-status-icons">
                 <i />
                 <i />
@@ -81,10 +87,22 @@ export function DayStage({ id, L, saathi, meal }: { id: string; L: Landing["day"
               </span>
             </div>
             <div className="lp-phone-head">
-              <Image className="lp-avatar" src="/saathi.jpg" alt="" width={36} height={36} />
+              <span className="lp-avatar-wrap">
+                <Image className="lp-avatar" src="/saathi.jpg" alt="" width={36} height={36} />
+              </span>
               <span>
                 <b>{saathi}</b>
                 <small>{L.role}</small>
+              </span>
+              {/* On phones, where the cards beside the phone don't fit: today's ring, small, in the chat's top bar. */}
+              <span className="lp-mini-ring" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <circle className="lp-ring-track" cx="24" cy="24" r="18" pathLength={DAY_TOTAL} />
+                  <circle className="lp-ring-fill" cx="24" cy="24" r="18" pathLength={DAY_TOTAL} />
+                </svg>
+                <span className="lp-mini-count">
+                  <span className="lp-count" />/{DAY_TOTAL}
+                </span>
               </span>
             </div>
             {/* Newest at the bottom, like a chat: column-reverse keeps the view at the end as messages arrive. */}
@@ -126,6 +144,8 @@ export function DayStage({ id, L, saathi, meal }: { id: string; L: Landing["day"
               <Icon name="send" />
             </div>
           </div>
+          {/* Light on the glass; it moves a little when the phone tilts toward the mouse (PhoneTilt). */}
+          <span className="lp-glass" aria-hidden="true" />
         </div>
 
         <div className="lp-side">
