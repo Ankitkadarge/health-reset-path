@@ -477,7 +477,7 @@ All six are fixed.
   - 174 tests pass, including 6 new ones. Type checks and lint are clean.
   - A new browser test on a real build covers each fix: 33 of 33 pass, on a phone-sized screen for the client app and a desktop screen for the care team, with made-up data only. The same test against the version that is live now fails 18 checks, one or more per finding, which shows it tests the fixes themselves.
   - The earlier two-build tests (two real builds, like two deploys) still pass: the client app 20 of 20, sign-up 8 of 8.
-  - Not checked yet: a real phone.
+  - A real phone: tried that evening, and the iPhone app did not reload. See "Phone test of the auto reload" below.
 - Went live on 22 Dec at about 4 pm IST, with the founder's OK: a deploy only, with no database change (main 8341ad3; the same change is 9e8562e on the branch).
   - Before the push, the change was put on top of the live code and checked there: 156 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
   - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 21 seconds), so pages already open keep working.
@@ -488,6 +488,36 @@ All six are fixed.
   - no server errors.
 - One thing to know: a page opened before this deploy still follows the old rules for this one update, so a care team page with unsaved changes can lose them when it reloads. Once it has reloaded, the new rules apply. Until then, save care team changes before leaving the page.
 - Files: `web/lib/app-update.ts` (the rules), `web/app/UpdateCheck.tsx`, and the pages that use them (chat, plan-change form, Today card, reminders, client home, sign-up, care team client page, welcome panel, sign-up list). Tests: `tests/app-update.test.ts`.
+
+### Phone test of the auto reload (22 Dec, evening)
+- **What we did.** The founder's iPhone had the client app open from the home screen (iOS 18.7), opened at 3:22 pm IST. Two updates followed: the review fixes at about 4 pm, then a redeploy of the same code at about 4:51 pm (version 4302063ca2b5), made only to give the app an update to notice.
+- **Result: the app did not update.** It came back on the Today tab as it was left. The database's logs (Supabase) show nothing from the iPhone between 3:22 pm and 10:15 pm, though the app was opened at least twice in that time. Even the sign-in refresh did not happen, and it was overdue: the app makes one when it comes back on screen more than an hour later. So the page was most likely never told it was back on screen, and the update check never ran.
+- **Why.** On an iPhone, an app opened from the home screen often gets none of the "back on screen" signals the check waited for (the browser's visibility and focus events). Safari's engine has long-standing bug reports about this, for example [WebKit bug 180523](https://bugs.webkit.org/show_bug.cgi?id=180523) and [207256](https://bugs.webkit.org/show_bug.cgi?id=207256).
+- At 10:15 pm the app started afresh: the iPhone had closed it in the background after some hours, and a fresh start loads the newest version. So that phone is up to date now, but this was not the update check working.
+- Nothing was lost. An old page's sends still work after a normal deploy, which keeps the codes pages use to reach the server.
+
+### Auto reload on iPhones: the app notices it woke up (22 Dec, on the branch, not live)
+- **What changes:**
+  - A small clock in the page ticks every 5 seconds. A phone freezes an app it leaves; when the app comes back, the clock runs again, late by as long as the app was away. More than 20 seconds late means the app has just come back, so the page asks which version is live, the same as after a "back on screen" event. The events still work too.
+  - It doesn't reload if the person has just started typing (tapped into a box or typed in the last 10 seconds), because the keyboard would close under their fingers. It waits until the next time the app comes back. A cursor left in a box from before doesn't count, so it can't hold updates back for good. Nothing typed is lost either way.
+  - Each time a page asks, the server log (Vercel's runtime logs) gets one line, for example "Update check (iPhone, home-screen app, after: woke): older page 4302063ca2b5, live is …". It has only the kind of device, what made it ask and the version codes, nothing that says who the person is. That's how the check can be seen working on real phones.
+  - `/api/version` is now answered on each request (a tiny server function) instead of once at build time, so that each ask reaches the log.
+- **Checks:**
+  - New browser test with two real builds, like two deploys. No events are sent: the page's clock is moved on, as when a phone froze the app. 21 of 21 pass:
+    - a page left on screen for a minute doesn't ask by itself;
+    - woken after being frozen, it asks once and reloads;
+    - woken just as the person starts typing, it waits; the next time it reloads, even with the cursor still in the box, and the words are back in the box;
+    - a page in the background never asks; the usual event still works;
+    - the log lines are right, including for an iPhone home-screen app, and odd values a page sends are left out of the log.
+  - The earlier browser tests still pass on the new builds: the client app 20 of 20, sign-up 8 of 8 and the review fixes 33 of 33.
+  - 174 tests pass; type checks and lint are clean.
+  - Not tested yet: a real iPhone.
+- **Phone test once it is live (no second deploy needed):**
+  1. Close the app fully once (swipe it away in the app switcher) and open it again. This loads the new version, with the clock.
+  2. Go to the home screen (or lock the phone) for 2 minutes, then open the app again and leave it open for 10 seconds.
+  3. The log should then show a line like "Update check (iPhone, home-screen app, after: woke): up to date" ("after: shown" is fine too). That proves the check now runs on the iPhone; at the next real update it will reload.
+- One thing to know: pages opened before this goes live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
+- Code: commit 4d49691 on the branch. Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -522,6 +552,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- The iPhone wake-up check for the auto reload (on the branch, not live): leave it off. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
