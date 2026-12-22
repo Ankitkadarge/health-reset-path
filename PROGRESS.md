@@ -605,16 +605,15 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
 
 ### Launch video: script and recording checklist (Day 5, 23 Dec)
 
-- **Written** as a Claude Doc: [Health Reset Path launch video: script and recording checklist](https://claude.ai/artifact/BKw3v8WwX2AzKbEChirJcD). It holds a 9-scene script of about 2 minutes 45 seconds (about 385 spoken words), a recording checklist for the iPhone and the computer, an 11-shot list in filming order, the words to use and to avoid, and 1 open question for the founder.
+- **Written** as a Claude Doc: [Health Reset Path launch video: script and recording checklist](https://claude.ai/artifact/BKw3v8WwX2AzKbEChirJcD). It holds a 9-scene script of about 2 minutes 45 seconds (about 385 spoken words), a recording checklist for the iPhone and the computer, a 10-shot list in filming order, and the words to use and to avoid.
 - **The story** follows a new test client, Rajendra (TEST), from joining to daily follow-up. No real client appears.
-- **The home page shots use the new landing page** (live since about 12:31 am IST on 23 Dec): the example day, the plan switch, the "1 in 4" chart with its source, the programme switch and the closing sunrise. Its example client is Ramesh ji, so the voice names Rajendra only over the app or on camera.
+- **The home page shots use the new landing page** (live since about 12:31 am IST on 23 Dec): the example day, the plan switch, the "1 in 4" chart with its source, the programme switch and the closing sunrise. Its example client is Ramesh ji, so the voice names Rajendra only over the sunrise and the app.
 - **Checked against the live code:** the warning signs and the 112 reply; katori and roti portions; the board's labels ("On plan", "Partly", "Off plan", "No check-in yet", "URGENT: call now"); the "Plan isn't working" review; the approver's name and registration number on the client page; the join form's "About 10 minutes".
 - The shot list's warning message ("Meri sugar 62 aayi hai, haath kaanp rahe hain") was run through Saathi's red-flag check and is caught (sugar below 70). "Aam kha sakta hoon?" is not.
 - **The two published numbers were checked on PubMed** (23 Dec): ICMR-INDIAB-17, 11.4% with diabetes and 15.3% with prediabetes among 113,043 adults (doi 10.1016/S2213-8587(23)00119-5); Nanditha 2020, no significant benefit from text messages over 2 years (doi 10.1007/s00125-019-05061-y). The WHO 2003 adherence figure is from the project brief, as on the home page.
 - **Recording order matters:** the warning message goes last on the phone. While an urgent alert is open, Saathi pauses its normal replies and the daily message for that client.
 - **Founder, after recording:** close the test urgent alert, and approve or reject the test plan change.
-- **Settled (23 Dec):** the submission has no length limit, so the script is not cut. The closing screen shows health-reset-path.vercel.app. The screens are in English, with the Hinglish chat (the join form's "Language for Saathi" stays on English). A real client has agreed to be mentioned (the founder confirmed), so the close says "Our first client has already joined.", with no name, photo, health details or results. That line adds about 3 seconds.
-- **Open question** (also in the doc): whether the founder appears on camera for the opening and closing. The script works either way.
+- **Settled (23 Dec):** the submission has no length limit, so the script is not cut. The closing screen shows health-reset-path.vercel.app. The screens are in English, with the Hinglish chat (the join form's "Language for Saathi" stays on English). A real client has agreed to be mentioned (the founder confirmed), so the close says "Our first client has already joined.", with no name, photo, health details or results. That line adds about 3 seconds. Voice-over only: no on-camera shots, and scenes 1 and 9 show the home page's sunrise.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -685,7 +684,7 @@ The founder asked for a more beautiful landing page that feels like the next era
 
 ### If time runs short, cut
 - The new landing page (live): to undo, revert commit cd8807a on main and deploy (or use Vercel's instant rollback to the 2d6fd54 deploy). There is no database change; nothing else depends on it, except the join form browser check's way of picking a programme.
-- The launch video (Day 5): drop scene 8 (the care team board and the plan change) and the on-camera shots. The rest of the script still makes sense without them.
+- The launch video (Day 5): drop scene 8 (the care team board and the plan change). The rest of the script still makes sense without it.
 - The restart for a send that never gets an answer (live): to undo, revert commit 2d6fd54 and deploy. There is no database change. Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.
 - Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
 - The join form fixes from 22 Dec (live): to undo, revert commits 9eee232 and then 5be7cda, and deploy. There is no database change. Without them, the form can open on a programme kept from an earlier visit instead of the one just tapped, and Saathi's language stays as kept from an earlier visit, whatever the page's language.
