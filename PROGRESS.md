@@ -535,6 +535,27 @@ All six are fixed.
 - One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
 - Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
+### Saathi: Hindi typed in English letters, and no care team notes (22 Dec, on the branch, not live)
+The founder asked to fix the two gaps the reply tests found (see "Saathi's reply tests" below).
+- **The care team's notes.** Saathi was sent the whole approved plan, including the "for the clinician" part: risks spotted, assumptions, questions to check and suggested tests. In the sample plans, that part is where the lab values are (HbA1c 8.6%, fasting glucose 168, TSH 7.2, cholesterol), along with the clinician's questions about medicines. The client never sees it.
+  - Saathi now gets every part written for the client, without those notes.
+  - The stored plan is unchanged. The care team and the review agent still see all of it.
+- **The reply language.** Saathi replies in the language of the message. It told Hindi in English letters from English with a short word list, so "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" got English replies.
+  - The list now has about 290 Hindi words: grammar words, question words, verbs, time words and everyday health words (hai, nahi, kya, sakta, hoon, kaun, kha, aaj, chakkar).
+  - Food, greeting and family words that people also use in Indian English (roti, dal, chai, namaste, ji) count only next to a Hindi word, in a short message (up to 3 words), or for someone who signed up in Hindi. So "I had roti and dal for lunch" now stays English for someone who signed up in English; before, it got a Hinglish reply.
+  - Words that are also English words (main, par, use, pet, the, to, hum) are left out on purpose.
+  - Kannada typed in English letters still gets English replies. That is not in v1.
+- **Checks:**
+  - 8 new tests:
+    - the plan Saathi is sent has no care team notes and keeps every other part;
+    - 30 real-looking messages in Hinglish and in English, the sign-up language, short messages and the script;
+    - one that fails if a new part is ever added to the plan, so someone decides whether Saathi gets it.
+  - With the old code, the new tests about each change fail, so they test the changes themselves.
+  - The reply tests' free check (no AI): example 6 (mango) now passes its language check, and the cricket question (example 8) now gets Hinglish too.
+  - 182 tests pass; type checks, lint and a production build are clean.
+  - Not tested yet: with the real AI. The reply tests need the OpenAI key (see below).
+- Code: commit be27a90 on the branch. Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
+
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
 - **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
@@ -550,7 +571,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
 - **Found already, without the AI:**
   - Saathi picks its reply language from a word list that does not know words like kha, sakta, hoon or kaun. So "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" get English replies. Example 6 checks this and fails until the word list is fixed.
   - Saathi is sent the whole approved plan, including the "for the clinician" notes with lab values (HbA1c, TSH, lipids). It is told never to comment on medical details, but it would be safer not to send them.
-  - Neither is changed yet, to keep to one change at a time.
+  - Both were fixed on 22 Dec, on the branch: see "Saathi: Hindi typed in English letters, and no care team notes" below.
 - **Saathi itself is unchanged.** `respond()` can now be given a fixed time, for these tests only. The live app never passes one.
 - Tested:
   - 156 automatic tests pass, 18 of them new, with a stand-in AI;
@@ -568,6 +589,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- Saathi's two fixes from 22 Dec (on the branch, not live): Hindi typed in English letters, and the plan without the care team's notes. Leave them off and some Hinglish messages keep getting English replies, and Saathi keeps getting the lab values in the care team's notes. It is told never to discuss them, but keeping these fixes is better.
 - The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
