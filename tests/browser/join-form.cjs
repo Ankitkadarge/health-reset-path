@@ -20,6 +20,8 @@ async function fresh(browser) {
     await page.locator('form:visible input[name="programme_months"], form:visible input[type="checkbox"]').first().waitFor({ state: "attached" });
     await page.waitForTimeout(800); // the kept answers load
     if (!(await vis('input[name="programme_months"]').count())) {
+      // The box is usable once the database has said whether demo mode is on (the consent wording depends on it).
+      await vis('input[type="checkbox"]:not([disabled])').first().waitFor({ state: "attached", timeout: 20000 });
       await vis('input[type="checkbox"]').first().check({ force: true });
       await vis("button.button-primary").last().click();
     }
