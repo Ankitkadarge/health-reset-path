@@ -3,6 +3,7 @@
 // Uses the PUBLIC key plus the staff member's own sign-in. The database rules
 // decide what each person may see: non-staff see nothing.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { LIMIT, withTimeLimit } from "./time-limit";
 
 let client: SupabaseClient | null = null;
 
@@ -30,4 +31,12 @@ export function supabaseClientArea(): SupabaseClient {
     );
   }
   return clientArea;
+}
+
+/** The client's sign-in token for a server action ("" when signed out). It usually comes at once. When the sign-in
+ *  is being renewed, every caller waits for that one renewal, which can never finish if its answer was lost: then a
+ *  TimedOut error after the time limit (lib/time-limit.ts), and the client app restarts the page. */
+export function clientToken(): Promise<string> {
+  const token = supabaseClientArea().auth.getSession().then(({ data }) => data.session?.access_token ?? "");
+  return withTimeLimit(token, LIMIT.signin, "signin");
 }

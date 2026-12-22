@@ -154,7 +154,8 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
-8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy.
+8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy. Later that night (11:14 pm) the check was seen running on the founder's iPhone; a reload on an iPhone is still to be seen.
+9. Try Saathi in Hinglish (live since 22 Dec, about 11:19 pm IST): from a test client account with an approved plan, send "Aam kha sakta hoon?". The reply should be in Hinglish (Hindi in English letters) and follow the answer map (whole fruit is fine, one portion, such as half a mango). See "Saathi: Hindi typed in English letters" below. Two tries on 22 Dec got stuck on the phone and never reached the server (see "A send that never gets an answer"). To try again, first close the app fully (swipe it away), then open it and log in again if it asks.
 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
@@ -532,8 +533,71 @@ All six are fixed.
   - A fresh start loads the newest version, so the app was up to date each time. But the case the fix is for (an app paused and woken) did not come up, and the log has no "Update check" line from the iPhone.
   - Also checked: the reminders' service worker doesn't handle page requests, and the app loads its data only when the page starts. So all five were fresh starts.
   - The steps above were changed after this try: lock the phone, rather than swipe the app away or switch apps.
+- **Seen on a real iPhone (22 Dec, 11:14 pm IST).** The founder's home-screen app came back on screen from a pause. The log shows "Update check (iPhone, home-screen app, after: shown): up to date", and the database's log shows the iPhone's sign-in refresh at the same moment. So the check runs on that iPhone. This time the usual "back on screen" event arrived. Not seen on a real phone yet: the clock (after: woke), and a reload after an update.
 - One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
 - Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
+
+### Saathi: Hindi typed in English letters, and no care team notes (22 Dec, live)
+The founder asked to fix the two gaps the reply tests found (see "Saathi's reply tests" below).
+- **The care team's notes.** Saathi was sent the whole approved plan, including the "for the clinician" part: risks spotted, assumptions, questions to check and suggested tests. In the sample plans, that part is where the lab values are (HbA1c 8.6%, fasting glucose 168, TSH 7.2, cholesterol), along with the clinician's questions about medicines. The client never sees it.
+  - Saathi now gets every part written for the client, without those notes.
+  - The stored plan is unchanged. The care team and the review agent still see all of it.
+- **The reply language.** Saathi replies in the language of the message. It told Hindi in English letters from English with a short word list, so "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" got English replies.
+  - The list now has about 290 Hindi words: grammar words, question words, verbs, time words and everyday health words (hai, nahi, kya, sakta, hoon, kaun, kha, aaj, chakkar).
+  - Food, greeting and family words that people also use in Indian English (roti, dal, chai, namaste, ji) count only next to a Hindi word, in a short message (up to 3 words), or for someone who signed up in Hindi. So "I had roti and dal for lunch" now stays English for someone who signed up in English; before, it got a Hinglish reply.
+  - Words that are also English words (main, par, use, pet, the, to, hum) are left out on purpose.
+  - Kannada typed in English letters still gets English replies. That is not in v1.
+- **Checks:**
+  - 8 new tests:
+    - the plan Saathi is sent has no care team notes and keeps every other part;
+    - 30 real-looking messages in Hinglish and in English, the sign-up language, short messages and the script;
+    - one that fails if a new part is ever added to the plan, so someone decides whether Saathi gets it.
+  - With the old code, the new tests about each change fail, so they test the changes themselves.
+  - The reply tests' free check (no AI): example 6 (mango) now passes its language check, and the cricket question (example 8) now gets Hinglish too.
+  - 182 tests pass; type checks, lint and a production build are clean.
+  - Not tested yet: with the real AI. The reply tests need the OpenAI key (see below).
+- Went live on 22 Dec at about 11:19 pm IST, with the founder's OK: a deploy only, with no database change (main f53e452; the same change is be27a90 on the branch).
+  - Before the push, the change was put on top of the live code and checked there: 164 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
+  - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 22 seconds), so pages already open keep working.
+- Checked on the live site after the deploy: the new deploy serves both addresses, `/api/version` went from 88d754541f0d to 8161119be69e, and there are no server errors.
+  - About two minutes later (about 11:20 pm), the join form fixes went live on top of these, then a follow-up at about 11:40 pm (next section). Both keep these fixes. The live version is now 022cc39f2046.
+- Not checked live yet: a real chat. From a test client account, send "Aam kha sakta hoon?": the reply should be in Hinglish (founder to-do 9).
+  - A first try (22 Dec, about 11:21 pm IST) could not be confirmed: the server logs show no chat message after the deploy (none since 10:41 pm IST, from any device). Each chat message Saathi answers leaves a line like "Saathi: coaching (plan_question, answer card A4)", so look for that line after the next try.
+  - A second try (about 11:25 pm IST) didn't reach the server either. From 11:15 to 11:28 pm nothing came from any device, not even the update check the app makes each time it comes on screen (at most once a minute). The last thing the app saved, for any account, was at 11:07 pm.
+  - The founder then saw the message shown as sent, with Saathi's typing dots and no reply: a bug, found and fixed on the branch. See "A send that never gets an answer" below.
+- Code: main f53e452 (be27a90 on the branch). Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
+
+### Join form: the programme tapped and Saathi's language (22 Dec, live)
+Done in a separate Claude Code session, which reported the founder's OK. It went live at about 11:20 pm IST, two minutes after Saathi's fixes above.
+- **The programme.** A programme tapped on the landing page (its link carries `?months=3`, 6 or 12) now wins over one the browser kept from an earlier visit to the form. Before, the kept one won. Then `?months` leaves the address, so a reload keeps a change made later on step 2.
+- **Language for Saathi.** It now follows the page's language, when the form opens and when the page language is switched while the form is open, unless the person picked a language themselves. Before, a language kept from an earlier visit stayed, whatever the page's language.
+- All other kept answers stay.
+- **Checks:**
+  - 5 new tests in `tests/start-draft.test.ts`. That session reported 169 tests passing on the live code, and both fixes working on the live site at iPhone 13 size.
+  - Checked here afterwards: the commit is on main, on top of Saathi's fixes; the new deploy serves both addresses; `/api/version` is now 2a6e372aa241; and there are no server errors. With main merged into the branch, 187 tests pass, and type checks and lint are clean.
+- A deploy only, with no database change. Code: main 5be7cda. Files: `web/app/[lang]/start/StartWizard.tsx` and a new `web/lib/start-draft.ts`.
+- **Follow-up, live at about 11:40 pm IST** (main 9eee232, from the same session, which reported the founder's OK). A language picked by hand on the form now survives going back to a page in another language. Before, Next.js showed the form again with its old state, and the follow-the-page rule saved the page's language over the one picked.
+  - 1 new test in `tests/start-draft.test.ts`, and a phone-size browser check of all three join form fixes: `npm run check:join-form -- <address>` (not part of `npm test`). That session reported 170 tests passing on the live code, and all 7 browser checks passing on the live site.
+  - Checked here afterwards: the new deploy serves both addresses, `/api/version` is now 022cc39f2046, and there are no server errors. With main merged into the branch, 194 tests pass, and type checks and lint are clean.
+
+### A send that never gets an answer (22 Dec, on the branch, not live)
+- **What happened.** On the founder's iPhone (the home-screen app), at about 11:21 and 11:25 pm IST, a chat message showed as sent, with Saathi's typing dots, and no reply ever came. Nothing reached the server.
+- **Why (most likely).** At 11:14 pm the app came back on screen and renewed the client's sign-in, which lasts an hour.
+  - Supabase answered (its log shows it), but the answer never got back into the app, most likely because the iPhone put the app in the background while the request was going.
+  - The sign-in library makes everything that needs the sign-in wait for that same renewal, with no time limit. So each send waited for good, before anything was sent. And while a send waits, the page doesn't reload itself for an update.
+  - Since then the founder's iPhone has made no request, so the app is probably still on that screen. That renewal used up the old renewal code, so the app will probably ask the founder to log in again when it is opened.
+- **The fix.**
+  - Time limits: 20 seconds for the sign-in, 60 seconds for Saathi's reply, and 30 seconds for a tick, a check-in chip or "My plan isn't working". Saathi's real replies over the last day took 3 to 5 seconds each (15 replies, seen in the database's log).
+  - When one runs out, the app restarts the page: a fresh page gets a fresh sign-in and connection. What was typed, and a photo, is put back, and a note says "The app restarted to reconnect. Please try again." (in Hindi and Kannada too).
+  - At most one restart every 2 minutes, so it can never loop. After that, or when the phone knows it has no internet, the chat says "Could not connect. Please check your internet and try again." and keeps the words. With no internet a restarted page couldn't open: an iPhone home-screen app would be left on an error screen.
+  - If the message got through after all (the chat history shows it after the restart), its words are not put back, so it isn't sent twice.
+  - Each restart is noted in the server log, for example "Restarted after waiting too long for the sign-in (iPhone, home-screen app): up to date".
+- **Checks:**
+  - 6 new tests in `tests/time-limit.test.ts`. 194 tests pass (with main merged in), and type checks and lint are clean.
+  - A browser test at iPhone 13 size, with a production build and fake data (Rajendra TEST), holding back the answers: all 28 checks pass. The cases: the sign-in renewal never answers (restart after about 20 seconds, the note, the words back, the log line); stuck again within 2 minutes (the error, no restart, the words kept); the restarted page can't renew the sign-in (the login page, with the note, and the words kept for after logging in); the server's answer never comes (restart after about 60 seconds); the message got through after all (the words not put back); a send that gets its answer (no restart); and no internet (no restart, the error, the words kept).
+  - Not tested on a real iPhone: the lost answer can't be made to happen on purpose. Once it is live, a restart shows up in the Vercel logs.
+- **New words** for a native speaker to check: the two messages in Hindi and Kannada (`restarted` and `offline` in `web/lib/client-i18n.ts`).
+- Code: 21c2eb6 on the branch. Files: the new `web/lib/time-limit.ts`; `web/lib/app-update.ts` (`restartIfStuck`); `web/lib/supabase-browser.ts` (`clientToken`); `web/app/UpdateCheck.tsx` and `web/app/[lang]/layout.tsx` (the note); `web/app/api/version/route.ts` (the log line); `SaathiChat.tsx`, `TodayCard.tsx` and `PlanChangeForm.tsx` in `web/app/[lang]/app/`; and `web/lib/client-i18n.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -550,7 +614,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
 - **Found already, without the AI:**
   - Saathi picks its reply language from a word list that does not know words like kha, sakta, hoon or kaun. So "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" get English replies. Example 6 checks this and fails until the word list is fixed.
   - Saathi is sent the whole approved plan, including the "for the clinician" notes with lab values (HbA1c, TSH, lipids). It is told never to comment on medical details, but it would be safer not to send them.
-  - Neither is changed yet, to keep to one change at a time.
+  - Both were fixed on 22 Dec (live): see "Saathi: Hindi typed in English letters, and no care team notes" above.
 - **Saathi itself is unchanged.** `respond()` can now be given a fixed time, for these tests only. The live app never passes one.
 - Tested:
   - 156 automatic tests pass, 18 of them new, with a stand-in AI;
@@ -568,6 +632,9 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- The restart for a send that never gets an answer (on the branch, not live). Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.
+- Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
+- The join form fixes from 22 Dec (live): to undo, revert commits 9eee232 and then 5be7cda, and deploy. There is no database change. Without them, the form can open on a programme kept from an earlier visit instead of the one just tapped, and Saathi's language stays as kept from an earlier visit, whatever the page's language.
 - The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.

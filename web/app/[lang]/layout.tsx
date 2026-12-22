@@ -55,8 +55,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={fonts}>
       <body>
         {children}
-        {/* Reloads a page left open across an update (see UpdateCheck.tsx). */}
-        <UpdateCheck note={CLIENT[lang].errors.updated} />
+        {/* Reloads a page left open across an update (see UpdateCheck.tsx), and says when a page restarted to reconnect. */}
+        <UpdateCheck note={CLIENT[lang].errors.updated} restartNote={CLIENT[lang].errors.restarted} />
       </body>
     </html>
   );

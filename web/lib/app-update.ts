@@ -7,8 +7,10 @@
 //   the page would be lost (`unsent`) and the person isn't typing (`typingNow`).
 // - A send that fails because the page is old. The client app reloads at once: what matters there is put back. The
 //   care team's pages reload only when nothing would be lost (`reloadIfSafe`); otherwise they ask for a reload by hand.
+// The client app also restarts a page whose send never got an answer in time (`restartIfStuck`), in the same way.
 // Browser only.
 import { unstable_isUnrecognizedActionError } from "next/navigation";
+import { isTimedOut, type Wait } from "./time-limit";
 
 /** This build's version, built in from next.config.ts. Empty in a build on a laptop: then there is nothing to compare. */
 export const appVersion = (): string => process.env.APP_VERSION ?? "";
@@ -140,6 +142,40 @@ export function takeUpdateNote(): boolean {
   if (!last?.note || Date.now() - last.at > SAY) return false;
   write(LAST, { ...last, note: false });
   return true;
+}
+
+// ---------- Restarting after a wait that never finished ----------
+// A send in the client app waits for the sign-in token, then for the server, each with a time limit
+// (lib/time-limit.ts). When one runs out, something on the phone is stuck, such as a request that was going when an
+// iPhone put the app in the background. Trying again on the same page would wait for the same thing, so the page
+// restarts: a fresh page gets a fresh sign-in and connection. What the person typed is kept, as for an update.
+const RESTART = "hrp-restart"; // the last restart: { at, note, wait }
+const RESTART_QUIET = 2 * 60_000; // at most one restart every 2 minutes, so it can never loop
+
+/** For a send that threw: true (and restarting) if a wait ran out of time. False for any other error; and when the
+ *  phone has no internet, or the page restarted for this in the last 2 minutes: then the caller says it couldn't
+ *  connect. */
+export function restartIfStuck(err: unknown): boolean {
+  if (!isTimedOut(err)) return false;
+  // With no internet, a restarted page could not even open: an iPhone home-screen app would be left on an error
+  // screen with no way to reload. The caller says it couldn't connect instead.
+  if (navigator.onLine === false) return false;
+  const last = read<{ at?: unknown }>(RESTART);
+  if (typeof last?.at === "number" && Date.now() - last.at < RESTART_QUIET) return false;
+  if (!write(RESTART, { at: Date.now(), note: true, wait: err.wait })) return false; // it could not remember this restart, so it can't rule out a loop
+  for (const save of savers) {
+    try { save(); } catch { /* the restart matters more */ }
+  }
+  location.reload();
+  return true;
+}
+
+/** On the restarted page: which wait ran out of time, once, for the note and the server log. */
+export function takeRestartNote(): Wait | null {
+  const last = read<{ at?: unknown; note?: unknown; wait?: unknown }>(RESTART);
+  if (!last?.note || typeof last.at !== "number" || Date.now() - last.at > SAY) return null;
+  write(RESTART, { ...last, note: false });
+  return last.wait === "request" ? "request" : "signin";
 }
 
 // ---------- Drafts kept across a reload ----------

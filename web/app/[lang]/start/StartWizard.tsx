@@ -8,6 +8,7 @@ import { supabaseClientArea } from "@/lib/supabase-browser";
 import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
 import { fill } from "@/lib/client-i18n";
 import { CONDITIONS, LANGS, LANG_NAMES, type Lang } from "@/lib/i18n";
+import { startingAnswers, type KeptStart } from "@/lib/start-draft";
 import { ACTIVITY, ALCOHOL, DIET_TYPES, MONTHS, SEXES, SMOKING, emptyAnswers, enrolSchema, labsMissingOrOld, type EnrolField } from "@/lib/enrol-schema";
 import { MAX_REPORT_BYTES, REPORT_TYPES } from "@/lib/signup-schema";
 import type { StartDict } from "@/lib/start-i18n";
@@ -45,6 +46,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const [step, setStep] = useState<Step>("consent");
   const [errs, setErrs] = useState<Partial<Record<EnrolField, string>>>({});
   const [restored, setRestored] = useState(false);
+  const [langChosen, setLangChosen] = useState(false); // the person tapped a language for Saathi themselves
   const [file, setFile] = useState<File | null>(null);
   const [fileErr, setFileErr] = useState("");
   const [reportAgain, setReportAgain] = useState(false);
@@ -60,16 +62,22 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const top = useRef<HTMLDivElement>(null);
 
   // Restore saved answers, and pick up a sign-in (also the one that arrives from a confirmation email link).
+  // This runs each time the form comes on screen: Next.js (cacheComponents) keeps a page that was left hidden, with
+  // its old answers, and shows it again on a return visit. So the kept answers are read afresh every time, and the
+  // language rule in startingAnswers sees the person's latest choice made on another language's page.
   useEffect(() => {
-    let saved: { a?: Partial<Answers>; step?: Step } | null = null;
+    let saved: (KeptStart & { step?: Step }) | null = null;
     try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { /* ignore */ }
     // The page reloaded for an app update while a report was picked: the answers are back, the report has to be picked again.
     const report = peekDraft("start-report") === true;
     dropDraft("start-report");
-    // The programme picked on the landing page (?months=3|6|12), unless saved answers already have one.
-    const months = new URLSearchParams(location.search).get("months") ?? "";
-    const picked = (MONTHS as readonly string[]).includes(months) ? { programme_months: months } : {};
-    setA((cur) => ({ ...cur, ...picked, ...(saved?.a ?? {}) }));
+    // The programme just picked on the landing page (?months=3|6|12) wins over a kept one; the language follows the page
+    // unless the person chose it. Then ?months leaves the address, so a later reload keeps a change made on step 2.
+    const url = new URL(location.href);
+    const start = startingAnswers(lang, saved, url.searchParams.get("months"));
+    setA(start.a);
+    setLangChosen(start.langChosen);
+    if (url.searchParams.has("months")) { url.searchParams.delete("months"); history.replaceState(history.state, "", url); }
     if (saved?.step && STEPS.includes(saved.step)) setStep(saved.step);
     if (report) { setStep("labs"); setReportAgain(true); }
     setRestored(true);
@@ -84,12 +92,18 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     };
     sb.auth.getSession().then(({ data }) => onSession(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => { if (s) onSession(s); else setSession(null); });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      sub.subscription.unsubscribe();
+      // Hidden: until the answers are read again, its old copy must not be saved over newer ones.
+      setRestored(false);
+    };
+    // `lang` never changes for one form: each language's page has its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step }));
-  }, [a, step, restored, done]);
+    if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step, langChosen }));
+  }, [a, step, langChosen, restored, done]);
 
   // The answers above survive a reload for an app update; a picked report can't, so the reloaded page asks for it again
   // and shows the report box, where the request is.
@@ -223,7 +237,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
       <div className={`choices${row ? " choices-row" : ""}`}>
         {options.map((o) => (
           <label className="choice" key={o}>
-            <input type="radio" name={k} value={o} checked={val(k) === o} onChange={() => set(k, o)} />
+            <input type="radio" name={k} value={o} checked={val(k) === o} onChange={() => { set(k, o); if (k === "language") setLangChosen(true); }} />
             <span>{names[o]}</span>
           </label>
         ))}
