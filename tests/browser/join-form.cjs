@@ -33,7 +33,14 @@ async function fresh(browser) {
   };
   const tapProgramme = async (m) => {
     await page.goto(`${base}/en`);
-    await page.locator(`a[href="/en/start?months=${m}"]`).first().click();
+    // The landing page shows one programme at a time: pick its length first (a radio button), then tap its button.
+    // Scrolled to the middle first: at the bottom edge, the phone's own "Start your programme" bar would take the tap.
+    const length = page.locator(`.lp-seg input[name="lp-months"][value="${m}"]`);
+    if (await length.count()) {
+      await length.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await length.check({ force: true });
+    }
+    await page.locator(`a[href="/en/start?months=${m}"]:visible`).first().click();
     await page.waitForURL(/\/en\/start/);
     await step2();
   };

@@ -1,0 +1,2429 @@
+/* Landing page (app/[lang]/page.tsx). Every class starts with lp-, so nothing here reaches the client app or the
+   staff pages, and nothing in globals.css reaches in (headings, paragraphs and links are reset under .lp).
+   Breakpoints: 640 (two columns of small things), 900 (top bar, steps in a row), 1040 (page in two columns).
+
+   Ideas, in short: one example day carries the page (the hero); the sky behind the phone follows that day.
+   Everything else stays quiet: navy ink, white and a cool porcelain, orange only for actions and progress.
+   Motion: one entrance when the page opens, then only what answers the visitor (or the day playing itself). */
+
+/* ---------- Tokens ---------- */
+.lp {
+  --lp-ink: #0E2246;      /* the logo's navy, a little softer: text and headings */
+  --lp-ink-2: #3D4D66;    /* body text (9.6:1 on white) */
+  --lp-ink-3: #5B6A80;    /* captions and labels (5.6:1 on white) */
+  --lp-paper: #FFFFFF;
+  --lp-porcelain: #EEF3F5;
+  --lp-line: #DCE4EA;
+  --lp-line-2: #C3CFD8;
+  --lp-orange: #E2741A;   /* progress, marks, prediabetes in the chart */
+  --lp-act: #CF4B00;      /* the main button (white text 4.5:1) */
+  --lp-act-hover: #AE3F00;
+  --lp-cobalt: #2F5FA8;   /* diabetes in the chart; the focus ring */
+  --lp-teal: #0B7277;     /* approved, people (5.6:1 on white) */
+  --lp-teal-10: #E2F2F1;
+  --lp-night: #0E2246;
+  --lp-on-night: rgb(255 255 255 / .84);
+  --lp-warm: #FFB476;     /* icons on the navy bands */
+
+  /* Anek for Latin letters, then the phone's own fonts. Each language page adds only its own script's web fonts
+     (below): a web font named in the list can be downloaded just to check one character, so the English page
+     names none of the Hindi or Kannada ones. */
+  --lp-font: var(--f-anek), "Anek Latin", system-ui, sans-serif;
+  --lp-font-head: var(--lp-font);
+  --lp-wide: "wdth" 122;
+  --lp-semi: "wdth" 110;
+
+  --lp-gutter: clamp(16px, 4.5vw, 40px);
+  --lp-max: 1240px;
+  --lp-ease: cubic-bezier(.4, 0, .2, 1);
+  --lp-ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  font-family: var(--lp-font);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--lp-ink);
+  background: var(--lp-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.lp:is(:lang(hi), :lang(kn)) {
+  line-height: 1.72;
+}
+/* Hindi and Kannada: headings in Baloo (loaded by the layout), text in the phone's own font. On Android that is
+   Noto Sans Devanagari or Kannada, the same letters the web font would bring, so the text looks the same and the
+   page saves 90 to 120 KB and a second re-layout of all its text when that font arrives. */
+.lp:lang(hi) {
+  --lp-font-head: var(--f-anek), "Anek Latin", var(--f-head), system-ui, sans-serif;
+}
+.lp:lang(kn) {
+  --lp-font-head: var(--f-anek), "Anek Latin", var(--f-head-kn), system-ui, sans-serif;
+}
+
+/* ---------- Resets inside the landing page (globals.css styles these elements for the other pages) ---------- */
+.lp :is(h1, h2, h3, h4) {
+  margin: 0;
+  color: inherit;
+  letter-spacing: normal;
+}
+.lp p {
+  margin: 0 0 1em;
+  max-width: 64ch;
+}
+.lp a {
+  color: inherit;
+}
+.lp p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.lp p a:hover {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+.lp button {
+  font: inherit;
+}
+.lp :focus-visible {
+  outline: 3px solid var(--lp-cobalt);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.lp .icon {
+  width: 24px;
+  height: 24px;
+  color: inherit;
+  stroke-width: 1.8;
+  flex: none;
+}
+.lp-vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Layout ---------- */
+.lp-wrap {
+  width: 100%;
+  max-width: calc(var(--lp-max) + 2 * var(--lp-gutter));
+  margin-inline: auto;
+  padding-inline: var(--lp-gutter);
+}
+.lp-sec {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+/* ---------- Type ---------- */
+.lp .lp-display {
+  font-family: var(--lp-font-head);
+  font-variation-settings: var(--lp-wide);
+  font-weight: 560;
+  font-size: clamp(2.55rem, 1.6rem + 3.3vw, 4.55rem);
+  line-height: 1.02;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+.lp .lp-h2 {
+  font-family: var(--lp-font-head);
+  font-variation-settings: var(--lp-wide);
+  font-weight: 560;
+  font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3.1rem);
+  line-height: 1.07;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin-bottom: .55em;
+}
+.lp .lp-h3 {
+  font-family: var(--lp-font-head);
+  font-variation-settings: var(--lp-semi);
+  font-weight: 600;
+  font-size: 1.18rem;
+  line-height: 1.28;
+  margin-bottom: .4em;
+}
+/* Hindi and Kannada letters reach above and below the line, and need no tightening. */
+.lp:is(:lang(hi), :lang(kn)) :is(.lp-display, .lp-h2, .lp-h3) {
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-display {
+  line-height: 1.24;
+  font-size: clamp(2.35rem, 1.45rem + 3vw, 4.1rem);
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-hero .lp-lead {
+  margin-top: 32px;
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-h2 {
+  line-height: 1.3;
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-h3 {
+  line-height: 1.45;
+}
+.lp .lp-lead {
+  font-size: clamp(1.08rem, 1rem + .35vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--lp-ink-2);
+}
+.lp .lp-small {
+  font-size: 15.5px;
+}
+.lp .lp-source {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--lp-ink-3);
+  margin: .5em 0 0;
+}
+.lp .lp-source a {
+  color: inherit;
+}
+
+/* ---------- Buttons and links ---------- */
+.lp .lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--lp-act);
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
+  font-variation-settings: "wdth" 108;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 8px 18px -8px rgb(207 75 0 / .6);
+  transition: background-color .2s, transform .25s var(--lp-ease-out), box-shadow .25s;
+}
+.lp .lp-btn:hover {
+  background: var(--lp-act-hover);
+  color: #fff;
+}
+.lp .lp-btn:active {
+  transform: scale(.98);
+}
+.lp .lp-btn-lg {
+  min-height: 58px;
+  padding: 0 30px;
+  font-size: 18px;
+}
+.lp .lp-btn-sm {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 15.5px;
+}
+.lp .lp-btn-quiet {
+  background: #fff;
+  color: var(--lp-ink);
+  box-shadow: inset 0 0 0 1.5px var(--lp-line-2);
+}
+.lp .lp-btn-quiet:hover {
+  background: var(--lp-porcelain);
+  color: var(--lp-ink);
+}
+.lp .lp-link {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-color: rgb(14 34 70 / .35);
+  transition: text-decoration-color .2s;
+}
+.lp .lp-link:hover {
+  color: var(--lp-ink);
+  text-decoration-color: currentColor;
+}
+.lp-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: 34px;
+}
+
+.lp-skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--lp-ink);
+  color: #fff !important;
+}
+.lp-skip:focus {
+  top: 12px;
+}
+
+/* ---------- Top bar ---------- */
+.lp-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgb(255 255 255 / .84);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid rgb(14 34 70 / .07);
+}
+.lp-top-in {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 64px;
+}
+.lp .lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-weight: 600;
+  font-size: 17px;
+  font-variation-settings: "wdth" 112;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lp-brand-logo {
+  width: 36px;
+  height: auto;
+}
+.lp-langs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lp-porcelain);
+}
+.lp .lp-langs a {
+  /* The phone's own Hindi and Kannada fonts: no 90 to 120 KB download just to show a language's name. */
+  font-family: var(--f-anek), "Anek Latin", system-ui, sans-serif;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--lp-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.lp .lp-langs a:hover {
+  color: var(--lp-ink);
+}
+.lp .lp-langs a[aria-current="page"] {
+  background: #fff;
+  color: var(--lp-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .14);
+}
+.lp .lp-top-login,
+.lp .lp-top-cta {
+  display: none;
+}
+@media (max-width: 479px) {
+  .lp .lp-brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 900px) {
+  .lp-top-in {
+    min-height: 72px;
+  }
+  .lp .lp-top-login {
+    display: inline-block;
+    margin-left: 8px;
+    font-weight: 500;
+    font-size: 16px;
+    text-decoration: none;
+  }
+  .lp .lp-top-login:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .lp .lp-top-cta {
+    display: inline-flex;
+  }
+}
+
+/* ---------- Hero ---------- */
+.lp-hero {
+  padding-block: clamp(28px, 4.5vw, 60px) clamp(36px, 5vw, 72px);
+}
+.lp-hero-grid {
+  display: grid;
+  gap: 44px;
+}
+@media (min-width: 1040px) {
+  .lp-hero-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(40px, 4vw, 72px);
+    align-items: center;
+  }
+}
+.lp-hero-copy {
+  max-width: 620px;
+}
+.lp-hero .lp-lead {
+  margin-top: 26px;
+}
+.lp-points {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  display: grid;
+  gap: 14px;
+}
+.lp-points li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.lp-points .icon {
+  color: var(--lp-teal);
+  margin-top: 1px;
+}
+.lp .lp-noapp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  font-size: 15px;
+  color: var(--lp-ink-3);
+}
+.lp-noapp .icon {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 639px) {
+  .lp-hero .lp-btn-lg {
+    width: 100%;
+  }
+}
+/* Laptops with short screens (1366 x 768 is common): keep the main button above the fold. */
+@media (min-width: 1040px) and (max-height: 860px) {
+  .lp-hero {
+    padding-top: 24px;
+  }
+  .lp .lp-display {
+    font-size: clamp(2.55rem, 1rem + 3.3vw, 3.85rem);
+  }
+  .lp-hero .lp-lead,
+  .lp:is(:lang(hi), :lang(kn)) .lp-hero .lp-lead {
+    margin-top: 18px;
+  }
+  .lp-points {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  .lp-hero .lp-cta-row {
+    margin-top: 26px;
+  }
+  /* .lp-day first: these come before the stage's own rules in this file */
+  .lp-day .lp-phone {
+    height: 500px;
+  }
+  .lp .lp-day {
+    gap: 10px;
+  }
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .lp-day .lp-phone {
+    height: 452px;
+  }
+}
+
+/* ---------- Day stage: the example day ---------- */
+/* Registered, so the sky, the sun and today's ring move smoothly from one moment to the next.
+   --done and --n (today's ring) follow DAY_DONE in lib/landing-i18n.ts: 2, 3, 4, 4, 6 of 7. */
+@property --sky-a { syntax: "<color>"; inherits: true; initial-value: #FFD6B8; }
+@property --sky-b { syntax: "<color>"; inherits: true; initial-value: #FFF4EA; }
+@property --sun-c { syntax: "<color>"; inherits: true; initial-value: #FF9440; }
+@property --stage-ink { syntax: "<color>"; inherits: true; initial-value: #0E2246; }
+@property --sun { syntax: "<number>"; inherits: true; initial-value: .1; }
+@property --night { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --done { syntax: "<number>"; inherits: true; initial-value: 2; }
+@property --n { syntax: "<integer>"; inherits: true; initial-value: 2; }
+
+.lp-day {
+  /* 7:00, dawn */
+  --sky-a: #FFD3B3;
+  --sky-b: #FFF5EC;
+  --sun-c: #FF9440;
+  --stage-ink: #0E2246;
+  --sun: .1;
+  --night: 0;
+  --done: 2;
+  --n: 2;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(14px, 1.8vw, 22px);
+  border-radius: clamp(24px, 2.6vw, 34px);
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b) 82%);
+  box-shadow: inset 0 0 0 1px rgb(14 34 70 / .06);
+  transition:
+    --sky-a 1.4s var(--lp-ease), --sky-b 1.4s var(--lp-ease), --sun-c 1.4s var(--lp-ease),
+    --stage-ink 1s var(--lp-ease), --sun 1.8s var(--lp-ease), --night 1.4s var(--lp-ease),
+    --done .9s var(--lp-ease-out), --n .9s var(--lp-ease-out);
+}
+/* 8:30, morning */
+.lp-day:has(.lp-t1:checked) {
+  --sky-a: #FFE1BC;
+  --sky-b: #F1F7F4;
+  --sun-c: #FFAE3A;
+  --sun: .24;
+  --done: 3;
+  --n: 3;
+}
+/* 1:30 pm, midday */
+.lp-day:has(.lp-t2:checked) {
+  --sky-a: #C7E4EE;
+  --sky-b: #F4FAFB;
+  --sun-c: #FFC23D;
+  --sun: .54;
+  --done: 4;
+  --n: 4;
+}
+/* 7:00 pm, dusk */
+.lp-day:has(.lp-t3:checked) {
+  --sky-a: #3F5786;
+  --sky-b: #F0AC8B;
+  --sun-c: #FF6F3C;
+  --stage-ink: #FFFFFF;
+  --sun: .93;
+  --done: 4;
+  --n: 4;
+}
+/* 9:00 pm, night */
+.lp-day:has(.lp-t4:checked) {
+  --sky-a: #0A1A38;
+  --sky-b: #1E3B6E;
+  --sun-c: #FF6F3C;
+  --stage-ink: #FFFFFF;
+  --sun: 1;
+  --night: 1;
+  --done: 6;
+  --n: 6;
+}
+
+/* The sky: a soft glow travels from low left (morning) over the top (midday) to low right (evening). */
+.lp-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.lp-glow {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  left: calc(50% + 44% * cos(180deg - var(--sun) * 180deg) - 180px);
+  top: calc(74% - 62% * sin(180deg - var(--sun) * 180deg) - 180px);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sun-c) 78%, white) 0 7%, color-mix(in srgb, var(--sun-c) 55%, transparent) 9%, color-mix(in srgb, var(--sun-c) 16%, transparent) 34%, transparent 66%);
+  opacity: calc(1 - var(--night));
+}
+.lp-moon {
+  position: absolute;
+  right: 13%;
+  top: 11%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: inset -8px -4px 0 0 #F6EBC9;
+  rotate: -18deg;
+  opacity: var(--night);
+  filter: drop-shadow(0 0 10px rgb(246 235 201 / .45));
+}
+.lp-stars i {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: calc(var(--night) * .75);
+}
+.lp-stars i:nth-child(1) { left: 8%; top: 14%; }
+.lp-stars i:nth-child(2) { left: 18%; top: 31%; width: 2px; height: 2px; }
+.lp-stars i:nth-child(3) { left: 27%; top: 9%; }
+.lp-stars i:nth-child(4) { left: 71%; top: 27%; width: 2px; height: 2px; }
+.lp-stars i:nth-child(5) { left: 92%; top: 37%; }
+.lp-stars i:nth-child(6) { left: 6%; top: 52%; width: 2px; height: 2px; }
+.lp-stars i:nth-child(7) { left: 88%; top: 58%; width: 2px; height: 2px; }
+.lp-stars i:nth-child(8) { left: 62%; top: 7%; }
+.lp-stars i:nth-child(9) { left: 38%; top: 22%; width: 2px; height: 2px; }
+
+/* Head: caption, the moment's name, and Play / Pause */
+.lp-day-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  color: var(--stage-ink);
+}
+.lp .lp-day-cap {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  opacity: .8;
+}
+.lp .lp-day-now {
+  grid-row: 2;
+  margin: 0;
+  font-family: var(--lp-font-head);
+  font-size: clamp(19px, 1.5vw, 23px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 114;
+  line-height: 1.3;
+}
+.lp-day-now span,
+.lp-clock span,
+.lp-care span {
+  display: none;
+}
+.lp-day:has(.lp-t0:checked) :is(.lp-day-now, .lp-clock, .lp-care) [data-s="0"],
+.lp-day:has(.lp-t1:checked) :is(.lp-day-now, .lp-clock, .lp-care) [data-s="1"],
+.lp-day:has(.lp-t2:checked) :is(.lp-day-now, .lp-clock, .lp-care) [data-s="2"],
+.lp-day:has(.lp-t3:checked) :is(.lp-day-now, .lp-clock, .lp-care) [data-s="3"],
+.lp-day:has(.lp-t4:checked) :is(.lp-day-now, .lp-clock, .lp-care) [data-s="4"] {
+  display: inline;
+  animation: lp-fade .5s var(--lp-ease-out) both;
+}
+.lp .lp-play {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .86);
+  color: var(--lp-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .1);
+  transition: background-color .2s;
+}
+.lp .lp-play:hover {
+  background: #fff;
+}
+.lp-play svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lp-play[data-mode="paused"] svg path {
+  fill: currentColor;
+}
+
+/* Main: the phone, and beside it today's ring and the care team's page */
+.lp-day-main {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 0;
+}
+@media (min-width: 640px) {
+  .lp-day-main {
+    grid-template-columns: auto minmax(170px, 220px);
+    justify-content: center;
+    gap: clamp(16px, 2.6vw, 32px);
+  }
+}
+
+.lp-phone {
+  width: 292px;
+  max-width: 100%;
+  height: 560px;
+  padding: 8px;
+  border-radius: 46px;
+  background: linear-gradient(150deg, #26344C, #0A1424 60%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .08),
+    0 34px 60px -28px rgb(10 20 40 / .55),
+    0 14px 26px -14px rgb(10 20 40 / .35);
+}
+@media (max-width: 419px) {
+  .lp-phone {
+    height: 520px;
+  }
+}
+.lp-screen {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 38px;
+  background: #EEF3F4;
+}
+.lp-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 24px 2px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.lp-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lp-status-icons i {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--lp-ink);
+}
+.lp-status-icons i:nth-child(1) { width: 12px; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.lp-status-icons i:nth-child(2) { width: 11px; border-radius: 6px 6px 1px 1px; opacity: .85; }
+.lp-status-icons i:nth-child(3) { width: 18px; box-shadow: inset 0 0 0 1.5px var(--lp-ink); background: linear-gradient(90deg, var(--lp-ink) 70%, transparent 70%); background-clip: content-box; padding: 2px; }
+.lp-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 10px;
+  background: #fff;
+  border-bottom: 1px solid #E3EBED;
+}
+.lp-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.lp-phone-head b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lp-phone-head small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--lp-ink-3);
+}
+/* The chat: newest at the bottom (column-reverse keeps the view at the end as messages arrive) */
+.lp-chat {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 10px 10px 8px;
+}
+.lp-chat::-webkit-scrollbar {
+  display: none;
+}
+.lp-chat-in {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.lp-msg {
+  position: relative;
+  display: flex;
+}
+.lp-from-me {
+  justify-content: flex-end;
+}
+.lp-bubble {
+  max-width: 86%;
+  padding: 8px 11px;
+  border-radius: 17px;
+  font-size: 13.5px;
+  line-height: 1.42;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 1px rgb(0 36 84 / .07);
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-bubble {
+  line-height: 1.55;
+}
+.lp-from-saathi .lp-bubble {
+  background: #fff;
+  border-top-left-radius: 5px;
+  transform-origin: 0 100%;
+}
+.lp-from-me .lp-bubble {
+  background: #002454;
+  color: #fff;
+  border-top-right-radius: 5px;
+  transform-origin: 100% 100%;
+}
+.lp-from-me .lp-photo {
+  padding: 4px;
+  background: #fff;
+}
+.lp-meal {
+  display: block;
+  width: 190px;
+  height: auto;
+  border-radius: 13px;
+}
+/* Saathi "typing" before each of her messages */
+.lp-typing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 17px;
+  border-top-left-radius: 5px;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The dots bounce only while Saathi "types" (once, from --dots), not for ever in the background. */
+.lp-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94A3B4;
+  animation: lp-bounce .62s ease-in-out var(--dots, 0ms) 1 both;
+}
+.lp-typing i:nth-child(2) { animation-delay: calc(var(--dots, 0ms) + .1s); }
+.lp-typing i:nth-child(3) { animation-delay: calc(var(--dots, 0ms) + .2s); }
+
+/* Show the messages up to the chosen moment; only the chosen moment's messages arrive with motion. */
+.lp-day:has(.lp-t0:checked) .lp-msg:is([data-s="1"], [data-s="2"], [data-s="3"], [data-s="4"]),
+.lp-day:has(.lp-t1:checked) .lp-msg:is([data-s="2"], [data-s="3"], [data-s="4"]),
+.lp-day:has(.lp-t2:checked) .lp-msg:is([data-s="3"], [data-s="4"]),
+.lp-day:has(.lp-t3:checked) .lp-msg[data-s="4"] {
+  display: none;
+}
+.lp-day:has(.lp-t0:checked) .lp-msg[data-s="0"],
+.lp-day:has(.lp-t1:checked) .lp-msg[data-s="1"],
+.lp-day:has(.lp-t2:checked) .lp-msg[data-s="2"],
+.lp-day:has(.lp-t3:checked) .lp-msg[data-s="3"],
+.lp-day:has(.lp-t4:checked) .lp-msg[data-s="4"] {
+  --pop: lp-pop;
+  --typing: lp-typing;
+}
+.lp-msg .lp-bubble {
+  animation: var(--pop, none) .46s var(--lp-ease-out) var(--at, 0ms) both;
+}
+.lp-msg .lp-typing {
+  animation: var(--typing, none) calc(var(--at) - var(--dots)) linear var(--dots) both;
+}
+
+.lp-phone-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 16px;
+  background: #fff;
+  border-top: 1px solid #E3EBED;
+  color: var(--lp-ink-3);
+}
+.lp-phone-input span {
+  flex: 1;
+  height: 34px;
+  border-radius: 999px;
+  background: #EEF3F4;
+}
+.lp-phone-input .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Beside the phone (from 640px): today's ring and the care team's page */
+.lp-side {
+  display: none;
+}
+@media (min-width: 640px) {
+  .lp-side {
+    display: grid;
+    gap: 14px;
+    align-content: center;
+    width: 100%;
+  }
+}
+.lp-card {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / .9);
+  box-shadow: 0 1px 2px rgb(14 34 70 / .06), 0 14px 32px -14px rgb(14 34 70 / .28);
+  transition: background-color 1s var(--lp-ease);
+}
+/* At night the cards, the times and the button stay bright and solid */
+.lp-day:has(.lp-t4:checked) :is(.lp-card, .lp-times, .lp-play) {
+  background: #fff;
+}
+.lp .lp-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--lp-ink-3);
+}
+.lp-card-title .icon {
+  width: 16px;
+  height: 16px;
+}
+.lp-ring-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lp-ring {
+  width: 54px;
+  height: 54px;
+  rotate: -90deg;
+  flex: none;
+}
+.lp-ring circle {
+  fill: none;
+  stroke-width: 5.5;
+}
+.lp-ring-track {
+  stroke: #E3EBED;
+}
+.lp-ring-fill {
+  stroke: var(--lp-orange);
+  stroke-linecap: round;
+  stroke-dasharray: var(--done) 100;
+}
+.lp-ring-text {
+  display: grid;
+  gap: 2px;
+}
+.lp-ring-count {
+  font-family: var(--lp-font-head);
+  font-size: 18px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 112;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  counter-reset: lp-done var(--n);
+}
+.lp-count::before {
+  content: counter(lp-done);
+}
+.lp .lp-care {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lp-care .lp-care-flag {
+  display: none;
+}
+.lp-day:has(.lp-t3:checked) .lp-care .lp-care-flag {
+  display: block;
+  padding-left: 10px;
+  box-shadow: inset 3px 0 0 var(--lp-orange);
+}
+
+/* The times along the bottom: radio buttons, the chosen one lifted; a line fills while the day plays */
+.lp-times {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 20px;
+  background: rgb(255 255 255 / .78);
+  box-shadow: 0 1px 2px rgb(14 34 70 / .06);
+  transition: background-color 1s var(--lp-ease);
+}
+.lp-times::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(14 34 70 / .1);
+}
+.lp-time {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 9px 3px 12px;
+  border-radius: 15px;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .3s, box-shadow .3s;
+}
+.lp-time input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lp-time-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px rgb(14 34 70 / .28);
+  transition: background-color .3s, box-shadow .3s, scale .3s var(--lp-ease-out);
+}
+.lp-time-t {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.lp-time-n {
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--lp-ink-3);
+}
+.lp-time:hover {
+  background: rgb(255 255 255 / .55);
+}
+.lp-time:has(input:checked) {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .08), 0 8px 20px -8px rgb(14 34 70 / .28);
+}
+.lp-time:has(input:checked) .lp-time-dot {
+  background: var(--lp-orange);
+  box-shadow: 0 0 0 5px rgb(226 116 26 / .2);
+  scale: 1.1;
+}
+.lp-time:has(input:focus-visible) {
+  outline: 3px solid var(--lp-cobalt);
+  outline-offset: 1px;
+}
+/* Moments already past today keep a light orange dot */
+.lp-day:has(.lp-t1:checked) .lp-time:has(.lp-t0) .lp-time-dot,
+.lp-day:has(.lp-t2:checked) .lp-time:has(:is(.lp-t0, .lp-t1)) .lp-time-dot,
+.lp-day:has(.lp-t3:checked) .lp-time:has(:is(.lp-t0, .lp-t1, .lp-t2)) .lp-time-dot,
+.lp-day:has(.lp-t4:checked) .lp-time:has(:is(.lp-t0, .lp-t1, .lp-t2, .lp-t3)) .lp-time-dot {
+  background: #F7C69C;
+  box-shadow: none;
+}
+.lp-time-bar {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 5px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--lp-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+.lp-day:is([data-play="on"], [data-play="held"]) .lp-time input:checked ~ .lp-time-bar {
+  opacity: 1;
+  animation: lp-fill var(--ms) linear both;
+}
+.lp-day[data-play="held"] .lp-time input:checked ~ .lp-time-bar {
+  animation-play-state: paused;
+}
+@media (max-width: 639px) {
+  /* On phones only the times show; the moment's name is in the head above the phone. */
+  .lp-time-n {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .lp-time-t {
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- Who it's for ---------- */
+.lp-who {
+  padding-block: 8px clamp(56px, 7vw, 88px);
+}
+.lp-who-grid {
+  display: grid;
+  gap: 18px 40px;
+  padding-top: 34px;
+  border-top: 1px solid var(--lp-line);
+}
+@media (min-width: 1040px) {
+  .lp-who-grid {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+  .lp-who-note {
+    grid-column: 2;
+  }
+}
+.lp .lp-who-title {
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 112;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding-top: 6px;
+}
+.lp-tags {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lp-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--lp-line);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.lp-tags .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--lp-orange);
+}
+.lp .lp-who-note {
+  margin: 0;
+  font-size: 16px;
+  color: var(--lp-ink-2);
+}
+
+/* ---------- How it works: four steps on one path; steps 3 and 4 repeat ---------- */
+.lp-how {
+  padding-top: clamp(24px, 4vw, 56px);
+}
+.lp-path {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  display: grid;
+  gap: 30px;
+}
+.lp-path::before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  background: var(--lp-line-2);
+}
+.lp-step {
+  position: relative;
+  padding-left: 72px;
+}
+.lp-node {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--lp-ink);
+  font-weight: 600;
+  font-size: 18px;
+  font-variation-settings: "wdth" 120;
+}
+.lp-step:nth-child(n + 3) .lp-node {
+  background: var(--lp-ink);
+  color: #fff;
+}
+.lp .lp-step p {
+  margin: 0;
+  font-size: 16.5px;
+  color: var(--lp-ink-2);
+}
+.lp .lp-loop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  margin: 24px 0 0;
+  font-weight: 600;
+}
+.lp-loop .icon {
+  color: var(--lp-orange);
+}
+@media (min-width: 900px) {
+  .lp-path {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px;
+  }
+  .lp-path::before {
+    left: 24px;
+    right: calc(25% - 33px);
+    top: 23px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .lp-step {
+    padding-left: 0;
+  }
+  .lp-node {
+    position: relative;
+    top: 0;
+    margin-bottom: 20px;
+  }
+  /* The loop under steps 3 and 4: a dashed bracket with its label */
+  .lp .lp-loop {
+    margin: 26px 0 0 calc(50% + 18px);
+    padding: 16px 20px;
+    border: 2px dashed var(--lp-line-2);
+    border-top: 0;
+    border-radius: 0 0 22px 22px;
+  }
+}
+
+/* ---------- Approval: AI draft or approved plan ---------- */
+.lp-approve {
+  background: var(--lp-porcelain);
+}
+.lp-approve-grid {
+  display: grid;
+  gap: 36px;
+}
+@media (min-width: 1040px) {
+  .lp-approve-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+  }
+}
+.lp .lp-approve-copy p {
+  color: var(--lp-ink-2);
+}
+.lp-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--lp-line);
+}
+.lp-switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--lp-ink);
+  transition: translate .5s var(--lp-ease-out), background-color .3s;
+}
+.lp-switch:has(.lp-p1:checked)::before {
+  translate: 100% 0;
+  background: var(--lp-teal);
+}
+.lp-switch label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--lp-ink-2);
+  cursor: pointer;
+  transition: color .3s;
+}
+.lp-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lp-switch label:has(input:checked) {
+  color: #fff;
+}
+.lp-switch label:has(input:focus-visible) {
+  outline: 3px solid var(--lp-cobalt);
+  outline-offset: 3px;
+}
+
+.lp-doc-wrap {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 760px) {
+  .lp-doc-wrap {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+}
+.lp-doc {
+  position: relative;
+  padding: clamp(20px, 2.4vw, 28px);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .06), 0 28px 52px -28px rgb(14 34 70 / .32);
+}
+.lp-doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.lp .lp-doc-title {
+  margin: 0;
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 110;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lp-doc-tag {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lp-porcelain);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--lp-ink-2);
+}
+.lp .lp-doc-state {
+  display: grid;
+  margin: 10px 0 14px;
+}
+.lp-doc-state > span {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: opacity .35s, translate .45s var(--lp-ease-out), visibility .35s;
+}
+.lp-doc-state .icon {
+  width: 16px;
+  height: 16px;
+}
+.lp-doc-draft {
+  color: #8A4510;
+  background: #FFF0E0;
+}
+.lp-doc-sent {
+  color: #08595D;
+  background: var(--lp-teal-10);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 6px;
+}
+.lp-doc-rows {
+  display: grid;
+  margin: 0;
+}
+.lp-doc-row {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--lp-line);
+}
+@media (min-width: 520px) {
+  .lp-doc-row {
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+.lp-doc-row dt {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lp-ink-3);
+}
+.lp-doc-row dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lp-was {
+  display: block;
+}
+.lp-now {
+  display: none;
+  font-weight: 600;
+  background: linear-gradient(transparent 58%, #CBEBE6 58%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lp-edit {
+  display: none;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lp-teal);
+}
+.lp-edit .icon {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+.lp-doc-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lp-line);
+  min-height: 92px;
+}
+.lp .lp-doc-pending {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  min-height: 68px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px dashed var(--lp-line-2);
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--lp-ink-3);
+  transition: opacity .25s, visibility .25s;
+}
+.lp .lp-doc-foot {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--lp-ink-3);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .4s .3s, visibility .4s .3s;
+}
+.lp-stamp {
+  grid-area: 1 / 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 150px;
+  padding: 9px 12px;
+  border: 2.5px solid var(--lp-teal);
+  border-radius: 14px;
+  color: var(--lp-teal);
+  background: #fff;
+  rotate: -6deg;
+  visibility: hidden;
+  opacity: 0;
+  scale: 1.4;
+  transition: opacity .2s, scale .5s var(--lp-ease-out), visibility .5s;
+}
+.lp-stamp .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+.lp-stamp b {
+  display: block;
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 120;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.lp-stamp small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.lp-notes {
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: #FFFAF2;
+  box-shadow: inset 0 0 0 1.5px #F1DDBE;
+  transition: background-color .4s, box-shadow .4s;
+}
+.lp .lp-notes-title {
+  display: grid;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #8A4510;
+  transition: color .4s;
+}
+.lp-notes-title > span {
+  grid-area: 1 / 1;
+  transition: opacity .3s;
+}
+.lp-notes-done {
+  opacity: 0;
+}
+.lp-notes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 11px;
+}
+.lp-notes li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--lp-ink-2);
+}
+.lp-note-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #E5C394;
+  transition: background-color .3s, box-shadow .3s;
+}
+.lp-note-mark .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3.2;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .3s;
+}
+/* Approved: the clinician's change, the ticked notes, the stamp and "sent" */
+.lp-approve-grid:has(.lp-p1:checked) .lp-was {
+  color: var(--lp-ink-3);
+  text-decoration: line-through;
+  text-decoration-color: rgb(207 75 0 / .75);
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-now {
+  display: inline;
+  animation: lp-fade .5s var(--lp-ease-out) both;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-edit {
+  display: block;
+  animation: lp-fade .5s var(--lp-ease-out) both;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-doc-draft {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -6px;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-doc-sent {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  transition-delay: .55s;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-doc-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-doc-foot {
+  opacity: 1;
+  visibility: visible;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-stamp {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition-delay: .2s;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes {
+  background: #F0F9F7;
+  box-shadow: inset 0 0 0 1.5px #BCE1DA;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes-title {
+  color: var(--lp-teal);
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes-draft {
+  opacity: 0;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes-done {
+  opacity: 1;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-note-mark {
+  background: var(--lp-teal);
+  box-shadow: none;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-note-mark .icon {
+  opacity: 1;
+}
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(2) .lp-note-mark,
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(2) .lp-note-mark .icon { transition-delay: .12s; }
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(3) .lp-note-mark,
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(3) .lp-note-mark .icon { transition-delay: .24s; }
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(4) .lp-note-mark,
+.lp-approve-grid:has(.lp-p1:checked) .lp-notes li:nth-child(4) .lp-note-mark .icon { transition-delay: .36s; }
+
+/* ---------- Why daily support matters ---------- */
+.lp-why-grid {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1040px) {
+  .lp-why-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px 40px;
+  }
+  .lp-why-head {
+    grid-column: 1 / span 7;
+  }
+  .lp-facts {
+    grid-column: 1 / span 7;
+  }
+  .lp-answer {
+    grid-column: 8 / span 5;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
+.lp .lp-why-head .lp-lead {
+  margin: 0;
+}
+.lp-facts {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 640px) {
+  .lp-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lp-fact {
+  padding-top: 18px;
+  border-top: 2px solid var(--lp-ink);
+}
+.lp .lp-fact p:not(.lp-source) {
+  margin: 0;
+  font-size: 16.5px;
+  color: var(--lp-ink-2);
+}
+.lp-answer {
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: 26px;
+  background: var(--lp-night);
+  color: #fff;
+}
+.lp-answer-list {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 22px;
+  display: grid;
+  gap: 14px;
+}
+.lp-answer-list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--lp-on-night);
+}
+.lp-answer-list b {
+  color: #fff;
+  font-weight: 600;
+}
+.lp-answer-list .icon {
+  color: var(--lp-warm);
+}
+.lp .lp-answer .lp-small {
+  margin: 0;
+  color: rgb(255 255 255 / .78);
+}
+.lp .lp-answer .lp-source {
+  color: rgb(255 255 255 / .66);
+}
+.lp-answer :focus-visible {
+  outline-color: var(--lp-warm);
+}
+
+/* ---------- India in 100 adults, and "What is metabolic syndrome?" ---------- */
+.lp-india {
+  background: var(--lp-porcelain);
+}
+.lp-india-grid {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 1040px) {
+  .lp-india-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    gap: 36px clamp(40px, 5vw, 80px);
+    align-items: start;
+  }
+  .lp-india-chart {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.lp-india-chart {
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: 26px;
+  background: #fff;
+}
+.lp-dots {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(6px, 1.2vw, 11px);
+  max-width: 440px;
+}
+.lp-dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #DCE3E9;
+  transition: opacity .25s;
+}
+.lp-dots .lp-dot-d {
+  background: var(--lp-cobalt);
+}
+.lp-dots .lp-dot-p {
+  background: var(--lp-orange);
+}
+.lp-legend {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.lp-legend li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  font-size: 16.5px;
+  line-height: 1.45;
+  cursor: default;
+}
+.lp-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lp-cobalt);
+  translate: 0 1px;
+}
+.lp-leg-p .lp-swatch {
+  background: var(--lp-orange);
+}
+.lp .lp-dots-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--lp-ink-3);
+}
+/* Pointing at a legend line lights up its own dots */
+.lp-india-chart:has(.lp-leg-d:hover) .lp-dots i:not(.lp-dot-d),
+.lp-india-chart:has(.lp-leg-p:hover) .lp-dots i:not(.lp-dot-p) {
+  opacity: .22;
+}
+.lp-mets {
+  border-top: 1px solid var(--lp-line-2);
+  border-bottom: 1px solid var(--lp-line-2);
+}
+.lp-mets summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 112;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lp-mets summary::-webkit-details-marker {
+  display: none;
+}
+.lp-mets summary .icon {
+  color: var(--lp-orange);
+  rotate: 90deg;
+  transition: rotate .3s var(--lp-ease-out);
+}
+.lp-mets[open] summary .icon {
+  rotate: -90deg;
+}
+.lp-mets-body {
+  padding: 0 2px 26px;
+  font-size: 16.5px;
+  color: var(--lp-ink-2);
+}
+.lp-mets-body .lp-h3 {
+  margin-top: 1.3em;
+  color: var(--lp-ink);
+}
+.lp-mets-parts {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.lp-mets-parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: var(--lp-ink);
+}
+.lp-mets-parts .icon,
+.lp-crit .icon,
+.lp-note .icon {
+  color: var(--lp-orange);
+}
+.lp-mets-risk {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.lp-mets-risk li {
+  display: grid;
+  gap: 2px;
+}
+.lp-mets-risk b {
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 118;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--lp-ink);
+}
+.lp .lp-crit-label {
+  margin: 1em 0 .4em;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--lp-ink);
+}
+.lp .lp-crit {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.lp-crit-must {
+  font-weight: 600;
+  color: var(--lp-ink);
+}
+.lp-crit-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.lp .lp-note {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  margin: 1.2em 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--lp-ink);
+}
+@supports (interpolate-size: allow-keywords) {
+  .lp-mets {
+    interpolate-size: allow-keywords;
+  }
+  .lp-mets::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height .45s var(--lp-ease), content-visibility .45s allow-discrete;
+  }
+  .lp-mets[open]::details-content {
+    height: auto;
+  }
+}
+
+/* ---------- Goals ---------- */
+.lp-goals-grid {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1040px) {
+  .lp-goals-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(40px, 5vw, 80px);
+  }
+  .lp-goals-head {
+    position: sticky;
+    top: 112px;
+    align-self: start;
+  }
+}
+.lp .lp-goals-head p:not(.lp-source) {
+  color: var(--lp-ink-2);
+}
+.lp .lp-goals-own {
+  padding-left: 16px;
+  box-shadow: inset 3px 0 0 var(--lp-orange);
+  font-weight: 600;
+  color: var(--lp-ink) !important;
+}
+.lp-goals-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 30px 40px;
+}
+@media (min-width: 640px) {
+  .lp-goals-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.lp-goals-list li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lp-line);
+}
+.lp-goals-list .icon {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
+  color: var(--lp-orange);
+}
+.lp .lp-goals-list p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--lp-ink-2);
+}
+
+/* ---------- Safety promises, and what happens with a warning sign ---------- */
+.lp-safety {
+  background: var(--lp-night);
+  color: #fff;
+}
+.lp-safety-grid {
+  display: grid;
+  gap: 44px;
+}
+@media (min-width: 1040px) {
+  .lp-safety-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 5vw, 80px);
+    align-items: center;
+  }
+}
+.lp-promises {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 0;
+  display: grid;
+  gap: 26px 36px;
+}
+@media (min-width: 640px) {
+  .lp-promises {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.lp-promises li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--lp-on-night);
+}
+.lp-promises .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+  color: var(--lp-warm);
+}
+.lp-alarm {
+  margin: 0;
+  padding: 20px;
+  border-radius: 26px;
+  background: #fff;
+  color: var(--lp-ink);
+  box-shadow: 0 40px 70px -40px rgb(0 0 0 / .6);
+}
+.lp-alarm-title {
+  margin: 0 2px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-ink-3);
+}
+.lp-alarm-chat {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #EEF3F4;
+}
+.lp .lp-alarm-me,
+.lp .lp-alarm-saathi {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lp .lp-alarm-me {
+  justify-self: end;
+  max-width: 86%;
+  border-radius: 17px 5px 17px 17px;
+  background: #002454;
+  color: #fff;
+}
+.lp .lp-alarm-saathi {
+  justify-self: start;
+  max-width: 94%;
+  border-radius: 5px 17px 17px 17px;
+  background: #fff;
+  white-space: pre-line;
+  box-shadow: inset 3px 0 0 #D92D20;
+}
+.lp .lp-alarm-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 2px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #B42318;
+}
+.lp-pulse {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #D92D20;
+  animation: lp-pulse 2s ease-out 3;
+}
+.lp-safety :focus-visible {
+  outline-color: var(--lp-warm);
+}
+
+/* ---------- Programmes ---------- */
+.lp-prog-grid {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1040px) {
+  .lp-prog-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 5vw, 80px);
+    align-items: start;
+  }
+}
+.lp .lp-prog-head > p {
+  color: var(--lp-ink-2);
+}
+.lp .lp-inc-title {
+  margin-top: 1.6em;
+}
+.lp-includes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.lp-includes li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--lp-ink-2);
+}
+.lp-includes .icon {
+  color: var(--lp-teal);
+}
+.lp-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 5px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--lp-porcelain);
+}
+.lp-seg label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 66px;
+  padding: 8px 6px;
+  border-radius: 17px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color .3s, box-shadow .3s;
+}
+.lp-seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lp-seg-label {
+  font-family: var(--lp-font-head);
+  font-variation-settings: "wdth" 114;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lp-seg-rec {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--lp-act);
+}
+.lp-seg label:hover {
+  background: rgb(255 255 255 / .6);
+}
+.lp-seg label:has(input:checked) {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(14 34 70 / .1), 0 10px 22px -12px rgb(14 34 70 / .35);
+}
+.lp-seg label:has(input:focus-visible) {
+  outline: 3px solid var(--lp-cobalt);
+  outline-offset: 2px;
+}
+.lp-prog-card {
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--lp-line);
+}
+.lp-meter {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 24px;
+}
+.lp-meter i {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--lp-line);
+  transition: background-color .35s calc(var(--k) * 30ms);
+}
+.lp-prog:has(.lp-m3:checked) .lp-meter i:nth-child(-n + 3),
+.lp-prog:has(.lp-m6:checked) .lp-meter i:nth-child(-n + 6),
+.lp-prog:has(.lp-m12:checked) .lp-meter i {
+  background: var(--lp-orange);
+}
+.lp-prog-panels {
+  display: grid;
+}
+.lp-prog-panel {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity .3s, translate .45s var(--lp-ease-out), visibility .3s;
+}
+.lp-prog:has(.lp-m3:checked) [data-m="3"],
+.lp-prog:has(.lp-m6:checked) [data-m="6"],
+.lp-prog:has(.lp-m12:checked) [data-m="12"] {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+}
+.lp .lp-prog-len {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-ink-3);
+}
+.lp .lp-prog-panel p:not(.lp-prog-len) {
+  color: var(--lp-ink-2);
+  font-size: 16.5px;
+}
+
+/* ---------- Closing: the next morning ---------- */
+.lp-closing {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-block: clamp(84px, 11vw, 160px);
+  background: linear-gradient(180deg, #fff 0%, #FFF5EC 46%, #FFDCC2 100%);
+}
+.lp-closing-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.lp-closing .lp-arc {
+  position: absolute;
+  left: 76%;
+  bottom: 0;
+  width: min(640px, 90vw);
+  aspect-ratio: 2 / 1;
+  translate: -50% 0;
+  border: 1.5px dashed rgb(14 34 70 / .16);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+.lp-sunrise {
+  position: absolute;
+  left: 76%;
+  bottom: -150px;
+  width: 340px;
+  height: 340px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFC27A 0 34%, #FF9A4A 35% 49%, rgb(255 154 74 / .22) 50%, transparent 70%);
+}
+@media (max-width: 899px) {
+  .lp-closing .lp-arc,
+  .lp-sunrise {
+    left: 84%;
+    opacity: .7;
+  }
+}
+.lp-closing-in {
+  position: relative;
+}
+.lp .lp-closing .lp-h2 {
+  max-width: 16ch;
+}
+.lp:is(:lang(hi), :lang(kn)) .lp-closing .lp-h2 {
+  max-width: 20ch;
+}
+.lp .lp-closing .lp-lead {
+  max-width: 46ch;
+}
+
+/* ---------- Footer ---------- */
+.lp-foot {
+  padding-block: 48px calc(48px + env(safe-area-inset-bottom));
+  background: var(--lp-night);
+  color: var(--lp-on-night);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.lp-foot-in {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .lp-foot-in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px 40px;
+  }
+  .lp-foot-small {
+    grid-column: 1 / -1;
+  }
+}
+.lp .lp-foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+  color: #fff;
+  font-variation-settings: "wdth" 112;
+}
+.lp-foot .lp-brand-logo {
+  width: 34px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+.lp .lp-foot-text {
+  margin: 0;
+}
+.lp-foot-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 0;
+  margin: 0;
+}
+.lp .lp-foot a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(255 255 255 / .4);
+}
+.lp .lp-foot a:hover {
+  text-decoration-color: #fff;
+}
+.lp .lp-foot-small {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / .62);
+}
+.lp-foot :focus-visible {
+  outline-color: var(--lp-warm);
+}
+
+/* ---------- The phone's bottom button (Dock.tsx) ---------- */
+.lp-dock {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 45;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity .25s, translate .4s var(--lp-ease-out), visibility .4s;
+}
+.lp-dock[data-show] {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+}
+.lp .lp-dock .lp-btn {
+  width: 100%;
+  min-height: 54px;
+  box-shadow: 0 14px 30px -10px rgb(14 34 70 / .5);
+}
+@media (min-width: 900px) {
+  .lp-dock {
+    display: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes lp-fade {
+  from { opacity: 0; }
+}
+@keyframes lp-rise {
+  from { opacity: 0; translate: 0 18px; }
+}
+@keyframes lp-stage-in {
+  from { opacity: 0; translate: 0 26px; scale: .985; }
+}
+@keyframes lp-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.94); }
+}
+@keyframes lp-typing {
+  0% { opacity: 0; transform: scale(.85); }
+  14%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes lp-bounce {
+  0%, 60%, 100% { transform: none; opacity: .55; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes lp-fill {
+  to { transform: scaleX(1); }
+}
+@keyframes lp-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(217 45 32 / .5); }
+  100% { box-shadow: 0 0 0 12px rgb(217 45 32 / 0); }
+}
+@keyframes lp-dot-in {
+  from { background: #DCE3E9; scale: .55; }
+}
+@keyframes lp-sun-up {
+  from { translate: -50% 60px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The page's one entrance: the headline is there at once (it is what people read first, and the page's
+     largest text, so it must never wait); the lines under it follow, then the day. */
+  .lp-hero-copy > :not(h1) {
+    animation: lp-rise .8s var(--lp-ease-out) both;
+  }
+  .lp-hero-copy > :nth-child(3) { animation-delay: .06s; }
+  .lp-hero-copy > :nth-child(4) { animation-delay: .12s; }
+  .lp-hero-copy > :nth-child(5) { animation-delay: .18s; }
+  .lp-hero .lp-day {
+    animation: lp-stage-in 1s var(--lp-ease-out) .12s both;
+  }
+  /* Tied to scrolling where the browser can: the dots fill in, the sun rises */
+  @supports (animation-timeline: view()) {
+    .lp-dots :is(.lp-dot-d, .lp-dot-p) {
+      animation: lp-dot-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(25% + var(--i) * 1.4%) entry calc(50% + var(--i) * 1.4%);
+    }
+    .lp-sunrise {
+      animation: lp-sun-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+  .lp-typing {
+    display: none;
+  }
+}
