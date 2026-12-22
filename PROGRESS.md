@@ -682,7 +682,7 @@ The founder asked for a more beautiful landing page that feels like the next era
   - Checked on the live site afterwards: `/en` serves the new page (the day, the headline, Saathi's first message, the trimmed font, Saathi's real warning-sign reply, no photo in scrubs); the link-preview picture works (`/kn/opengraph-image` is a PNG, so its font files reach Vercel); `/api/version` is now 14faaa5912cc; and Vercel shows no server errors.
   - The previous live version (2d6fd54) stays in Vercel as an instant rollback.
 
-### The landing page, second pass (night of 22 to 23 Dec, on the branch, not live)
+### The landing page, second pass (night of 22 to 23 Dec, live)
 The founder asked to make the landing page "even more aesthetic and cool". All of it is in the page's styles, plus one small script; the words are unchanged.
 - **The day with Saathi:**
   - The light over the whole top of the page follows the hour: warm at dawn, cool blue at midday, pink at dusk, blue-grey at night.
@@ -701,6 +701,12 @@ The founder asked to make the landing page "even more aesthetic and cool". All o
   - Screens checked on a phone (390 px) and a computer (1440) in English, Hindi and Kannada: each moment of the day, "How it works" at four points while scrolling, the plan during and after approving, and each programme.
   - With "reduce motion" nothing moves and the approved plan appears at once. Without JavaScript the day, the plan switch and the programmes still work.
 - Files: `web/app/[lang]/_landing/landing.css`, `web/app/[lang]/_landing/DayStage.tsx` and the new `web/app/[lang]/_landing/PhoneTilt.tsx`.
+- Code: 354b258 on the branch.
+- **Went live at about 1:22 am IST on 23 Dec (19:52 UTC on 22 Dec), with the founder's OK, after the founder saw the preview, the clips and the pictures.**
+  - Only these three files went to main (005096e, on top of c49add4), and none of the branch's other work that is not live. Main had moved on in the meantime (demo mode, and its note on the home page); the merged `landing.css` is the branch's version plus the demo note's styles.
+  - Before the push, on that exact code: 188 tests pass (main's suite), type checks, lint and a production build are clean, and English, Hindi and Kannada load with no errors. With demo mode mocked as on, both demo notes show, and approving the example plan does not move the page.
+  - Checked on the live site afterwards: `/hi` serves the second pass (the notch, the small ring, the light on the glass, the clouds); `/api/version` is now 79da6ce2847b; Vercel shows no server errors.
+  - The previous live version (c49add4) stays in Vercel as an instant rollback.
 - **For the founder to decide (found during this work): the landing page and demo mode.** Demo mode went live at 19:27 UTC on 22 Dec (commit 53b931f). While it is on, a new client's first plan reaches them before a clinician reviews it. The join form says so, but the live landing page still promises the opposite in seven places:
   - the hero ("approved by a clinician", "A clinician approves your personal diet and activity plan");
   - How it works, step 2 ("checks and approves it before you see it");
@@ -709,9 +715,10 @@ The founder asked to make the landing page "even more aesthetic and cool". All o
   - "Every programme includes" ("approved by a clinician");
   - the end of the page ("A clinician approves your plan before Saathi's first check-in").
   - Choices: leave it; show a short demo note on the landing page while demo mode is on (the page can ask the database the same question the join form asks); or reword those lines for the demo days.
+  - Update, same night: the demo mode session has since added a demo note (c49add4, live), shown only while demo mode is on, in two of those places: the plan example and the end of the page. The hero, step 2, the safety promise and "Every programme includes" still have no note next to them. Still the founder's call.
 
 ### If time runs short, cut
-- The landing page's second pass (on the branch, not live): leave it off main. Nothing depends on it.
+- The landing page's second pass (live): to undo, revert commit 005096e on main and deploy (or use Vercel's instant rollback to the c49add4 deploy). There is no database change, and nothing depends on it.
 - The new landing page (live): to undo, revert commit cd8807a on main and deploy (or use Vercel's instant rollback to the 2d6fd54 deploy). There is no database change; nothing else depends on it, except the join form browser check's way of picking a programme.
 - The launch video (Day 5): drop scene 8 (the care team board and the plan change). The rest of the script still makes sense without it.
 - The restart for a send that never gets an answer (live): to undo, revert commit 2d6fd54 and deploy. There is no database change. Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.
