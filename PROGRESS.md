@@ -455,8 +455,8 @@ The founder asked for everything to be reviewed again. A second reviewer read th
   6. Small: the reminders note after a reload says "Please try again" though the reminders are on; the reloaded app always opens on the Chat tab; the note shows for 10 seconds, which may be short.
 - Option for later: a fixed key for the action codes, set in Vercel (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`), would stop the codes changing every 14 days. It is a secret, so it has to be set in Vercel without passing through chat.
 
-### Fixes for that review (22 Dec, on the branch, not live)
-All six are fixed on the branch. Going live needs the founder's go-ahead.
+### Fixes for that review (22 Dec, live)
+All six are fixed.
 - **What changed,** by finding:
   1. A page waits to reload after an update whenever it would lose something. That covers:
      - changed drop-downs, tick boxes and choices, and a box the person emptied;
@@ -478,6 +478,15 @@ All six are fixed on the branch. Going live needs the founder's go-ahead.
   - A new browser test on a real build covers each fix: 33 of 33 pass, on a phone-sized screen for the client app and a desktop screen for the care team, with made-up data only. The same test against the version that is live now fails 18 checks, one or more per finding, which shows it tests the fixes themselves.
   - The earlier two-build tests (two real builds, like two deploys) still pass: the client app 20 of 20, sign-up 8 of 8.
   - Not checked yet: a real phone.
+- Went live on 22 Dec at about 4 pm IST, with the founder's OK: a deploy only, with no database change (main 8341ad3; the same change is 9e8562e on the branch).
+  - Before the push, the change was put on top of the live code and checked there: 156 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
+  - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 21 seconds), so pages already open keep working.
+- Checked on the live site after the deploy:
+  - the new deploy serves both addresses;
+  - `/api/version` went from c749fdcf54e6 to a3090fe0c048, and is never cached, so pages left open notice the update;
+  - the live sign-up page comes from the new deploy, with the new mark on the consent answer;
+  - no server errors.
+- One thing to know: a page opened before this deploy still follows the old rules for this one update, so a care team page with unsaved changes can lose them when it reloads. Once it has reloaded, the new rules apply. Until then, save care team changes before leaving the page.
 - Files: `web/lib/app-update.ts` (the rules), `web/app/UpdateCheck.tsx`, and the pages that use them (chat, plan-change form, Today card, reminders, client home, sign-up, care team client page, welcome panel, sign-up list). Tests: `tests/app-update.test.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
@@ -513,7 +522,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
-- The review fixes for pages reloading after an update (on the branch): leave them out and the live version keeps the six gaps in "Review of the 22 Dec changes". Nothing else depends on them.
+- The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
 - Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
