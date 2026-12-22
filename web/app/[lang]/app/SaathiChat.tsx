@@ -4,8 +4,9 @@
 // With `fill`, the chat takes the rest of the screen (down to the tab bar), like a messaging app.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { supabaseClientArea } from "@/lib/supabase-browser";
-import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
+import { clientToken, supabaseClientArea } from "@/lib/supabase-browser";
+import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate, restartIfStuck } from "@/lib/app-update";
+import { LIMIT, isTimedOut, withTimeLimit } from "@/lib/time-limit";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { AppDict } from "@/lib/app-i18n";
 import type { Lang } from "@/lib/i18n";
@@ -17,12 +18,20 @@ import { plain } from "./ui";
 type Msg = { id: string | number; direction: "in" | "out"; body: string; created_at?: string };
 type Photo = { mime: string; base64: string; preview: string };
 
-// What was in the message box (and the photo) when the page reloaded for an app update: put back once, for the same
-// person only (lib/app-update.ts). `owner`: their sign-up.
-type ChatDraft = { text: string; photo: { mime: string; base64: string } | null };
+// What was in the message box (and the photo) when the page reloaded for an app update, or restarted because a send
+// got no answer in time: put back once, for the same person only (lib/app-update.ts). `owner`: their sign-up.
+// `sending`: the words of a send still waiting then, and when it started (see keptSending).
+type Sending = { text: string; at: number };
+type ChatDraft = { text: string; photo: { mime: string; base64: string } | null; sending?: Sending };
 function keptText(owner: string): string {
   const t = peekDraft<ChatDraft>("chat", owner)?.text;
   return typeof t === "string" ? t.slice(0, 2000) : "";
+}
+// A send that was still waiting when the page restarted may have arrived after all. Then the chat history shows it,
+// and the words are not put back, or the person might send them twice.
+function keptSending(owner: string): Sending | null {
+  const s = peekDraft<ChatDraft>("chat", owner)?.sending;
+  return s && typeof s.text === "string" && typeof s.at === "number" ? s : null;
 }
 function keptPhoto(owner: string): Photo | null {
   const p = peekDraft<ChatDraft>("chat", owner)?.photo;
@@ -86,14 +95,29 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const card = useChatTop(fillScreen);
+  const sending = useRef<Sending | null>(null); // the send waiting for its answer
+  // The send that was waiting when the page restarted (read once), and whether the history was checked for it.
+  const [sentBefore] = useState(() => keptSending(signupId));
+  const sentChecked = useRef(false);
 
   useEffect(() => {
     // A message and Saathi's reply are saved at the same instant, so the time alone can't tell which came first.
     // The id can: it grows with each saved message, so the reply always sorts after what it answers.
     supabaseClientArea().from("messages").select("id, direction, body, created_at").eq("signup_id", signupId)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(60)
-      .then(({ data }) => setMsgs(((data as Msg[]) ?? []).reverse()));
-  }, [signupId, version]);
+      .then(({ data }) => {
+        const got = ((data as Msg[]) ?? []).reverse();
+        setMsgs(got);
+        if (!sentBefore?.text || sentChecked.current) return;
+        sentChecked.current = true;
+        // The send that was waiting when the page restarted arrived after all: its words don't go back in the box.
+        const last = [...got].reverse().find((m) => m.direction === "in");
+        if (last?.created_at && last.body.trim() === sentBefore.text && Date.parse(last.created_at) > sentBefore.at - 60_000) {
+          setText((t) => (t.trim() === sentBefore.text ? "" : t));
+          setPhoto(null);
+        }
+      });
+  }, [signupId, version, sentBefore]);
 
   useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [msgs, busy]);
 
@@ -101,25 +125,31 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   useEffect(() => dropDraft("chat"), []);
   useEffect(() => keepOnUpdate(() => {
     if (!text.trim() && !photo) return;
-    const kept = { text, photo: photo && { mime: photo.mime, base64: photo.base64 } };
+    const kept: ChatDraft = { text, photo: photo && { mime: photo.mime, base64: photo.base64 }, ...(sending.current && { sending: sending.current }) };
     if (!keepDraft("chat", kept, signupId)) keepDraft("chat", { ...kept, photo: null }, signupId); // a photo too big to keep: the words at least
   }), [text, photo, signupId]);
 
-  const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
-  const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "signin" ? a.errSignin : e === "paused" ? a.errPaused : errors.generic);
+  const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "signin" ? a.errSignin : e === "paused" ? a.errPaused
+    : e === "offline" ? errors.offline : errors.generic);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (busy || (!text.trim() && !photo)) return;
     setBusy(true); setError("");
     const said = text.trim() || "📷";
+    sending.current = { text: text.trim(), at: Date.now() };
     setMsgs((m) => [...(m ?? []), { id: `me-${Date.now()}`, direction: "in", body: said }]);
-    const r = await chatAction(await token(), text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined)
+    // Each wait has a time limit (lib/time-limit.ts): the sign-in token, then Saathi's reply.
+    const r = await clientToken()
+      .then((token) => withTimeLimit(chatAction(token, text.trim(), photo ? { mime: photo.mime, base64: photo.base64 } : undefined), LIMIT.reply, "request"))
       .catch((err: unknown) => {
-        if (reloadIfOutOfDate(err)) return null; // this page is an older version of the app: reloading, the message is kept
-        console.error("chat send failed", err); return { ok: false as const, error: "bad" as const };
+        // This page is an older version of the app, or a wait never finished: reloading, and the message is kept.
+        if (reloadIfOutOfDate(err) || restartIfStuck(err)) return null;
+        console.error("chat send failed", err);
+        return { ok: false as const, error: isTimedOut(err) ? ("offline" as const) : ("bad" as const) };
       });
     if (!r) return;
+    sending.current = null;
     setBusy(false);
     if (r.ok) {
       setText(""); setPhoto(null);
@@ -134,9 +164,11 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   async function quick(kind: "sleep_good" | "meds_taken" | "walk") {
     if (busy) return;
     setBusy(true); setError("");
-    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined)
-      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
-    if (!r) return; // reloading for the new version of the app
+    const r = await clientToken()
+      .then((token) => withTimeLimit(quickAction(token, kind, lang, kind === "walk" ? Number(minutes) : undefined), LIMIT.action, "request"))
+      .catch((err: unknown) => (reloadIfOutOfDate(err) || restartIfStuck(err) ? null
+        : { ok: false as const, error: isTimedOut(err) ? ("offline" as const) : ("bad" as const) }));
+    if (!r) return; // reloading for the new version of the app, or to reconnect
     setBusy(false);
     if (r.ok) { setWalkOpen(false); setMinutes(""); onActivity(); } else setError(failText(r.error));
   }

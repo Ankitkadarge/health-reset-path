@@ -6,9 +6,10 @@
 // The browser says "back on screen" with events, but a phone's home-screen app often gets none of them: on an iPhone
 // (test of 22 Dec) the app came back with no event at all, so it never asked. So a small clock notices it too. A
 // phone freezes an app it leaves; when the app comes back, the clock runs again, late by as long as it was away.
-// A send that fails for this reason can reload too; the new page then says so here, for a few seconds.
+// A send that fails for this reason can reload too; the new page then says so here, for a few seconds. So does a page
+// that restarted because a send got no answer in time (`restartIfStuck`), and the server log notes that restart.
 import { useEffect, useState } from "react";
-import { appVersion, dropDrafts, reloadForUpdate, takeUpdateNote, typingNow, unsent, watchEdits } from "@/lib/app-update";
+import { appVersion, dropDrafts, reloadForUpdate, takeRestartNote, takeUpdateNote, typingNow, unsent, watchEdits } from "@/lib/app-update";
 
 const EVERY = 60_000; // ask at most once a minute
 const WAIT = 1500; // after coming back on screen: let a photo or file the person just picked arrive first
@@ -21,15 +22,22 @@ type Why = "shown" | "focus" | "restored" | "woke";
 const homeScreen = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia("(display-mode: standalone)").matches;
 
-export function UpdateCheck({ note }: { note: string }) {
-  const [show, setShow] = useState(false);
+export function UpdateCheck({ note, restartNote = note }: { note: string; restartNote?: string }) {
+  const [show, setShow] = useState<"" | "update" | "restart">("");
 
   useEffect(() => {
     dropDrafts("old"); // anything kept for a reload that is too old to be put back now
-    if (!takeUpdateNote()) return;
+    const restarted = takeRestartNote();
+    // Noted in the server log, so a phone that got stuck can be seen there (which wait ran out, and the kind of device).
+    if (restarted) {
+      const app = homeScreen() ? "&app=1" : "";
+      void fetch(`/api/version?from=${appVersion() || "none"}&why=stuck-${restarted}${app}`, { cache: "no-store" }).catch(() => undefined);
+    }
+    const which = takeUpdateNote() ? "update" : restarted ? "restart" : "";
+    if (!which) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the note is about this page load, known only in the browser
-    setShow(true);
-    const t = setTimeout(() => setShow(false), SHOW);
+    setShow(which);
+    const t = setTimeout(() => setShow(""), SHOW);
     return () => clearTimeout(t);
   }, []);
 
@@ -74,5 +82,5 @@ export function UpdateCheck({ note }: { note: string }) {
   }, []);
 
   // Always on the page, so screen readers announce the note when it appears.
-  return <div className="update-note" role="status">{show && <p>{note}</p>}</div>;
+  return <div className="update-note" role="status">{show && <p>{show === "restart" ? restartNote : note}</p>}</div>;
 }

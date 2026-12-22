@@ -16,7 +16,7 @@ export type ClientDict = {
   loginButton: string;
   checkEmail: string;
   working: string;
-  errors: { generic: string; badLogin: string; weakPassword: string; exists: string; required: string; updated: string };
+  errors: { generic: string; badLogin: string; weakPassword: string; exists: string; required: string; updated: string; restarted: string; offline: string };
   app: {
     hello: string; // {name}
     logout: string;
@@ -100,6 +100,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
     errors: {
       generic: "Something went wrong. Please try again.",
       updated: "The app was just updated. Please try again.",
+      restarted: "The app restarted to reconnect. Please try again.",
+      offline: "Could not connect. Please check your internet and try again.",
       badLogin: "That email and password do not match.",
       weakPassword: "Please use a password of at least 8 characters.",
       exists: "An account with this email already exists. Please log in.",
@@ -186,6 +188,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
     errors: {
       generic: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
       updated: "ऐप अभी अपडेट हुआ है। कृपया फिर से कोशिश करें।",
+      restarted: "दोबारा जुड़ने के लिए ऐप फिर से शुरू हुआ है। कृपया फिर से कोशिश करें।",
+      offline: "जुड़ नहीं पाया। कृपया अपना इंटरनेट देखें और फिर से कोशिश करें।",
       badLogin: "ईमेल और पासवर्ड मेल नहीं खाते।",
       weakPassword: "कृपया कम से कम 8 अक्षर का पासवर्ड रखें।",
       exists: "इस ईमेल से अकाउंट पहले से है। कृपया लॉग इन करें।",
@@ -272,6 +276,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
     errors: {
       generic: "ಏನೋ ತಪ್ಪಾಯಿತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       updated: "ಆಪ್ ಈಗಷ್ಟೇ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      restarted: "ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲು ಆಪ್ ಮರುಪ್ರಾರಂಭವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      offline: "ಸಂಪರ್ಕ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       badLogin: "ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದುತ್ತಿಲ್ಲ.",
       weakPassword: "ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.",
       exists: "ಈ ಇಮೇಲ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ. ದಯವಿಟ್ಟು ಲಾಗ್ ಇನ್ ಮಾಡಿ.",

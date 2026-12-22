@@ -2,8 +2,9 @@
 // "My plan isn't working": the client picks what gets in the way. The care team and the review agent take it from there;
 // a clinician approves any change before the client sees it.
 import { useEffect, useState } from "react";
-import { supabaseClientArea } from "@/lib/supabase-browser";
-import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
+import { clientToken } from "@/lib/supabase-browser";
+import { dropDraft, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate, restartIfStuck } from "@/lib/app-update";
+import { LIMIT, isTimedOut, withTimeLimit } from "@/lib/time-limit";
 import type { ClientDict } from "@/lib/client-i18n";
 import type { AppDict, Reason } from "@/lib/app-i18n";
 import type { Lang } from "@/lib/i18n";
@@ -37,14 +38,16 @@ export function PlanChangeForm({ lang, app, a, errors, owner, onClose, onSent }:
     e.preventDefault();
     if (!picked.length && !note.trim()) return setMsg({ kind: "error", text: app.notWorkingPick });
     setBusy(true); setMsg(null);
-    const token = (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
-    const r = await requestReviewAction(token, picked, note.trim(), lang)
-      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
-    if (!r) return; // reloading for the new version of the app; what was picked and written is kept
+    // Each wait has a time limit (lib/time-limit.ts). One that never finishes restarts the page (lib/app-update.ts).
+    const r = await clientToken()
+      .then((token) => withTimeLimit(requestReviewAction(token, picked, note.trim(), lang), LIMIT.action, "request"))
+      .catch((err: unknown) => (reloadIfOutOfDate(err) || restartIfStuck(err) ? null
+        : { ok: false as const, error: isTimedOut(err) ? ("offline" as const) : ("bad" as const) }));
+    if (!r) return; // reloading for the new version of the app, or to reconnect; what was picked and written is kept
     setBusy(false);
     if (r.ok) { setMsg({ kind: "done", text: app.notWorkingDone }); setTimeout(onSent, 2500); return; }
     if (r.error === "busy") { setMsg({ kind: "done", text: app.notWorkingBusy }); setTimeout(onSent, 2500); return; }
-    setMsg({ kind: "error", text: r.error === "too_many" ? a.errTooMany : r.error === "signin" ? a.errSignin : r.error === "paused" ? a.errPaused : errors.generic });
+    setMsg({ kind: "error", text: r.error === "too_many" ? a.errTooMany : r.error === "signin" ? a.errSignin : r.error === "paused" ? a.errPaused : r.error === "offline" ? errors.offline : errors.generic });
   }
 
   return (
