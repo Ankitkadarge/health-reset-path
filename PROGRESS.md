@@ -603,6 +603,17 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
 - **New words** for a native speaker to check: the two messages in Hindi and Kannada (`restarted` and `offline` in `web/lib/client-i18n.ts`).
 - Code: main 2d6fd54 (21c2eb6 on the branch). Files: the new `web/lib/time-limit.ts`; `web/lib/app-update.ts` (`restartIfStuck`); `web/lib/supabase-browser.ts` (`clientToken`); `web/app/UpdateCheck.tsx` and `web/app/[lang]/layout.tsx` (the note); `web/app/api/version/route.ts` (the log line); `SaathiChat.tsx`, `TodayCard.tsx` and `PlanChangeForm.tsx` in `web/app/[lang]/app/`; and `web/lib/client-i18n.ts`.
 
+### Launch video: script and recording checklist (Day 5, 23 Dec)
+
+- **Written** as a Claude Doc: [Health Reset Path launch video: script and recording checklist](https://claude.ai/artifact/BKw3v8WwX2AzKbEChirJcD). It holds a 9-scene script of about 2 minutes 40 seconds (about 380 spoken words), a recording checklist for the iPhone and the computer, an 11-shot list in filming order, the words to use and to avoid, and 5 questions for the founder.
+- **The story** follows a new test client, Rajendra (TEST), from joining to daily follow-up. No real client appears.
+- **Checked against the live code:** the warning signs and the 112 reply; katori and roti portions; the board's labels ("On plan", "Partly", "Off plan", "No check-in yet", "URGENT: call now"); the "Plan isn't working" review; the approver's name and registration number on the client page; the join form's "About 10 minutes".
+- The shot list's warning message ("Meri sugar 62 aayi hai, haath kaanp rahe hain") was run through Saathi's red-flag check and is caught (sugar below 70). "Aam kha sakta hoon?" is not.
+- **The two published numbers were checked on PubMed** (23 Dec): ICMR-INDIAB-17, 11.4% with diabetes and 15.3% with prediabetes among 113,043 adults (doi 10.1016/S2213-8587(23)00119-5); Nanditha 2020, no significant benefit from text messages over 2 years (doi 10.1007/s00125-019-05061-y). The WHO 2003 adherence figure is from the project brief, as on the home page.
+- **Recording order matters:** the warning message goes last on the phone. While an urgent alert is open, Saathi pauses its normal replies and the daily message for that client.
+- **Founder, after recording:** close the test urgent alert, and approve or reject the test plan change.
+- **Open questions** (also in the doc): where the video is submitted and its length limit; which web address to show; on camera or not; English or Hindi screens; whether a real client who has agreed can be mentioned.
+
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
 - **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
@@ -636,6 +647,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- The launch video (Day 5): drop scene 8 (the care team board and the plan change) and the on-camera shots. The rest of the script still makes sense without them.
 - The restart for a send that never gets an answer (live): to undo, revert commit 2d6fd54 and deploy. There is no database change. Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.
 - Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
 - The join form fixes from 22 Dec (live): to undo, revert commits 9eee232 and then 5be7cda, and deploy. There is no database change. Without them, the form can open on a programme kept from an earlier visit instead of the one just tapped, and Saathi's language stays as kept from an earlier visit, whatever the page's language.
