@@ -155,7 +155,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
 8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy. Later that night (11:14 pm) the check was seen running on the founder's iPhone; a reload on an iPhone is still to be seen.
-9. Try Saathi in Hinglish (live since 22 Dec, about 11:19 pm IST): from a test client account with an approved plan, send "Aam kha sakta hoon?". The reply should be in Hinglish (Hindi in English letters) and follow the answer map (whole fruit is fine, one portion, such as half a mango). See "Saathi: Hindi typed in English letters" below. Two tries on 22 Dec did not reach the server; try again any time.
+9. Try Saathi in Hinglish (live since 22 Dec, about 11:19 pm IST): from a test client account with an approved plan, send "Aam kha sakta hoon?". The reply should be in Hinglish (Hindi in English letters) and follow the answer map (whole fruit is fine, one portion, such as half a mango). See "Saathi: Hindi typed in English letters" below. Two tries on 22 Dec got stuck on the phone and never reached the server (see "A send that never gets an answer"). To try again, first close the app fully (swipe it away), then open it and log in again if it asks.
 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
@@ -564,7 +564,7 @@ The founder asked to fix the two gaps the reply tests found (see "Saathi's reply
 - Not checked live yet: a real chat. From a test client account, send "Aam kha sakta hoon?": the reply should be in Hinglish (founder to-do 9).
   - A first try (22 Dec, about 11:21 pm IST) could not be confirmed: the server logs show no chat message after the deploy (none since 10:41 pm IST, from any device). Each chat message Saathi answers leaves a line like "Saathi: coaching (plan_question, answer card A4)", so look for that line after the next try.
   - A second try (about 11:25 pm IST) didn't reach the server either. From 11:15 to 11:28 pm nothing came from any device, not even the update check the app makes each time it comes on screen (at most once a minute). The last thing the app saved, for any account, was at 11:07 pm.
-  - When sending fails, the chat shows an error and keeps the words in the box. So a message that shows as sent with no reply would be a bug to look into.
+  - The founder then saw the message shown as sent, with Saathi's typing dots and no reply: a bug, found and fixed on the branch. See "A send that never gets an answer" below.
 - Code: main f53e452 (be27a90 on the branch). Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
 
 ### Join form: the programme tapped and Saathi's language (22 Dec, live)
@@ -576,6 +576,25 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
   - 5 new tests in `tests/start-draft.test.ts`. That session reported 169 tests passing on the live code, and both fixes working on the live site at iPhone 13 size.
   - Checked here afterwards: the commit is on main, on top of Saathi's fixes; the new deploy serves both addresses; `/api/version` is now 2a6e372aa241; and there are no server errors. With main merged into the branch, 187 tests pass, and type checks and lint are clean.
 - A deploy only, with no database change. Code: main 5be7cda. Files: `web/app/[lang]/start/StartWizard.tsx` and a new `web/lib/start-draft.ts`.
+
+### A send that never gets an answer (22 Dec, on the branch, not live)
+- **What happened.** On the founder's iPhone (the home-screen app), at about 11:21 and 11:25 pm IST, a chat message showed as sent, with Saathi's typing dots, and no reply ever came. Nothing reached the server.
+- **Why (most likely).** At 11:14 pm the app came back on screen and renewed the client's sign-in, which lasts an hour.
+  - Supabase answered (its log shows it), but the answer never got back into the app, most likely because the iPhone put the app in the background while the request was going.
+  - The sign-in library makes everything that needs the sign-in wait for that same renewal, with no time limit. So each send waited for good, before anything was sent. And while a send waits, the page doesn't reload itself for an update.
+  - Since then the founder's iPhone has made no request, so the app is probably still on that screen. That renewal used up the old renewal code, so the app will probably ask the founder to log in again when it is opened.
+- **The fix.**
+  - Time limits: 20 seconds for the sign-in, 60 seconds for Saathi's reply, and 30 seconds for a tick, a check-in chip or "My plan isn't working". Saathi's real replies over the last day took 3 to 5 seconds each (15 replies, seen in the database's log).
+  - When one runs out, the app restarts the page: a fresh page gets a fresh sign-in and connection. What was typed, and a photo, is put back, and a note says "The app restarted to reconnect. Please try again." (in Hindi and Kannada too).
+  - At most one restart every 2 minutes, so it can never loop. After that, or when the phone knows it has no internet, the chat says "Could not connect. Please check your internet and try again." and keeps the words. With no internet a restarted page couldn't open: an iPhone home-screen app would be left on an error screen.
+  - If the message got through after all (the chat history shows it after the restart), its words are not put back, so it isn't sent twice.
+  - Each restart is noted in the server log, for example "Restarted after waiting too long for the sign-in (iPhone, home-screen app): up to date".
+- **Checks:**
+  - 6 new tests in `tests/time-limit.test.ts`. 193 tests pass, and type checks and lint are clean.
+  - A browser test at iPhone 13 size, with a production build and fake data (Rajendra TEST), holding back the answers: all 28 checks pass. The cases: the sign-in renewal never answers (restart after about 20 seconds, the note, the words back, the log line); stuck again within 2 minutes (the error, no restart, the words kept); the restarted page can't renew the sign-in (the login page, with the note, and the words kept for after logging in); the server's answer never comes (restart after about 60 seconds); the message got through after all (the words not put back); a send that gets its answer (no restart); and no internet (no restart, the error, the words kept).
+  - Not tested on a real iPhone: the lost answer can't be made to happen on purpose. Once it is live, a restart shows up in the Vercel logs.
+- **New words** for a native speaker to check: the two messages in Hindi and Kannada (`restarted` and `offline` in `web/lib/client-i18n.ts`).
+- Code: 21c2eb6 on the branch. Files: the new `web/lib/time-limit.ts`; `web/lib/app-update.ts` (`restartIfStuck`); `web/lib/supabase-browser.ts` (`clientToken`); `web/app/UpdateCheck.tsx` and `web/app/[lang]/layout.tsx` (the note); `web/app/api/version/route.ts` (the log line); `SaathiChat.tsx`, `TodayCard.tsx` and `PlanChangeForm.tsx` in `web/app/[lang]/app/`; and `web/lib/client-i18n.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -610,6 +629,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- The restart for a send that never gets an answer (on the branch, not live). Without it, a send that gets stuck on a phone shows Saathi's typing dots until the app is closed and opened again.
 - Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
 - The join form fixes from 22 Dec (live): to undo, revert commit 5be7cda and deploy. There is no database change. Without them, the form can open on a programme kept from an earlier visit instead of the one just tapped, and Saathi's language stays as kept from an earlier visit, whatever the page's language.
 - The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
