@@ -154,7 +154,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 5. The hero image looks like medical scrubs; Saathi must not look like a nurse (safety rule 3). Replace it when you can.
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
-8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy.
+8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy. Later that night (11:14 pm) the check was seen running on the founder's iPhone; a reload on an iPhone is still to be seen.
 9. Try Saathi in Hinglish (live since 22 Dec, about 11:19 pm IST): from a test client account with an approved plan, send "Aam kha sakta hoon?". The reply should be in Hinglish (Hindi in English letters) and follow the answer map (whole fruit is fine, one portion, such as half a mango). See "Saathi: Hindi typed in English letters" below.
 
 ### Logo (20 Dec)
@@ -533,6 +533,7 @@ All six are fixed.
   - A fresh start loads the newest version, so the app was up to date each time. But the case the fix is for (an app paused and woken) did not come up, and the log has no "Update check" line from the iPhone.
   - Also checked: the reminders' service worker doesn't handle page requests, and the app loads its data only when the page starts. So all five were fresh starts.
   - The steps above were changed after this try: lock the phone, rather than swipe the app away or switch apps.
+- **Seen on a real iPhone (22 Dec, 11:14 pm IST).** The founder's home-screen app came back on screen from a pause. The log shows "Update check (iPhone, home-screen app, after: shown): up to date", and the database's log shows the iPhone's sign-in refresh at the same moment. So the check runs on that iPhone. This time the usual "back on screen" event arrived. Not seen on a real phone yet: the clock (after: woke), and a reload after an update.
 - One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
 - Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
@@ -560,6 +561,7 @@ The founder asked to fix the two gaps the reply tests found (see "Saathi's reply
   - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 22 seconds), so pages already open keep working.
 - Checked on the live site after the deploy: the new deploy serves both addresses, `/api/version` went from 88d754541f0d to 8161119be69e, and there are no server errors.
 - Not checked live yet: a real chat. From a test client account, send "Aam kha sakta hoon?": the reply should be in Hinglish (founder to-do 9).
+  - A first try (22 Dec, about 11:21 pm IST) could not be confirmed: the server logs show no chat message after the deploy (none since 10:41 pm IST, from any device). Each chat message Saathi answers leaves a line like "Saathi: coaching (plan_question, answer card A4)", so look for that line after the next try.
 - Code: main f53e452 (be27a90 on the branch). Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
