@@ -45,3 +45,22 @@ test("all other kept answers stay when either fix applies", () => {
   assert.deepEqual(a.conditions, ["diabetes"]);
   assert.equal(a.consent, true);
 });
+
+test("bug 3: en, to Hindi, back to English, pick Kannada, to Hindi again: Saathi stays Kannada", () => {
+  // Each language's page reads what the browser kept when it comes on screen (see StartWizard's restore step).
+  let store: KeptStart | null = null;
+  const open = (page: "en" | "hi" | "kn") => {
+    const s = startingAnswers(page, store, null);
+    store = { a: s.a, step: "about", langChosen: s.langChosen };
+    return s;
+  };
+  assert.equal(open("en").a.language, "en");
+  assert.equal(open("hi").a.language, "hi"); // not picked yet: follows the page
+  const back = open("en");
+  assert.equal(back.a.language, "en");
+  store = { a: { ...back.a, language: "kn", name: "Rajendra (TEST)" }, step: "about", langChosen: true }; // picks Kannada
+  const again = open("hi");
+  assert.equal(again.a.language, "kn");
+  assert.equal(again.langChosen, true);
+  assert.equal(again.a.name, "Rajendra (TEST)");
+});
