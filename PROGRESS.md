@@ -576,8 +576,8 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
   - 5 new tests in `tests/start-draft.test.ts`. That session reported 169 tests passing on the live code, and both fixes working on the live site at iPhone 13 size.
   - Checked here afterwards: the commit is on main, on top of Saathi's fixes; the new deploy serves both addresses; `/api/version` is now 2a6e372aa241; and there are no server errors. With main merged into the branch, 187 tests pass, and type checks and lint are clean.
 - A deploy only, with no database change. Code: main 5be7cda. Files: `web/app/[lang]/start/StartWizard.tsx` and a new `web/lib/start-draft.ts`.
-- **Follow-up, live at about 11:40 pm IST** (main 9eee232, from the same session). A language picked by hand on the form now survives going back to a page in another language. Before, Next.js showed the form again with its old state, and the follow-the-page rule saved the page's language over the one picked.
-  - 1 new test in `tests/start-draft.test.ts`, and a phone-size browser check of all three join form fixes: `npm run check:join-form -- <address>`.
+- **Follow-up, live at about 11:40 pm IST** (main 9eee232, from the same session, which reported the founder's OK). A language picked by hand on the form now survives going back to a page in another language. Before, Next.js showed the form again with its old state, and the follow-the-page rule saved the page's language over the one picked.
+  - 1 new test in `tests/start-draft.test.ts`, and a phone-size browser check of all three join form fixes: `npm run check:join-form -- <address>` (not part of `npm test`). That session reported 170 tests passing on the live code, and all 7 browser checks passing on the live site.
   - Checked here afterwards: the new deploy serves both addresses, `/api/version` is now 022cc39f2046, and there are no server errors. With main merged into the branch, 194 tests pass, and type checks and lint are clean.
 
 ### A send that never gets an answer (22 Dec, on the branch, not live)
