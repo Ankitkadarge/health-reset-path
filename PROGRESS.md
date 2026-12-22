@@ -414,10 +414,11 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
   - the client app page opens with the update check in it, and the check's code carries the same 532b104fcebc, so pages opened now will notice the next update;
   - no server errors.
 - Not tested yet: on a real phone. The real test is the next deploy: leave the app open, deploy, then come back to it. It should reload by itself, with nothing lost.
+- That next deploy was the programmes link fix (22 Dec): the version went from 532b104fcebc to c749fdcf54e6, and the log shows no "action not found" errors. Not yet seen on a phone: an app opened after the first deploy should reload by itself when it comes back on screen.
 - Native speakers should check the new Hindi and Kannada lines ("The app was just updated…" and "Please upload your report again…").
 - Code: commit 66cdb4f on the branch, fc6f482 on main. New `web/lib/app-update.ts`, `web/app/UpdateCheck.tsx`, `web/app/api/version/route.ts` and `tests/app-update.test.ts`. Also changed: `web/next.config.ts`, both layouts, the chat, the "My plan isn't working" form, the Today card, the reminders, the client home page, the sign-up form, the care team's client page and chat panel, the words (`web/lib/client-i18n.ts`, `web/lib/start-i18n.ts`) and `web/app/globals.css`.
 
-### "Compare the programmes" link on the home page (22 Dec, on the branch, not live)
+### "Compare the programmes" link on the home page (22 Dec, live)
 - The founder reported that the link does nothing: it went to `#join`, a name left from when the sign-up form was on the home page.
 - Found: the programme choices section had kept the name `join`, so in a test browser (Chrome, phone and desktop sizes, English, Hindi and Kannada) the old link did scroll to "Choose your programme". Not checked: iPhone Safari, which this workspace can't run.
 - Changed anyway, as asked: the section is now `programmes` and the link points there. `join` stays on the section's inner box, so older links ending in `#join` still land on the programme choices.
@@ -426,7 +427,13 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
   - old `#join` links land on it too;
   - no two parts of the page share a name;
   - type checks and lint are clean.
-- Code: commit a210ba7, `web/app/[lang]/page.tsx` only.
+- Code: commit a210ba7 on the branch, c862657 on main; `web/app/[lang]/page.tsx` only.
+- Went live on 22 Dec, with the founder's OK: a deploy only, with no database change.
+- Checked after the deploy:
+  - the deploy built from this change serves both addresses;
+  - `/api/version` now shows c749fdcf54e6;
+  - no server errors.
+- Not checked yet: tapping the link on the founder's phone.
 - If it still does nothing on the founder's phone, the next step is to find out which page and which browser.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
