@@ -54,6 +54,7 @@ export type Landing = {
   programmes: { pick: string };
   closing: { title: string; body: string };
   // The meal in the example photo: North Indian (daliya, curd, tea) or South Indian (ragi dosa, chutney, coffee).
+  demoNote: string; // demo mode only (DemoNote.tsx): plans shown before a clinician reviews them
   meal: "north" | "south";
 };
 
@@ -175,6 +176,7 @@ const en: Landing = {
     title: "Start with a 10‑minute health profile.", // \u2011: a hyphen that never breaks the line
     body: "A clinician approves your plan before Saathi's first check-in. Nothing to install: it opens in your phone's browser.",
   },
+  demoNote: "Demo right now: plans are made by AI and shown to you straight away, before a doctor or dietitian reviews them. Each one is clearly labelled as a demo plan.",
   meal: "north",
 };
 
@@ -291,6 +293,7 @@ const hi: Landing = {
     title: "10 मिनट की सेहत प्रोफ़ाइल से शुरुआत करें।",
     body: "साथी की पहली बातचीत से पहले डॉक्टर आपकी योजना मंज़ूर करते हैं। कुछ भी इंस्टॉल नहीं करना: यह आपके फ़ोन के ब्राउज़र में खुलता है।",
   },
+  demoNote: "अभी डेमो चल रहा है: प्लान AI बनाता है और डॉक्टर या डायटीशियन की जाँच से पहले ही आपको दिखा दिया जाता है। हर प्लान पर साफ़ लिखा होता है कि यह डेमो प्लान है।",
   meal: "north",
 };
 
@@ -407,6 +410,7 @@ const kn: Landing = {
     title: "10 ನಿಮಿಷದ ಆರೋಗ್ಯ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಆರಂಭಿಸಿ.",
     body: "ಸಾಥಿಯ ಮೊದಲ ವಿಚಾರಣೆಗೆ ಮುನ್ನ ವೈದ್ಯರು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಅನುಮೋದಿಸುತ್ತಾರೆ. ಏನನ್ನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕಿಲ್ಲ: ಇದು ನಿಮ್ಮ ಫೋನ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ತೆರೆಯುತ್ತದೆ.",
   },
+  demoNote: "ಸದ್ಯ ಡೆಮೊ ನಡೆಯುತ್ತಿದೆ: ಯೋಜನೆಗಳನ್ನು AI ತಯಾರಿಸುತ್ತದೆ ಮತ್ತು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸುವ ಮೊದಲೇ ನಿಮಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪ್ರತಿಯೊಂದನ್ನೂ ಡೆಮೊ ಯೋಜನೆ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲಾಗಿರುತ್ತದೆ.",
   meal: "south",
 };
 

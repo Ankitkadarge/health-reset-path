@@ -68,3 +68,13 @@ test("the database rules: demo release only with the switch on, demo consent, a 
   assert.match(sql, /grant execute on function public\.planner_release_demo\(text, uuid\) to anon;/);
   assert.match(sql, /update private\.settings set value = 'false'/); // how to switch it off is written down
 });
+
+test("the home page has a demo note in every language, honest and without banned wording", async () => {
+  const { LANDING } = await import("../web/lib/landing-i18n.js");
+  for (const l of LANGS) {
+    const note = LANDING[l].demoNote;
+    assert.match(note, /AI/);
+    assert.doesNotMatch(note, APPROVED[l]);
+    assert.equal(hasBannedWording(note), false);
+  }
+});

@@ -2427,3 +2427,17 @@
     display: none;
   }
 }
+
+/* Demo mode (DemoNote.tsx): next to the "a clinician approves" promises while demo mode is on. Its own light box,
+   so it reads the same on the white approval section and the closing band. */
+.lp .lp-demo-note {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--lp-orange);
+  border-radius: 8px;
+  background: #FFF4EA;
+  color: var(--lp-ink);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}

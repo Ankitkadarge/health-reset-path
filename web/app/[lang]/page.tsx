@@ -12,6 +12,7 @@ import { urgentReply } from "@/lib/saathi/redflags";
 import logo from "@/public/logo.png";
 import { Icon, type IconName } from "./Icon";
 import { Approval } from "./_landing/Approval";
+import { DemoNote } from "./_landing/DemoNote";
 import { DayStage } from "./_landing/DayStage";
 import { Dock } from "./_landing/Dock";
 import { IndiaDots } from "./_landing/IndiaDots";
@@ -178,7 +179,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        <Approval A={L.approve} />
+        <Approval A={L.approve} demoNote={L.demoNote} />
 
         <section className="lp-sec lp-why" aria-labelledby="lp-why-title">
           <div className="lp-wrap lp-why-grid">
@@ -367,6 +368,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               {L.closing.title}
             </h2>
             <p className="lp-lead">{L.closing.body}</p>
+            <DemoNote text={L.demoNote} />
             <div className="lp-cta-row" id="lp-closing-cta">
               <Link className="lp-btn lp-btn-lg" href={start}>
                 {t.cta}

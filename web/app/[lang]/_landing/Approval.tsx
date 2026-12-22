@@ -3,8 +3,9 @@
 // shows the clinician's change, ticks the notes and presses the stamp.
 import type { Landing } from "@/lib/landing-i18n";
 import { Icon } from "../Icon";
+import { DemoNote } from "./DemoNote";
 
-export function Approval({ A }: { A: Landing["approve"] }) {
+export function Approval({ A, demoNote }: { A: Landing["approve"]; demoNote: string }) {
   return (
     <section className="lp-sec lp-approve" aria-labelledby="lp-approve-title">
       <div className="lp-wrap lp-approve-grid">
@@ -13,6 +14,7 @@ export function Approval({ A }: { A: Landing["approve"] }) {
             {A.title}
           </h2>
           <p>{A.lead}</p>
+          <DemoNote text={demoNote} />
           <fieldset className="lp-switch">
             <legend className="lp-vh">{A.view}</legend>
             <label>
