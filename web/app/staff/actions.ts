@@ -66,8 +66,11 @@ export async function sendWelcomeAction(accessToken: string, signupId: string): 
   const { data: s } = await db.from("signups").select("name, phone, language, status").eq("id", signupId).maybeSingle();
   if (!s) return { ok: false, error: "Client not found." };
   if (s.status === "opted_out") return { ok: false, error: "This client has stopped messages. Do not message them." };
-  const { data: approved } = await db.from("plans").select("id").eq("signup_id", signupId).eq("status", "approved").limit(1);
+  const { data: approved } = await db.from("plans").select("id, demo").eq("signup_id", signupId).eq("status", "approved")
+    .order("version", { ascending: false }).limit(1);
   if (!approved?.length) return { ok: false, error: "No approved plan yet." };
+  // The template says "Your clinician has approved your plan": not true for a demo plan.
+  if ((approved[0] as { demo?: boolean }).demo) return { ok: false, error: "This client has a demo plan that no clinician has reviewed, and the WhatsApp template says a clinician approved it. Review and approve a new version first." };
 
   const first = String(s.name).replace(/\s*\(TEST\)/, "").trim().split(/\s+/)[0];
   if (dryRun()) {

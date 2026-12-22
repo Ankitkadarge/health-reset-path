@@ -43,10 +43,11 @@ function ticksFromCheckins(checkins: CheckinLite[], day: string, walkGoal: numbe
 }
 
 type Profile = { name: string | null; email: string | null; language: Lang; signup_id: string | null };
-type Signup = { name: string; phone: string; language: Lang; status: string; programme_months: number | null };
+type Signup = { name: string; phone: string; language: Lang; status: string; programme_months: number | null; consent_text_version: string | null };
 type Changes = { list?: string[]; for_client?: { language?: string; text?: string } } | null;
-type Plan = { plan: PlanDraft; approver_name: string; approved_at: string; version: number; changes: Changes };
-type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[]; ticks: Tick[] | null };
+// demo: sent before a clinician reviewed it (demo mode, supabase/migrations/20261222200000_demo_plans.sql); no approver.
+type Plan = { plan: PlanDraft; approver_name: string | null; approved_at: string; version: number; changes: Changes; demo: boolean };
+type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; demoWaiting?: boolean; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[]; ticks: Tick[] | null };
 const TABS = ["chat", "today", "plan", "progress"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_ICON: Record<Tab, IconName> = { chat: "chat", today: "sun", plan: "clipboard", progress: "chart" };
@@ -85,13 +86,14 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       const p: Profile = (profile as Profile) ?? { name: null, email: s.session.user.email ?? null, language: lang, signup_id: null };
       if (!p.signup_id) return setData({ profile: p, signup: null, plan: null, startedAt: null, reviews: [], checkins: [], ticks: null });
       const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
-      const [su, pl, first, rv, ck, tk] = await Promise.all([
-        sb.from("signups").select("name, phone, language, status, programme_months").eq("id", p.signup_id).maybeSingle(),
-        sb.from("plans").select("plan, approver_name, approved_at, version, changes").eq("status", "approved").order("version", { ascending: false }).limit(1),
+      const [su, pl, first, rv, ck, tk, dm] = await Promise.all([
+        sb.from("signups").select("name, phone, language, status, programme_months, consent_text_version").eq("id", p.signup_id).maybeSingle(),
+        sb.from("plans").select("plan, approver_name, approved_at, version, changes, demo").eq("status", "approved").order("version", { ascending: false }).limit(1),
         sb.from("plans").select("approved_at").eq("status", "approved").order("approved_at", { ascending: true }).limit(1),
         sb.from("reviews").select("id, created_at, trigger, status").order("created_at", { ascending: false }).limit(6),
         sb.from("checkins").select("created_at, type, on_plan, notes, barrier, barrier_detail").gte("created_at", weekAgo).order("created_at"),
         sb.from("day_ticks").select("item, status").eq("day", istDate(new Date())),
+        sb.rpc("demo_plans_on"),
       ]);
       if (!alive) return;
       setData({
@@ -100,6 +102,8 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         reviews: (rv.data as ReviewRow[]) ?? [],
         checkins: ((ck.data as (Omit<CheckinLite, "at"> & { created_at: string })[]) ?? []).map((c) => ({ ...c, at: c.created_at })),
         ticks: tk.error ? null : ((tk.data as Tick[]) ?? []),
+        // Waiting for a demo plan: demo mode is on and they agreed to the demo wording (it comes in minutes, unreviewed).
+        demoWaiting: dm.data === true && !!(su.data as Signup | null)?.consent_text_version?.endsWith("+demo"),
       });
     })();
     return () => { alive = false; };
@@ -203,7 +207,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
               </li>
             ))}
           </ol>
-          <p>{a.waiting}</p>
+          <p>{data.demoWaiting ? a.waitingDemo : a.waiting}</p>
         </section>
       )}
 
@@ -296,7 +300,7 @@ function AppSkeleton({ label }: { label: string }) {
   );
 }
 
-function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, changes }, a, app, date }: {
+function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, changes, demo }, a, app, date }: {
   plan: Plan; a: ClientDict["app"]; app: AppDict; date: (s: string) => string;
 }) {
   const changeText = changes?.for_client?.text?.trim();
@@ -305,7 +309,9 @@ function PlanForClient({ plan: { plan: p, approver_name, approved_at, version, c
     <>
       <section className="card">
         <CardTitle icon="clipboard">{a.planTitle}</CardTitle>
-        <p className="approval"><Icon name="shield" /><span>{fill(a.approvedBy, { name: approver_name, date: date(approved_at) })}</span></p>
+        {demo
+          ? <p className="approval approval-demo"><Icon name="help" /><span>{fill(a.demoPlan, { date: date(approved_at) })}</span></p>
+          : <p className="approval"><Icon name="shield" /><span>{fill(a.approvedBy, { name: approver_name ?? "", date: date(approved_at) })}</span></p>}
         <p className="plan-version">{fill(app.versionNote, { v: String(version) })}</p>
         {version > 1 && changeText && (<>
           <h3>{app.changesTitle}</h3>

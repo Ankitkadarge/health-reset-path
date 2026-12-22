@@ -22,7 +22,7 @@ export type Ctx = {
   recent: { direction: "in" | "out"; body: string }[];
   last_client_message_at?: string | null;
   programme_months?: number | null; programme_day?: number | null;
-  plan_version?: number | null; plan_approved_at?: string | null;
+  plan_version?: number | null; plan_approved_at?: string | null; plan_demo?: boolean;
   plan_changes?: { summary?: string; list?: string[]; for_client?: { language?: string; text?: string } } | null;
   profile?: Record<string, unknown> | null;
   checkins?: CheckinLite[];
@@ -38,7 +38,7 @@ export function toSaathiContext(ctx: Ctx): Context {
     consent: ctx.status === "opted_out" ? "withdrawn" : "given",
     urgent_open: ctx.urgent_open,
     history: (ctx.recent ?? []).map((r) => ({ from: r.direction === "in" ? "client" : "saathi", text: r.body })),
-    programme: { months: ctx.programme_months ?? null, day: ctx.programme_day ?? null, plan_version: ctx.plan_version ?? null, plan_approved_at: ctx.plan_approved_at ?? null },
+    programme: { months: ctx.programme_months ?? null, day: ctx.programme_day ?? null, plan_version: ctx.plan_version ?? null, plan_approved_at: ctx.plan_approved_at ?? null, plan_demo: ctx.plan_demo === true },
     profile: ctx.profile ?? null,
     checkins: ctx.checkins ?? [],
     plan_changes: ctx.plan_changes?.list?.length ? ctx.plan_changes.list : null,

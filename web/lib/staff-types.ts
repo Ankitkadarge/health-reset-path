@@ -49,6 +49,7 @@ export type Plan = {
   approver_name: string | null;
   approver_reg_no: string | null;
   approved_at: string | null;
+  demo?: boolean; // demo mode: sent to the client before a clinician reviewed it; no approver
   clinician_notes: string | null;
   review_id?: string | null;
   changes?: { summary?: string; list?: string[]; for_client?: { language?: string; text?: string } } | null;

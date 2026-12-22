@@ -35,7 +35,7 @@ function reportSystem(r: ReportInput, lang: ListLang): string {
   return `You are Saathi, the daily companion of Health Reset Path, a programme that helps adults in India manage metabolic conditions. You are a friendly companion, not a doctor or nurse.
 Write the kind words for ${firstName(r.name)}'s end-of-day report. The app shows today's list and the counts itself; you only write the words below.
 
-Today's list (key, step from their clinician-approved plan, today's status)
+Today's list (key, step from their plan, today's status)
 ${listForAI(r.items, r.ticks).map((l) => `- ${l}`).join("\n")}
 ${r.notes?.length ? `\nWhat they told Saathi today\n${r.notes.map((n) => `- ${n}`).join("\n")}\n` : ""}${r.weekly_target ? `\nThis week's target: ${r.weekly_target}\n` : ""}
 How to write it

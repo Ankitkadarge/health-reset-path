@@ -26,7 +26,7 @@ export type Context = {
   urgent_open: boolean;                   // an urgent alert is waiting for a human
   history: { from: "client" | "saathi"; text: string }[]; // last few messages, oldest first
   // The fuller picture the web app has. All optional, so the terminal chat keeps working without them.
-  programme?: { months: number | null; day: number | null; plan_version?: number | null; plan_approved_at?: string | null } | null;
+  programme?: { months: number | null; day: number | null; plan_version?: number | null; plan_approved_at?: string | null; plan_demo?: boolean } | null;
   profile?: Record<string, unknown> | null; // the intake, without name and phone
   checkins?: CheckinLite[] | null;          // last 7 days, oldest first
   plan_changes?: string[] | null;           // what changed in the latest approved plan version
@@ -75,6 +75,7 @@ export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): Saat
     checkins: checkinLines(ctx.checkins),
     recurring_barrier: recurringBarrier(ctx.checkins),
     plan_changes: ctx.plan_changes ?? null,
+    plan_demo: ctx.programme?.plan_demo === true,
     review_in_progress: !!review && (review.status === "drafting" || review.status === "drafted"),
     today_list: items.length ? listForAI(items, ctx.ticks) : null,
     list_counts: items.length ? { done: p.done, total: p.total } : null,

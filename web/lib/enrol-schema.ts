@@ -6,6 +6,11 @@ import { CONDITIONS, LANGS } from "./i18n";
 import { normalisePhone } from "./signup-schema";
 
 export const ENROL_CONSENT_VERSION = "v4-2026-12-20-webapp";
+/** The consent text version to record. "+demo": the person agreed to the demo wording (plan shown before a clinician
+ *  reviews it). The database releases a demo plan only for these (supabase/migrations/20261222200000_demo_plans.sql). */
+export function consentVersion(demo: boolean): string {
+  return demo ? `${ENROL_CONSENT_VERSION}+demo` : ENROL_CONSENT_VERSION;
+}
 
 const text = (max: number) => z.string().trim().max(max).default("");
 const optNum = (min: number, max: number) =>

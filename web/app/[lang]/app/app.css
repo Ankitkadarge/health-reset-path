@@ -421,6 +421,9 @@ button.step-row[aria-pressed="true"]:hover .step-check { border-color: var(--gre
   color: var(--petrol-dark); font-size: 15px; line-height: 22px; font-weight: 600;
 }
 .approval .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--petrol-dark); }
+/* Demo mode: a plan sent before a clinician reviewed it. Orange, so it never reads as the approved (petrol) badge. */
+.approval-demo { background: var(--orange-10); color: var(--orange-dark); }
+.approval-demo .icon { color: var(--orange-dark); }
 .client-home .plan-version { margin: 0; color: var(--gray-60); font-size: 14px; line-height: 20px; }
 .client-home .client-msg { margin: 0; padding: 12px var(--s-15); border-radius: var(--radius-inner); background: var(--mist); }
 .client-home .client-change { border-left: 0; background: var(--petrol-10); }

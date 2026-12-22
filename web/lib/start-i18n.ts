@@ -2,6 +2,9 @@
 // Hindi and Kannada were written by AI: a native speaker must check them before real clients use them.
 import type { Lang } from "./i18n";
 
+/** consentPoints[APPROVAL_POINT] is the "a clinician approves every plan" line; demo mode shows demo.consentApproval instead. */
+export const APPROVAL_POINT = 3;
+
 export type StartDict = {
   title: string; intro: string; stepOf: string; next: string; back: string; optional: string; saved: string;
   steps: { consent: string; about: string; health: string; labs: string; life: string; account: string };
@@ -25,6 +28,8 @@ export type StartDict = {
   accountIntro: string; signedInAs: string; notYou: string; createAccount: string; haveAccount: string;
   email: string; password: string; passwordHint: string; toLogin: string; toSignup: string;
   submit: string; submitting: string; checkEmail: string;
+  // Demo mode (plans shown before a clinician reviews them): replaces consentPoints[APPROVAL_POINT] and doneText.
+  demo: { note: string; consentApproval: string; doneText: string };
   doneTitle: string; doneText: string; doneUpdated: string; openApp: string; uploadFailed: string;
   errors: { fix: string; required: string; phone: string; age: string; number: string; time: string; bp: string; consent: string; generic: string;
     phoneTaken: string; alreadyActive: string; busy: string; signin: string; weakPassword: string; exists: string; badLogin: string; file: string; reportAgain: string };
@@ -89,6 +94,11 @@ const en: StartDict = {
   submit: "Send my answers", submitting: "Sending…",
   checkEmail: "We sent a link to {email}. Open it on this device to confirm your email: your answers are saved here and you can send them right after.",
   doneTitle: "Thank you! You're in.",
+  demo: {
+    note: "Demo: right now, plans are made by AI and shown to you before a doctor or dietitian has reviewed them.",
+    consentApproval: "During this demo, your plan is made by AI and shown to you straight away, before a doctor or registered dietitian has reviewed it. It is clearly labelled as a demo plan. Follow your own doctor's advice, and keep taking your medicines exactly as prescribed. Saathi never changes your medicines.",
+    doneText: "Our AI is drafting your demo plan now. It usually appears in your app within a few minutes. It has not been reviewed by a doctor or dietitian yet, so follow your own doctor's advice.",
+  },
   doneText: "Our AI is drafting your plan now. A doctor or dietitian checks it before you see it, usually within a day. Saathi will greet you in your app as soon as it is approved.",
   doneUpdated: "Your answers are updated. Your care team will see the changes.",
   openApp: "Open my app",
@@ -163,6 +173,11 @@ const hi: StartDict = {
   submit: "मेरे जवाब भेजें", submitting: "भेज रहे हैं…",
   checkEmail: "हमने {email} पर एक लिंक भेजा है। ईमेल पक्का करने के लिए उसे इसी फ़ोन/कंप्यूटर पर खोलें: आपके जवाब यहीं सेव हैं और उसके बाद आप उन्हें भेज सकेंगे।",
   doneTitle: "धन्यवाद! आप जुड़ गए हैं।",
+  demo: {
+    note: "डेमो: अभी प्लान AI बनाता है और डॉक्टर या डायटीशियन की जाँच से पहले ही आपको दिखाया जाता है।",
+    consentApproval: "इस डेमो के दौरान आपका प्लान AI बनाता है और डॉक्टर या रजिस्टर्ड डायटीशियन की जाँच से पहले ही आपको दिखा दिया जाता है। उस पर साफ़ लिखा होगा कि यह डेमो प्लान है। अपने डॉक्टर की सलाह मानें और दवाइयाँ ठीक वैसे ही लेते रहें जैसे डॉक्टर ने लिखी हैं। साथी कभी आपकी दवाइयाँ नहीं बदलती।",
+    doneText: "हमारा AI अभी आपका डेमो प्लान तैयार कर रहा है। आम तौर पर कुछ ही मिनटों में यह आपके ऐप में दिख जाएगा। इसे अभी किसी डॉक्टर या डायटीशियन ने नहीं जाँचा है, इसलिए अपने डॉक्टर की सलाह मानें।",
+  },
   doneText: "हमारा AI अभी आपका प्लान तैयार कर रहा है। आपको दिखने से पहले डॉक्टर या डायटीशियन उसे जाँचते हैं, आम तौर पर एक दिन के अंदर। मंज़ूरी मिलते ही साथी ऐप में आपसे बात करेगी।",
   doneUpdated: "आपके जवाब अपडेट हो गए। आपकी केयर टीम बदलाव देख लेगी।",
   openApp: "मेरा ऐप खोलें",
@@ -237,6 +252,11 @@ const kn: StartDict = {
   submit: "ನನ್ನ ಉತ್ತರಗಳನ್ನು ಕಳುಹಿಸಿ", submitting: "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…",
   checkEmail: "{email} ಗೆ ಒಂದು ಲಿಂಕ್ ಕಳುಹಿಸಿದ್ದೇವೆ. ಇಮೇಲ್ ಖಚಿತಪಡಿಸಲು ಅದನ್ನು ಇದೇ ಸಾಧನದಲ್ಲಿ ತೆರೆಯಿರಿ: ನಿಮ್ಮ ಉತ್ತರಗಳು ಇಲ್ಲೇ ಉಳಿದಿವೆ, ನಂತರ ತಕ್ಷಣ ಕಳುಹಿಸಬಹುದು.",
   doneTitle: "ಧನ್ಯವಾದಗಳು! ನೀವು ಸೇರಿದ್ದೀರಿ.",
+  demo: {
+    note: "ಡೆಮೊ: ಸದ್ಯ ಯೋಜನೆಗಳನ್ನು AI ತಯಾರಿಸುತ್ತದೆ ಮತ್ತು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸುವ ಮೊದಲೇ ನಿಮಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ.",
+    consentApproval: "ಈ ಡೆಮೊ ಅವಧಿಯಲ್ಲಿ ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು AI ತಯಾರಿಸುತ್ತದೆ ಮತ್ತು ವೈದ್ಯರು ಅಥವಾ ನೋಂದಾಯಿತ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸುವ ಮೊದಲೇ ನಿಮಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ. ಅದನ್ನು ಡೆಮೊ ಯೋಜನೆ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲಾಗಿರುತ್ತದೆ. ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆಯನ್ನು ಪಾಲಿಸಿ ಮತ್ತು ವೈದ್ಯರು ಬರೆದಂತೆಯೇ ಔಷಧಿಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತಿರಿ. ಸಾಥಿ ಎಂದಿಗೂ ನಿಮ್ಮ ಔಷಧಿಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ.",
+    doneText: "ನಮ್ಮ AI ಈಗ ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ. ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲವೇ ನಿಮಿಷಗಳಲ್ಲಿ ಅದು ನಿಮ್ಮ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ. ಇದನ್ನು ಇನ್ನೂ ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆಯನ್ನು ಪಾಲಿಸಿ.",
+  },
   doneText: "ನಮ್ಮ AI ಈಗ ನಿಮ್ಮ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ. ನಿಮಗೆ ತೋರಿಸುವ ಮೊದಲು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಅದನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ, ಸಾಮಾನ್ಯವಾಗಿ ಒಂದು ದಿನದೊಳಗೆ. ಅನುಮೋದನೆ ಸಿಕ್ಕ ತಕ್ಷಣ ಸಾಥಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ.",
   doneUpdated: "ನಿಮ್ಮ ಉತ್ತರಗಳು ಅಪ್‌ಡೇಟ್ ಆಗಿವೆ. ನಿಮ್ಮ ಕೇರ್ ತಂಡ ಬದಲಾವಣೆಗಳನ್ನು ನೋಡುತ್ತದೆ.",
   openApp: "ನನ್ನ ಆ್ಯಪ್ ತೆರೆಯಿರಿ",

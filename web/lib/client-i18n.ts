@@ -26,6 +26,8 @@ export type ClientDict = {
     waiting: string;
     planTitle: string;
     approvedBy: string; // {name} {date}
+    demoPlan: string; // {date}: a demo plan, made by AI and not reviewed by a clinician
+    waitingDemo: string; // demo mode: the plan arrives in minutes, unreviewed
     message: string;
     meals: string;
     day: string;
@@ -116,6 +118,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       waiting: "A doctor or dietitian checks and approves your plan before you see it, usually within a day. It will appear here, and Saathi will greet you in the chat.",
       planTitle: "Your plan",
       approvedBy: "Approved by {name} on {date}",
+      demoPlan: "Demo plan, made by AI on {date}. Not yet reviewed by a doctor or dietitian: follow your own doctor's advice.",
+      waitingDemo: "Our AI is making your demo plan. It usually appears here within a few minutes, and Saathi will greet you in the chat. It is not reviewed by a doctor or dietitian first.",
       message: "From your care team",
       meals: "Meals",
       day: "Day",
@@ -204,6 +208,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       waiting: "आपको दिखाने से पहले डॉक्टर या डायटीशियन आपका प्लान जाँचकर मंज़ूर करेंगे, आम तौर पर एक दिन के अंदर। प्लान यहीं दिखेगा और साथी चैट में आपसे बात करेगी।",
       planTitle: "आपकी योजना",
       approvedBy: "{name} द्वारा {date} को मंज़ूर",
+      demoPlan: "डेमो प्लान, AI ने {date} को बनाया। अभी किसी डॉक्टर या डायटीशियन ने नहीं जाँचा है: अपने डॉक्टर की सलाह मानें।",
+      waitingDemo: "हमारा AI आपका डेमो प्लान बना रहा है। आम तौर पर कुछ ही मिनटों में यह यहाँ दिखेगा और साथी चैट में आपसे बात करेगी। इसे पहले कोई डॉक्टर या डायटीशियन नहीं जाँचता।",
       message: "आपकी केयर टीम की ओर से",
       meals: "खाना",
       day: "दिन",
@@ -292,6 +298,8 @@ export const CLIENT: Record<Lang, ClientDict> = {
       waiting: "ನಿಮಗೆ ತೋರಿಸುವ ಮೊದಲು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸುತ್ತಾರೆ, ಸಾಮಾನ್ಯವಾಗಿ ಒಂದು ದಿನದೊಳಗೆ. ಯೋಜನೆ ಇಲ್ಲೇ ಕಾಣಿಸುತ್ತದೆ, ಸಾಥಿ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ.",
       planTitle: "ನಿಮ್ಮ ಯೋಜನೆ",
       approvedBy: "{name} ಅವರಿಂದ {date} ರಂದು ಅನುಮೋದಿತ",
+      demoPlan: "ಡೆಮೊ ಯೋಜನೆ, {date} ರಂದು AI ತಯಾರಿಸಿದೆ. ಇನ್ನೂ ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸಿಲ್ಲ: ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆಯನ್ನು ಪಾಲಿಸಿ.",
+      waitingDemo: "ನಮ್ಮ AI ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ. ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲವೇ ನಿಮಿಷಗಳಲ್ಲಿ ಅದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ, ಸಾಥಿ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ. ಇದನ್ನು ಮೊದಲು ವೈದ್ಯರು ಅಥವಾ ಆಹಾರ ತಜ್ಞರು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.",
       message: "ನಿಮ್ಮ ಆರೈಕೆ ತಂಡದಿಂದ",
       meals: "ಊಟ",
       day: "ದಿನ",

@@ -47,13 +47,20 @@ export type SaathiBrief = {
   today_list?: string[] | null;     // today's steps with key and status, from lib/saathi/checklist.ts
   list_counts?: { done: number; total: number } | null;
   app_words?: string | null;        // the app's tab and button names in the client's app language, from answers.ts
+  plan_demo?: boolean;              // demo mode: the plan was sent before a clinician reviewed it
 };
 
 const bullets = (lines: string[]) => lines.map((l) => `- ${l}`).join("\n");
 
 /** What Saathi knows about the client. Shared by the chat and the daily first message. */
+export const DEMO_PLAN_NOTE = "Important: this client's plan is a DEMO plan. It was made by AI and has NOT been reviewed by a doctor or dietitian yet. "
+  + "This overrides anything above that calls the plan approved: never say or suggest that a doctor, dietitian or clinician approved or checked it. "
+  + "If they ask, say honestly that it is a demo plan made by AI and not yet reviewed, that their care team can have a clinician look at it, "
+  + "and that they should follow their own doctor's advice and take their medicines exactly as prescribed.";
+
 export function aboutBlock(b: SaathiBrief): string {
   const parts: string[] = [];
+  if (b.plan_demo) parts.push(DEMO_PLAN_NOTE);
   const prog = b.programme;
   const progLine = prog && (prog.months || prog.day)
     ? `Programme: ${prog.months ? `${prog.months}-month programme` : "programme"}${prog.day ? `, day ${prog.day}` : ""}${prog.plan_version ? `, plan version ${prog.plan_version}` : ""}.`

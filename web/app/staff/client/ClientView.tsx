@@ -330,10 +330,14 @@ function PlanBlock({ plan, review, me, onChange }: { plan: Plan; review: Review 
     <article className={`plan plan-${plan.status}`}>
       <header className="plan-head">
         <h3>Version {plan.version}</h3>
-        <span className={`pill pill-plan-${plan.status}`}>{plan.status === "draft" ? "Draft: not approved" : plan.status === "approved" ? "Approved" : "Rejected"}</span>
+        <span className={`pill pill-plan-${plan.status}`}>{plan.status === "draft" ? "Draft: not approved" : plan.demo ? "Demo plan: not reviewed" : plan.status === "approved" ? "Approved" : "Rejected"}</span>
         <span className="muted">Drafted {when(plan.drafted_at)} by {plan.ai_model}</span>
       </header>
-      {plan.status !== "draft" && (
+      {plan.demo && (
+        <p className="notice notice-error">Demo plan: sent to the client on {plan.approved_at && when(plan.approved_at)} without a clinician&apos;s review (demo mode).
+          To review it, start a plan review for this client and approve the new version.</p>
+      )}
+      {plan.status !== "draft" && !plan.demo && (
         <p className="notice">{plan.status === "approved" ? "Approved" : "Rejected"} by {plan.approver_name} (reg. {plan.approver_reg_no}) on {plan.approved_at && when(plan.approved_at)}.
           {plan.clinician_notes && <> Notes: {plan.clinician_notes}</>}</p>
       )}

@@ -54,7 +54,8 @@ function plannerProfile(c: PlannerCtx): Record<string, unknown> {
   return { ...p, name: c.first_name.replace(/\s*\(TEST\)/, ""), language: c.language, age: p.age ?? c.age, programme_months: c.programme_months ?? p.programme_months };
 }
 
-/** Drafts the first plan after enrolment. Saved as a draft for the clinician; on failure the staff page gets an alert. */
+/** Drafts the first plan after enrolment. Saved as a draft for the clinician; on failure the staff page gets an alert.
+ *  Demo mode: the database then sends it to the client as a labelled demo plan, if they agreed to the demo wording. */
 export async function draftForSignup(signupId: string): Promise<{ ok: true; plan_id: string } | { ok: false; error: string }> {
   try {
     const c = await plannerContext(signupId, 14);
@@ -68,11 +69,28 @@ export async function draftForSignup(signupId: string): Promise<{ ok: true; plan
     if (error) throw new Error(error.message);
     if (!data) return { ok: false, error: "draft_waiting" };
     console.log(`Planner: draft saved for a new client (${r.findings.length} safety notes)`);
+    await releaseDemo(signupId, data as string, r.findings);
     return { ok: true, plan_id: data as string };
   } catch (e) {
     console.error("Plan draft failed:", errText(e));
     await alertStaff(signupId, "The AI could not draft this client's first plan. Open the client and press \"Draft plan with AI\", or write it by hand.", errText(e));
     return { ok: false, error: "ai_failed" };
+  }
+}
+
+/** Demo mode: sends a first draft to the client as a demo plan (the database decides: demo mode on, demo consent,
+ *  first plan). A draft the safety checker blocked still goes, by the founder's choice, with an alert for the care team. */
+async function releaseDemo(signupId: string, planId: string, findings: { level: string; message: string }[]): Promise<void> {
+  try {
+    const { data, error } = await supabasePublic().rpc("planner_release_demo", { p_key: botKey(), p_plan_id: planId });
+    if (error) throw new Error(error.message);
+    if (!data) return;
+    console.log("Planner: first plan sent to the client as a demo plan");
+    const blocks = findings.filter((f) => f.level === "block");
+    if (blocks.length) await alertStaff(signupId, "Demo plan sent to the client although the safety checker blocked it. Please review this client's plan.", blocks.map((b) => b.message).join(" | "));
+  } catch (e) {
+    console.error("Demo release failed:", errText(e));
+    await alertStaff(signupId, "The demo plan could not be sent: the draft is waiting for a clinician.", errText(e));
   }
 }
 

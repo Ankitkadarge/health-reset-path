@@ -1,17 +1,19 @@
 "use server";
 // Enrolment: the signed-in client sends their answers. The database checks who they are and saves the sign-up,
 // the full intake and the link to their account in one step. Then the AI drafts their plan in the background.
-// The draft waits for a clinician: nothing reaches the client until it is approved.
+// The draft waits for a clinician: nothing reaches the client until it is approved. In demo mode, for a client who
+// agreed to the demo wording, the first draft goes to them at once, labelled as a demo plan (lib/agents.ts).
 import { after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { enrolSchema, enrolErrors, buildProfile, ENROL_CONSENT_VERSION, type EnrolField } from "@/lib/enrol-schema";
+import { enrolSchema, enrolErrors, buildProfile, consentVersion, type EnrolField } from "@/lib/enrol-schema";
 import { alertStaff, draftForSignup, sendWelcome } from "@/lib/agents";
 
 export type EnrolResult =
   | { ok: true; signup_id: string; updated: boolean }
   | { ok: false; error: "signin" | "bad" | "consent" | "busy" | "phone_taken" | "already_active" | "generic"; fields?: EnrolField[] };
 
-export async function enrollAction(accessToken: string, raw: unknown): Promise<EnrolResult> {
+/** demoConsent: the consent step showed the demo wording, and the person agreed to it. */
+export async function enrollAction(accessToken: string, raw: unknown, demoConsent = false): Promise<EnrolResult> {
   if (typeof accessToken !== "string" || accessToken.length < 20 || accessToken.length > 4000) return { ok: false, error: "signin" };
   const parsed = enrolSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "bad", fields: enrolErrors(parsed.error) };
@@ -26,7 +28,7 @@ export async function enrollAction(accessToken: string, raw: unknown): Promise<E
 
   const { data, error } = await db.rpc("client_enroll", { p: {
     name: v.name, phone: v.phone, language: v.language, age: v.age, conditions: v.conditions,
-    other_condition: v.other_condition || null, consent: true, consent_version: ENROL_CONSENT_VERSION,
+    other_condition: v.other_condition || null, consent: true, consent_version: consentVersion(demoConsent === true),
     programme_months: v.programme_months, profile: buildProfile(v),
   } });
   if (error) { console.error("Enrolment failed:", error.message); return { ok: false, error: "generic" }; }

@@ -11,7 +11,7 @@ import { CONDITIONS, LANGS, LANG_NAMES, type Lang } from "@/lib/i18n";
 import { startingAnswers, type KeptStart } from "@/lib/start-draft";
 import { ACTIVITY, ALCOHOL, DIET_TYPES, MONTHS, SEXES, SMOKING, emptyAnswers, enrolSchema, labsMissingOrOld, type EnrolField } from "@/lib/enrol-schema";
 import { MAX_REPORT_BYTES, REPORT_TYPES } from "@/lib/signup-schema";
-import type { StartDict } from "@/lib/start-i18n";
+import { APPROVAL_POINT, type StartDict } from "@/lib/start-i18n";
 import { confirmReport } from "@/app/actions";
 import { enrollAction } from "./actions";
 import { Icon, type IconName } from "../Icon";
@@ -47,6 +47,9 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const [errs, setErrs] = useState<Partial<Record<EnrolField, string>>>({});
   const [restored, setRestored] = useState(false);
   const [langChosen, setLangChosen] = useState(false); // the person tapped a language for Saathi themselves
+  // Demo mode (plans shown before a clinician reviews them): null until the database has answered.
+  const [demo, setDemo] = useState<boolean | null>(null);
+  const [consentDemo, setConsentDemo] = useState(false); // the consent was ticked while the demo wording was shown
   const [file, setFile] = useState<File | null>(null);
   const [fileErr, setFileErr] = useState("");
   const [reportAgain, setReportAgain] = useState(false);
@@ -77,12 +80,14 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     const start = startingAnswers(lang, saved, url.searchParams.get("months"));
     setA(start.a);
     setLangChosen(start.langChosen);
+    setConsentDemo(saved?.consentDemo === true);
     if (url.searchParams.has("months")) { url.searchParams.delete("months"); history.replaceState(history.state, "", url); }
     if (saved?.step && STEPS.includes(saved.step)) setStep(saved.step);
     if (report) { setStep("labs"); setReportAgain(true); }
     setRestored(true);
 
     const sb = supabaseClientArea();
+    sb.rpc("demo_plans_on").then(({ data, error }) => setDemo(!error && data === true), () => setDemo(false));
     const onSession = async (s: { access_token: string; user: { id: string; email?: string } } | null) => {
       setSession(s ? { token: s.access_token, email: s.user.email ?? "" } : null);
       if (!s) return;
@@ -101,9 +106,14 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A consent ticked under the usual wording does not cover the demo wording: the person ticks it again.
   useEffect(() => {
-    if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step, langChosen }));
-  }, [a, step, langChosen, restored, done]);
+    if (restored && demo === true && a.consent === true && !consentDemo) setA((cur) => ({ ...cur, consent: false }));
+  }, [restored, demo, a.consent, consentDemo]);
+
+  useEffect(() => {
+    if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step, langChosen, consentDemo }));
+  }, [a, step, langChosen, consentDemo, restored, done]);
 
   // The answers above survive a reload for an app update; a picked report can't, so the reloaded page asks for it again
   // and shows the report box, where the request is.
@@ -170,7 +180,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
         }
       }
 
-      const r = await enrollAction(token, a);
+      const r = await enrollAction(token, a, demo === true && consentDemo);
       if (!r.ok) {
         if (r.fields?.length) { const s = STEPS.find((x) => STEP_FIELDS[x].some((f) => r.fields!.includes(f))); if (s) { check(STEP_FIELDS[s]); go(s); } }
         setAlert(r.error === "phone_taken" ? t.errors.phoneTaken : r.error === "already_active" ? t.errors.alreadyActive : r.error === "busy" ? t.errors.busy
@@ -201,7 +211,7 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     return (
       <div className="form-done start-done" role="status" tabIndex={-1}>
         <p className="form-done-main">{t.doneTitle}</p>
-        <p>{done.updated ? t.doneUpdated : t.doneText}</p>
+        <p>{done.updated ? t.doneUpdated : demo === true && consentDemo ? t.demo.doneText : t.doneText}</p>
         {done.uploadFailed && <p>{t.uploadFailed}</p>}
         <p><Link className="button button-primary" href={`/${lang}/app`}>{t.openApp}</Link></p>
       </div>
@@ -269,16 +279,18 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
         {alert && <p className="form-alert" role="alert">{alert}</p>}
 
         {step === "consent" && (<>
+          {demo && <p className="form-alert">{t.demo.note}</p>}
           <p>{t.consentIntro}</p>
           <ul className="icon-list consent-points">
-            {t.consentPoints.map((p, i) => {
+            {t.consentPoints.map((point, i) => (demo && i === APPROVAL_POINT ? t.demo.consentApproval : point)).map((p, i) => {
               const [head, rest] = gist(p);
               return <li key={p}><Icon name={CONSENT_ICONS[i] ?? "check"} /><span>{head && <><strong>{head}</strong> </>}{rest}</span></li>;
             })}
           </ul>
           <div className="field" data-kept="">
             <label className="consent">
-              <input type="checkbox" checked={a.consent === true} onChange={(e) => set("consent", e.target.checked)} aria-invalid={!!errs.consent || undefined} />
+              <input type="checkbox" checked={a.consent === true} disabled={demo === null}
+                onChange={(e) => { set("consent", e.target.checked); setConsentDemo(e.target.checked && demo === true); }} aria-invalid={!!errs.consent || undefined} />
               <span>{t.consentCheck}</span>
             </label>
             {err("consent")}

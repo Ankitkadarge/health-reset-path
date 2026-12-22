@@ -7,8 +7,9 @@ import type { Lang } from "./i18n";
 
 export type StartAnswers = ReturnType<typeof emptyAnswers>;
 
-/** What the form keeps in localStorage. `langChosen` is true once the person taps a language themselves. */
-export type KeptStart = { a?: Partial<StartAnswers>; step?: string; langChosen?: boolean };
+/** What the form keeps in localStorage. `langChosen` is true once the person taps a language themselves;
+ *  `consentDemo` once they tick the consent while the demo wording is shown. */
+export type KeptStart = { a?: Partial<StartAnswers>; step?: string; langChosen?: boolean; consentDemo?: boolean };
 
 export function startingAnswers(pageLang: Lang, kept: KeptStart | null, urlMonths: string | null): { a: StartAnswers; langChosen: boolean } {
   const a: StartAnswers = { ...emptyAnswers(pageLang, "6"), ...(kept?.a ?? {}) } as StartAnswers;
