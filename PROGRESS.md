@@ -372,7 +372,7 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Checked: Saathi replied with the AI at 00:45 IST on 22 Dec, with the new key (seen in the founder's screenshot).
 - **Founder to-do:** close the three alerts on the Today board once you have looked at them.
 - Lesson: before deleting an OpenAI key, check whether the live app uses it. The safe order is: make a new key, put it in Vercel, redeploy, check that Saathi answers, and only then delete the old key.
-- Known issue after every update: a chat page that was open before the update shows "Something went wrong. Please try again." when you send. Close the app and open it again, and it works. Fixed on the branch, not live yet: see "Pages reload themselves after an update" below.
+- Known issue after every update: a chat page that was open before the update shows "Something went wrong. Please try again." when you send. Close the app and open it again, and it works. Fixed, live on 22 Dec: see "Pages reload themselves after an update" below.
 
 ### Saathi's reply shows after the message (22 Dec, live)
 - The problem: in the chat, Saathi's reply sometimes showed above the client's message it answered (founder's screenshot, 22 Dec, 00:45 IST).
@@ -390,7 +390,7 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Went live on 22 Dec, with the founder's OK: the database change (migration "message_order") and a deploy (main 8500f6f; the same change is fb08683 on the branch).
 - Not checked yet: a new message on a phone after the update.
 
-### Pages reload themselves after an update (22 Dec, on the branch, not live)
+### Pages reload themselves after an update (22 Dec, live)
 - **The problem.** A page that was open before an update (for example the chat, left open on a phone) keeps the old version until it reloads. It misses fixes, and sending can fail with "Something went wrong. Please try again." Closing and opening the app fixed it.
 - **Why it happened on 22 Dec.** The redeploy for the new key was made without the build cache, which changed the codes the pages use to reach the server, so the open page's codes were no longer known. Normal deploys keep those codes, but an open page still misses fixes until it reloads.
 - **What happens now:**
@@ -408,9 +408,14 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
   - in a phone-sized browser, with two builds made from this code switched like a real deploy: 20 checks on the client app and the care team's pages, and 8 on the sign-up form, all pass. For example, a message and photo typed on the old version are back in the box after the reload, with the note, and there is no second reload;
   - the quiet reload for Saathi's first message was added after the browser checks; an automatic test covers it;
   - type checks and lint are clean.
-- Not tested yet: on a real phone with a real deploy. After going live, check that `/api/version` shows a code. The real test is the deploy after that one: leave the app open, deploy, then come back to it.
+- Went live on 22 Dec, with the founder's OK: a deploy only, with no database change (main fc6f482; the same change is 66cdb4f on the branch). It was a normal deploy from GitHub, which keeps Vercel's build cache (it built in about 23 seconds), so pages already open should keep working.
+- Checked on the live site after the deploy:
+  - `/api/version` shows the code 532b104fcebc, and is never cached;
+  - the client app page opens with the update check in it, and the check's code carries the same 532b104fcebc, so pages opened now will notice the next update;
+  - no server errors.
+- Not tested yet: on a real phone. The real test is the next deploy: leave the app open, deploy, then come back to it. It should reload by itself, with nothing lost.
 - Native speakers should check the new Hindi and Kannada lines ("The app was just updated…" and "Please upload your report again…").
-- Code: commit 66cdb4f. New `web/lib/app-update.ts`, `web/app/UpdateCheck.tsx`, `web/app/api/version/route.ts` and `tests/app-update.test.ts`. Also changed: `web/next.config.ts`, both layouts, the chat, the "My plan isn't working" form, the Today card, the reminders, the client home page, the sign-up form, the care team's client page and chat panel, the words (`web/lib/client-i18n.ts`, `web/lib/start-i18n.ts`) and `web/app/globals.css`.
+- Code: commit 66cdb4f on the branch, fc6f482 on main. New `web/lib/app-update.ts`, `web/app/UpdateCheck.tsx`, `web/app/api/version/route.ts` and `tests/app-update.test.ts`. Also changed: `web/next.config.ts`, both layouts, the chat, the "My plan isn't working" form, the Today card, the reminders, the client home page, the sign-up form, the care team's client page and chat panel, the words (`web/lib/client-i18n.ts`, `web/lib/start-i18n.ts`) and `web/app/globals.css`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -445,7 +450,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
-- Pages reloading themselves after an update (on the branch): without it, a page left open across an update can show "Something went wrong" until it is closed and opened again. Once live, to undo: revert its commit and deploy. There is no database change.
+- Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
 - Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
 - The clearer client app (live): to undo, revert commit 44f6a8f and deploy. Nothing else depends on it.
