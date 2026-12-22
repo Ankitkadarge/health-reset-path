@@ -4,8 +4,9 @@
 // check-ins; meals and habits are ticked here, by tapping the row. Saathi's evening note and report use the same ticks.
 // The list and its count come from ClientHome, so the ring in the welcome panel always matches this card.
 import { useState } from "react";
-import { supabaseClientArea } from "@/lib/supabase-browser";
-import { reloadIfOutOfDate } from "@/lib/app-update";
+import { clientToken } from "@/lib/supabase-browser";
+import { reloadIfOutOfDate, restartIfStuck } from "@/lib/app-update";
+import { LIMIT, isTimedOut, withTimeLimit } from "@/lib/time-limit";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import type { Lang } from "@/lib/i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
@@ -32,14 +33,18 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday
   const theme = plan.diet_plan.days[daysSince(approvedAt) % plan.diet_plan.days.length]?.theme;
   const walkGoal = list.items.find((i) => i.kind === "walk")?.minutes ?? null;
   const complete = list.total > 0 && list.done === list.total;
-  const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "paused" ? a.errPaused : e === "signin" ? a.errSignin : errors.generic);
-  const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
+  const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "paused" ? a.errPaused : e === "signin" ? a.errSignin
+    : e === "offline" ? errors.offline : errors.generic);
+  // Each wait has a time limit (lib/time-limit.ts). One that never finishes restarts the page (lib/app-update.ts).
+  const failed = (err: unknown) => (reloadIfOutOfDate(err) || restartIfStuck(err) ? null
+    : { ok: false as const, error: isTimedOut(err) ? ("offline" as const) : ("bad" as const) });
 
   async function log(kind: Quick) {
     setBusy(true); setNote(null);
-    const r = await quickAction(await token(), kind, lang, kind === "walk" ? Number(minutes) : undefined)
-      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
-    if (!r) return; // reloading for the new version of the app
+    const r = await clientToken()
+      .then((token) => withTimeLimit(quickAction(token, kind, lang, kind === "walk" ? Number(minutes) : undefined), LIMIT.action, "request"))
+      .catch(failed);
+    if (!r) return; // reloading for the new version of the app, or to reconnect
     setBusy(false);
     if (r.ok) { setNote({ text: r.reply, ok: true }); setMinutes(""); onLogged(); }
     else setNote({ text: failText(r.error), ok: false });
@@ -49,9 +54,10 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday
     setBusy(true); setNote(null);
     onShow(item.key, done ? "done" : "open");
     setPopped(done ? item.key : null);
-    const r = await tickAction(await token(), item.key, done)
-      .catch((err: unknown) => (reloadIfOutOfDate(err) ? null : { ok: false as const, error: "bad" as const }));
-    if (!r) return; // reloading for the new version of the app
+    const r = await clientToken()
+      .then((token) => withTimeLimit(tickAction(token, item.key, done), LIMIT.action, "request"))
+      .catch(failed);
+    if (!r) return; // reloading for the new version of the app, or to reconnect
     setBusy(false);
     if (r.ok) onLogged();
     else {
