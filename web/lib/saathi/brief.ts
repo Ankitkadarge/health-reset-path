@@ -1,6 +1,7 @@
 // COPY of ../lib/saathi/brief.ts. Do not edit here: edit the original and run npm run sync:planner.
 // Turns what we know about a client into short lines for Saathi's instructions.
-// Only what Saathi needs to coach: routine, food, own goal, medicines for reminders. No lab values, no phone or email.
+// Only what Saathi needs to coach: routine, food, own goal, medicines for reminders, and the approved plan without the
+// care team's notes. No lab values, no phone or email.
 import type { CheckinLite } from "../planner/adherence";
 import { planDayIndex } from "../planner/day";
 
@@ -42,6 +43,16 @@ export function todayFromPlan(plan: unknown, approvedAt: string | null | undefin
     theme: d.theme ?? "",
     meals: (d.meals ?? []).map((m) => `${m.time} ${m.slot}: ${(m.items ?? []).map((i) => `${i.food} (${i.portion})`).join(", ")}`),
   };
+}
+
+/** The approved plan as Saathi is sent it: every part written for the client, but not the care team's notes
+ *  (for_clinician: risks spotted, assumptions, questions to check and suggested tests). Those hold the client's lab
+ *  values and the clinician's open questions about medicines. The client never sees them, and Saathi must not discuss them. */
+export function planForSaathi(plan: unknown): unknown {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return plan;
+  const forClient = { ...(plan as Record<string, unknown>) };
+  delete forClient.for_clinician;
+  return forClient;
 }
 
 export function weeklyTarget(plan: unknown): string | null {

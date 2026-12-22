@@ -9,7 +9,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { findRedFlag, urgentReply } from "./redflags.js";
 import { detectLanguage, type Lang } from "./language.js";
 import { SaathiTurn, saathiSystem, type SaathiBrief } from "./prompt.js";
-import { checkinLines, profileLines, recurringBarrier, todayFromPlan, weeklyTarget } from "./brief.js";
+import { checkinLines, planForSaathi, profileLines, recurringBarrier, todayFromPlan, weeklyTarget } from "./brief.js";
 import type { CheckinLite } from "../planner/adherence.js";
 import { dayItems, listForAI, progress, validKeys, type Tick } from "./checklist.js";
 import { appWordsLine, cardById, routeFor, type Card } from "./answers.js";
@@ -66,7 +66,7 @@ export function briefFor(ctx: Context, lang: Lang, now: Date = new Date()): Saat
     name: firstName(ctx.name),
     language: lang,
     now: now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
-    plan: ctx.plan,
+    plan: planForSaathi(ctx.plan), // without the care team's notes, which hold the lab values
     programme: ctx.programme ? { months: ctx.programme.months, day: ctx.programme.day, plan_version: ctx.programme.plan_version ?? null } : null,
     profile: profileLines(ctx.profile),
     today: todayFromPlan(ctx.plan, ctx.programme?.plan_approved_at, now),
