@@ -319,7 +319,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               <p className="who-programme">
                 <Icon name="months" />
                 <span>
-                  {t.who.programme} <a href="#join">{t.who.programmeLink}</a>
+                  {t.who.programme} <a href="#programmes">{t.who.programmeLink}</a>
                 </span>
               </p>
             </div>
@@ -333,9 +333,9 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        {/* id="join" stays so older links to the sign-up form still land here. */}
-        <section id="join" className="band" aria-labelledby="programmes-title">
-          <div className="wrap programmes">
+        <section id="programmes" className="band" aria-labelledby="programmes-title">
+          {/* id="join": the sign-up form used to be here, so older links to it land on the programme choices. */}
+          <div id="join" className="wrap programmes">
             <h2 id="programmes-title">{t.programmes.title}</h2>
             <p className="section-intro">{t.programmes.lead}</p>
             <ul className="programme-list">
