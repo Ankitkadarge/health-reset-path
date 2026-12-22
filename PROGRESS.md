@@ -436,6 +436,25 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Not checked yet: tapping the link on the founder's phone.
 - If it still does nothing on the founder's phone, the next step is to find out which page and which browser.
 
+### Review of the 22 Dec changes (auto reload and the programmes link)
+The founder asked for everything to be reviewed again. A second reviewer read the code without the first one's notes, the live pages were checked, and each finding below was checked against the code.
+- **Sound:**
+  - the programmes link, on both addresses and in all three languages;
+  - the version check on the live site;
+  - both deploys reused Vercel's build cache, so pages already open kept working;
+  - no endless reloads;
+  - what the chat, the "My plan isn't working" form and the sign-up answers keep;
+  - no server-rendering problems;
+  - the note's wording in all three languages.
+- **To fix (not fixed yet; the founder decides):**
+  1. Care team pages: a page reloading itself after an update can drop unsaved changes made only with drop-downs or tick boxes, for example the intake's programme length or diet. Only typed text stops the reload. It can also cut off a running AI draft (1 to 3 minutes) or review, after which the button works again and a second, paid draft can start with the same version number. This can happen at any update, if the page is left and then come back to.
+  2. Care team pages: if a send fails because the page is out of date, the page reloads even when other changes there are not saved yet. This needs Next.js to change its action codes, which happens about every 14 days (its key expires; the next time is around 5 Jan) or after a deploy without the build cache.
+  3. Sign-up: in a rare timing case (an update during the report upload), the report is never attached, and the care team gets a false "answers updated" alert.
+  4. Chat: a photo still being prepared can be lost if the page reloads at that moment.
+  5. Privacy: kept drafts (chat text, a meal photo, the plan-change note) are not tied to the person and are not cleared at log-out, so on a shared phone the next person to log in within 10 minutes could see them. They stay only in that browser tab.
+  6. Small: the reminders note after a reload says "Please try again" though the reminders are on; the reloaded app always opens on the Chat tab; the note shows for 10 seconds, which may be short.
+- Option for later: a fixed key for the action codes, set in Vercel (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`), would stop the codes changing every 14 days. It is a secret, so it has to be set in Vercel without passing through chat.
+
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
 - **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
