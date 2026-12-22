@@ -605,7 +605,7 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
 
 ### Launch video: script and recording checklist (Day 5, 23 Dec)
 
-- **Written** as a Claude Doc: [Health Reset Path launch video: script and recording checklist](https://claude.ai/artifact/BKw3v8WwX2AzKbEChirJcD). It holds a 9-scene script of about 2 minutes 40 seconds (about 380 spoken words), a recording checklist for the iPhone and the computer, an 11-shot list in filming order, the words to use and to avoid, and 3 open questions for the founder.
+- **Written** as a Claude Doc: [Health Reset Path launch video: script and recording checklist](https://claude.ai/artifact/BKw3v8WwX2AzKbEChirJcD). It holds a 9-scene script of about 2 minutes 40 seconds (about 380 spoken words), a recording checklist for the iPhone and the computer, an 11-shot list in filming order, the words to use and to avoid, and 2 open questions for the founder.
 - **The story** follows a new test client, Rajendra (TEST), from joining to daily follow-up. No real client appears.
 - **The home page shots use the new landing page** (live since about 12:31 am IST on 23 Dec): the example day, the plan switch, the "1 in 4" chart with its source, the programme switch and the closing sunrise. Its example client is Ramesh ji, so the voice names Rajendra only over the app or on camera.
 - **Checked against the live code:** the warning signs and the 112 reply; katori and roti portions; the board's labels ("On plan", "Partly", "Off plan", "No check-in yet", "URGENT: call now"); the "Plan isn't working" review; the approver's name and registration number on the client page; the join form's "About 10 minutes".
@@ -613,8 +613,8 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
 - **The two published numbers were checked on PubMed** (23 Dec): ICMR-INDIAB-17, 11.4% with diabetes and 15.3% with prediabetes among 113,043 adults (doi 10.1016/S2213-8587(23)00119-5); Nanditha 2020, no significant benefit from text messages over 2 years (doi 10.1007/s00125-019-05061-y). The WHO 2003 adherence figure is from the project brief, as on the home page.
 - **Recording order matters:** the warning message goes last on the phone. While an urgent alert is open, Saathi pauses its normal replies and the daily message for that client.
 - **Founder, after recording:** close the test urgent alert, and approve or reject the test plan change.
-- **Settled (23 Dec):** the submission has no length limit, so the video stays at about 2 minutes 40 seconds. The closing screen shows health-reset-path.vercel.app.
-- **Open questions** (also in the doc): on camera or not; English or Hindi screens; whether a real client who has agreed can be mentioned.
+- **Settled (23 Dec):** the submission has no length limit, so the video stays at about 2 minutes 40 seconds. The closing screen shows health-reset-path.vercel.app. The screens are in English, with the Hinglish chat (the join form's "Language for Saathi" stays on English).
+- **Open questions** (also in the doc): on camera or not; whether a real client who has agreed can be mentioned.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
