@@ -41,6 +41,8 @@ test("STOP from a Hindi client is answered in Hindi", async () => {
 import { samplePlan, sampleProfile } from "./fixtures.js";
 import { dailyOpener, openerFallback } from "../lib/saathi/opener.js";
 import { dayItems } from "../lib/saathi/checklist.js";
+import { planForSaathi } from "../lib/saathi/brief.js";
+import { PlanDraft } from "../lib/planner/schema.js";
 
 const turn = (o: Record<string, unknown> = {}) => ({
   intent: "movement", reply: "कोई बात नहीं! दुकान पर भीड़ में चलना मुश्किल है।", on_plan: "no", assessment_notes: "No walk today",
@@ -81,6 +83,39 @@ test("Saathi is told the client's picture, but no lab values", async () => {
   assert.doesNotMatch(sys.slice(sys.indexOf("About this client")), /8\.6|hba1c|7\.2/i);
   assert.doesNotMatch(sys, /8\.6|7\.2/);
   assert.equal(seen.args?.store, false);
+});
+
+test("Saathi is sent the approved plan without the care team's notes, where the lab values are", async () => {
+  // Notes like the planner writes them (samples/): lab values and open questions for the clinician only.
+  const notes = {
+    risks_spotted: ["The 2026-12-01 HbA1c of 8.6% and fasting glucose of 168 mg/dL warrant review.", "TSH 7.2 mIU/L needs interpretation."],
+    assumptions_made: ["Roti size is unknown."], guidance_used: ["ADA Standards of Care"],
+    questions_to_check: ["Glimepiride: ask about recent lows."], suggested_tests: ["For discussion with the doctor: creatinine with eGFR."],
+  };
+  const seen: { args?: Record<string, unknown> } = {};
+  await respond({ ...full, plan: samplePlan({ for_clinician: notes }) }, { text: "aaj walk nahi ho paya" }, fakeAI(turn(), seen));
+  const sys = String(seen.args?.instructions);
+  const label = "Approved plan (JSON):\n";
+  const sent = JSON.parse(sys.slice(sys.indexOf(label) + label.length)) as Record<string, unknown>;
+  assert.deepEqual(Object.keys(sent).sort(), Object.keys(PlanDraft.shape).filter((k) => k !== "for_clinician").sort()); // all the rest
+  assert.doesNotMatch(sys, /for_clinician|8\.6|168 mg|7\.2|Roti size is unknown|recent lows|creatinine/i);
+  assert.match(sys, /Carry glucose tablets or sugar when walking/); // the client's own safety notes stay
+});
+
+test("the plan for Saathi leaves out only the care team's notes, and the stored plan is unchanged", () => {
+  assert.equal(planForSaathi(null), null);
+  const plan = samplePlan();
+  const sent = planForSaathi(plan) as Record<string, unknown>;
+  assert.equal("for_clinician" in sent, false);
+  assert.ok("for_clinician" in plan);
+  assert.deepEqual(sent.diet_plan, plan.diet_plan);
+  assert.deepEqual(sent.medication_reminders, plan.medication_reminders);
+});
+
+// A new part added to the plan reaches Saathi unless planForSaathi leaves it out too: decide when adding one.
+test("each part of the plan is either written for the client or the care team's notes", () => {
+  assert.deepEqual(Object.keys(PlanDraft.shape).sort(),
+    ["activity_plan", "client_summary", "daily_habits", "diet_plan", "for_clinician", "goals", "medication_reminders", "weekly_target_for_saathi"]);
 });
 
 test("a missed step with a reason is logged with that reason", async () => {

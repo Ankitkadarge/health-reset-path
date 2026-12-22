@@ -35,7 +35,7 @@ export type SaathiBrief = {
   name: string;                     // first name only
   language: keyof typeof LANG;
   now: string;                      // current time in India, e.g. "Sunday, 08:15 am"
-  plan: unknown;                    // the approved plan (JSON)
+  plan: unknown;                    // the approved plan (JSON), without the care team's notes (planForSaathi in brief.ts)
   programme?: { months: number | null; day: number | null; plan_version?: number | null } | null;
   profile?: string[];               // short lines about the client: routine, food, own goal (no lab values, no contact details)
   today?: { day: number; theme: string; meals: string[] } | null;
