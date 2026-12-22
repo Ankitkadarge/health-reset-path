@@ -560,11 +560,22 @@ The founder asked to fix the two gaps the reply tests found (see "Saathi's reply
   - Before the push, the change was put on top of the live code and checked there: 164 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
   - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 22 seconds), so pages already open keep working.
 - Checked on the live site after the deploy: the new deploy serves both addresses, `/api/version` went from 88d754541f0d to 8161119be69e, and there are no server errors.
+  - About two minutes later (about 11:20 pm), the join form fixes went live on top of these (next section). The live version is now 2a6e372aa241, which still has these fixes.
 - Not checked live yet: a real chat. From a test client account, send "Aam kha sakta hoon?": the reply should be in Hinglish (founder to-do 9).
   - A first try (22 Dec, about 11:21 pm IST) could not be confirmed: the server logs show no chat message after the deploy (none since 10:41 pm IST, from any device). Each chat message Saathi answers leaves a line like "Saathi: coaching (plan_question, answer card A4)", so look for that line after the next try.
   - A second try (about 11:25 pm IST) didn't reach the server either. From 11:15 to 11:28 pm nothing came from any device, not even the update check the app makes each time it comes on screen (at most once a minute). The last thing the app saved, for any account, was at 11:07 pm.
   - When sending fails, the chat shows an error and keeps the words in the box. So a message that shows as sent with no reply would be a bug to look into.
 - Code: main f53e452 (be27a90 on the branch). Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
+
+### Join form: the programme tapped and Saathi's language (22 Dec, live)
+Done in a separate Claude Code session, which reported the founder's OK. It went live at about 11:20 pm IST, two minutes after Saathi's fixes above.
+- **The programme.** A programme tapped on the landing page (its link carries `?months=3`, 6 or 12) now wins over one the browser kept from an earlier visit to the form. Before, the kept one won. Then `?months` leaves the address, so a reload keeps a change made later on step 2.
+- **Language for Saathi.** It now follows the page's language, when the form opens and when the page language is switched while the form is open, unless the person picked a language themselves. Before, a language kept from an earlier visit stayed, whatever the page's language.
+- All other kept answers stay.
+- **Checks:**
+  - 5 new tests in `tests/start-draft.test.ts`. That session reported 169 tests passing on the live code, and both fixes working on the live site at iPhone 13 size.
+  - Checked here afterwards: the commit is on main, on top of Saathi's fixes; the new deploy serves both addresses; `/api/version` is now 2a6e372aa241; and there are no server errors. With main merged into the branch, 187 tests pass, and type checks and lint are clean.
+- A deploy only, with no database change. Code: main 5be7cda. Files: `web/app/[lang]/start/StartWizard.tsx` and a new `web/lib/start-draft.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -600,6 +611,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
 
 ### If time runs short, cut
 - Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
+- The join form fixes from 22 Dec (live): to undo, revert commit 5be7cda and deploy. There is no database change. Without them, the form can open on a programme kept from an earlier visit instead of the one just tapped, and Saathi's language stays as kept from an earlier visit, whatever the page's language.
 - The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
