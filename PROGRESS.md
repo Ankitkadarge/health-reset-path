@@ -417,6 +417,18 @@ The founder asked to wire the answer map (the PDF, draft 1) into Saathi, after s
 - Native speakers should check the new Hindi and Kannada lines ("The app was just updated…" and "Please upload your report again…").
 - Code: commit 66cdb4f on the branch, fc6f482 on main. New `web/lib/app-update.ts`, `web/app/UpdateCheck.tsx`, `web/app/api/version/route.ts` and `tests/app-update.test.ts`. Also changed: `web/next.config.ts`, both layouts, the chat, the "My plan isn't working" form, the Today card, the reminders, the client home page, the sign-up form, the care team's client page and chat panel, the words (`web/lib/client-i18n.ts`, `web/lib/start-i18n.ts`) and `web/app/globals.css`.
 
+### "Compare the programmes" link on the home page (22 Dec, on the branch, not live)
+- The founder reported that the link does nothing: it went to `#join`, a name left from when the sign-up form was on the home page.
+- Found: the programme choices section had kept the name `join`, so in a test browser (Chrome, phone and desktop sizes, English, Hindi and Kannada) the old link did scroll to "Choose your programme". Not checked: iPhone Safari, which this workspace can't run.
+- Changed anyway, as asked: the section is now `programmes` and the link points there. `join` stays on the section's inner box, so older links ending in `#join` still land on the programme choices.
+- Tested in that browser:
+  - the link lands on "Choose your programme" in all three languages, at phone and desktop sizes;
+  - old `#join` links land on it too;
+  - no two parts of the page share a name;
+  - type checks and lint are clean.
+- Code: commit a210ba7, `web/app/[lang]/page.tsx` only.
+- If it still does nothing on the founder's phone, the next step is to find out which page and which browser.
+
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
 - **What it does.** `npm run try:replies` sends each test message to Saathi with the real AI, as Rajendra (TEST) on day 9 of 6 months. Every run uses the same day (Monday 21 Dec 2026) at the test's own time, so runs can be compared. For each test it shows Saathi's reply next to the good-reply note, then:
