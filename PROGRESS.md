@@ -446,7 +446,7 @@ The founder asked for everything to be reviewed again. A second reviewer read th
   - what the chat, the "My plan isn't working" form and the sign-up answers keep;
   - no server-rendering problems;
   - the note's wording in all three languages.
-- **To fix (not fixed yet; the founder decides):**
+- **What the review found** (the founder asked for these to be fixed):
   1. Care team pages: a page reloading itself after an update can drop unsaved changes made only with drop-downs or tick boxes, for example the intake's programme length or diet. Only typed text stops the reload. It can also cut off a running AI draft (1 to 3 minutes) or review, after which the button works again and a second, paid draft can start with the same version number. This can happen at any update, if the page is left and then come back to.
   2. Care team pages: if a send fails because the page is out of date, the page reloads even when other changes there are not saved yet. This needs Next.js to change its action codes, which happens about every 14 days (its key expires; the next time is around 5 Jan) or after a deploy without the build cache.
   3. Sign-up: in a rare timing case (an update during the report upload), the report is never attached, and the care team gets a false "answers updated" alert.
@@ -454,6 +454,31 @@ The founder asked for everything to be reviewed again. A second reviewer read th
   5. Privacy: kept drafts (chat text, a meal photo, the plan-change note) are not tied to the person and are not cleared at log-out, so on a shared phone the next person to log in within 10 minutes could see them. They stay only in that browser tab.
   6. Small: the reminders note after a reload says "Please try again" though the reminders are on; the reloaded app always opens on the Chat tab; the note shows for 10 seconds, which may be short.
 - Option for later: a fixed key for the action codes, set in Vercel (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`), would stop the codes changing every 14 days. It is a secret, so it has to be set in Vercel without passing through chat.
+
+### Fixes for that review (22 Dec, on the branch, not live)
+All six are fixed on the branch. Going live needs the founder's go-ahead.
+- **What changed,** by finding:
+  1. A page waits to reload after an update whenever it would lose something. That covers:
+     - changed drop-downs, tick boxes and choices, and a box the person emptied;
+     - while an AI draft, a review, a welcome, a check-in, a tick or a send is running;
+     - while reminders are being turned on or off.
+
+     It stops waiting once the intake is saved. Things that are saved at once or kept anyway don't hold it back: the client's status, the sign-up list filter, the chat box, the plan-change form and the sign-up answers.
+  2. On a care team page, a send that fails because the page is out of date never reloads over unsaved changes. The page says instead: "The app was updated while this page was open, so this did not run. Save any changes on this page, then reload it and try again."
+  3. Sign-up: if the report's confirmation fails after the answers are in, the page no longer reloads. It shows the usual "Your answers are saved, but the report did not upload. You can show it to your care team later."
+  4. Chat: a photo being prepared, or picked and not sent, holds the reload back until it is sent or removed.
+  5. Privacy: a kept draft comes back only for the person it belongs to; anyone else's is deleted unseen. Log-out deletes every kept draft, and old ones are deleted whenever a page opens.
+  6. Small:
+     - reminders reload without "Please try again";
+     - the reloaded app opens on the tab the person was on, with the plan-change form open again if it was;
+     - the note stays 15 seconds;
+     - after a reload that came back with the same version, another is tried after 10 minutes, not never.
+- **Checks:**
+  - 174 tests pass, including 6 new ones. Type checks and lint are clean.
+  - A new browser test on a real build covers each fix: 33 of 33 pass, on a phone-sized screen for the client app and a desktop screen for the care team, with made-up data only. The same test against the version that is live now fails 18 checks, one or more per finding, which shows it tests the fixes themselves.
+  - The earlier two-build tests (two real builds, like two deploys) still pass: the client app 20 of 20, sign-up 8 of 8.
+  - Not checked yet: a real phone.
+- Files: `web/lib/app-update.ts` (the rules), `web/app/UpdateCheck.tsx`, and the pages that use them (chat, plan-change form, Today card, reminders, client home, sign-up, care team client page, welcome panel, sign-up list). Tests: `tests/app-update.test.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -488,6 +513,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
+- The review fixes for pages reloading after an update (on the branch): leave them out and the live version keeps the six gaps in "Review of the 22 Dec changes". Nothing else depends on them.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
 - Saathi's reply tests (on the branch): a tool for the team, not for clients. Nothing in the app depends on them.
 - Saathi's answer map (live): to undo, revert commit 22054f1 and deploy. There is no database change.
