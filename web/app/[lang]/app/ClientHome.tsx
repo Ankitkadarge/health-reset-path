@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseClientArea } from "@/lib/supabase-browser";
-import { reloadIfOutOfDate } from "@/lib/app-update";
+import { dropDraft, dropDrafts, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { AppDict } from "@/lib/app-i18n";
@@ -47,16 +47,25 @@ type Signup = { name: string; phone: string; language: Lang; status: string; pro
 type Changes = { list?: string[]; for_client?: { language?: string; text?: string } } | null;
 type Plan = { plan: PlanDraft; approver_name: string; approved_at: string; version: number; changes: Changes };
 type Data = { profile: Profile; signup: Signup | null; plan: Plan | null; startedAt: string | null; reviews: ReviewRow[]; checkins: CheckinLite[]; ticks: Tick[] | null };
-type Tab = "chat" | "today" | "plan" | "progress";
+const TABS = ["chat", "today", "plan", "progress"] as const;
+type Tab = (typeof TABS)[number];
 const TAB_ICON: Record<Tab, IconName> = { chat: "chat", today: "sun", plan: "clipboard", progress: "chart" };
+
+// Where the person was when the page reloaded for an app update (lib/app-update.ts): the tab, and whether the
+// "My plan isn't working" form was open on the Progress tab. Put back once, so they carry on where they were.
+type Place = { tab: Tab; asking: boolean };
+function keptPlace(): Place | null {
+  const p = peekDraft<Place>("place");
+  return p && (TABS as readonly string[]).includes(p.tab) ? { tab: p.tab, asking: p.asking === true } : null;
+}
 
 export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: AppDict }) {
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [note, setNote] = useState("");
   const [version, setVersion] = useState(0); // goes up after a check-in or chat, to reload
-  const [tab, setTab] = useState<Tab>("chat");
-  const [asking, setAsking] = useState(false);
+  const [tab, setTab] = useState<Tab>(() => keptPlace()?.tab ?? "chat");
+  const [asking, setAsking] = useState(() => keptPlace()?.asking ?? false);
   // A tick shows at once (on the list and in the ring); it is dropped when the saved ticks come back from the database.
   const [shown, setShown] = useState<{ base: Tick[] | null; map: Record<string, ItemStatus> }>({ base: null, map: {} });
   // The ring and the list celebrate once, at the moment the last step is ticked (not on every visit).
@@ -96,6 +105,9 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
     return () => { alive = false; };
   }, [lang, router, version]);
 
+  useEffect(() => dropDraft("place"), []); // back in place now
+  useEffect(() => keepOnUpdate(() => { if (tab !== "chat" || asking) keepDraft("place", { tab, asking }); }), [tab, asking]);
+
   // Once per visit: Saathi's first message of the day (and the daily review checks). The server makes it once a day.
   useEffect(() => {
     if (opened.current || !data?.plan || !data.signup || data.signup.status === "opted_out") return;
@@ -115,6 +127,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   }
 
   async function logout() {
+    dropDrafts("all"); // anything kept for a reload after an app update: the next person on this phone never sees it
     await remindersSignOut(); // this phone stops getting this person's reminders
     await supabaseClientArea().auth.signOut();
     router.replace(`/${lang}/login`);
@@ -196,7 +209,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
 
       {tabs && (
         <div className="app-tabs" role="tablist" aria-label={a.planTitle}>
-          {(["chat", "today", "plan", "progress"] as const).map((k) => (
+          {TABS.map((k) => (
             <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="app-tab" onClick={() => pick(k)}>
               <span className="tab-icon"><Icon name={TAB_ICON[k]} /></span>
               <span className="tab-label">{app.tabs[k]}</span>
@@ -232,7 +245,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
       {signup && plan && tab === "progress" && (
         <div role="tabpanel" id="panel-progress" aria-labelledby="tab-progress">
           {asking ? (
-            <section className="card"><PlanChangeForm lang={lang} app={app} a={a} errors={t.errors} onClose={() => setAsking(false)} onSent={() => { setAsking(false); bump(); }} /></section>
+            <section className="card"><PlanChangeForm lang={lang} app={app} a={a} errors={t.errors} owner={profile.signup_id ?? ""} onClose={() => setAsking(false)} onSent={() => { setAsking(false); bump(); }} /></section>
           ) : (
             <ProgressCard lang={lang} app={app} checkins={data.checkins} reviews={data.reviews} canAsk={!paused} onNotWorking={() => setAsking(true)} />
           )}

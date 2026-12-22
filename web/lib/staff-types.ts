@@ -85,3 +85,8 @@ export const REVIEW_STATUS_LABEL: Record<Review["status"], string> = {
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+
+/** A send failed because this page is an older version of the app, and the page could not reload itself without
+ *  losing something not saved yet (lib/app-update.ts, reloadIfSafe). */
+export const RELOAD_BY_HAND =
+  "The app was updated while this page was open, so this did not run. Save any changes on this page, then reload it and try again.";

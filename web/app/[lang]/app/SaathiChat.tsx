@@ -17,14 +17,15 @@ import { plain } from "./ui";
 type Msg = { id: string | number; direction: "in" | "out"; body: string; created_at?: string };
 type Photo = { mime: string; base64: string; preview: string };
 
-// What was in the message box (and the photo) when the page reloaded for an app update: put back once (lib/app-update.ts).
+// What was in the message box (and the photo) when the page reloaded for an app update: put back once, for the same
+// person only (lib/app-update.ts). `owner`: their sign-up.
 type ChatDraft = { text: string; photo: { mime: string; base64: string } | null };
-function keptText(): string {
-  const t = peekDraft<ChatDraft>("chat")?.text;
+function keptText(owner: string): string {
+  const t = peekDraft<ChatDraft>("chat", owner)?.text;
   return typeof t === "string" ? t.slice(0, 2000) : "";
 }
-function keptPhoto(): Photo | null {
-  const p = peekDraft<ChatDraft>("chat")?.photo;
+function keptPhoto(owner: string): Photo | null {
+  const p = peekDraft<ChatDraft>("chat", owner)?.photo;
   if (!p || typeof p.base64 !== "string" || !/^image\/(jpeg|png|webp)$/.test(p.mime)) return null;
   return { mime: p.mime, base64: p.base64, preview: `data:${p.mime};base64,${p.base64}` };
 }
@@ -75,13 +76,13 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   canCheckIn: boolean; fill?: boolean; onActivity: () => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
-  const [text, setText] = useState(keptText);
-  const [photo, setPhoto] = useState<Photo | null>(keptPhoto);
+  const [text, setText] = useState(() => keptText(signupId));
+  const [photo, setPhoto] = useState<Photo | null>(() => keptPhoto(signupId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [walkOpen, setWalkOpen] = useState(false);
   const [minutes, setMinutes] = useState("");
-  const [changeOpen, setChangeOpen] = useState(() => peekDraft("plan-change") !== null);
+  const [changeOpen, setChangeOpen] = useState(() => peekDraft("plan-change", signupId) !== null);
   const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const card = useChatTop(fillScreen);
@@ -101,8 +102,8 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   useEffect(() => keepOnUpdate(() => {
     if (!text.trim() && !photo) return;
     const kept = { text, photo: photo && { mime: photo.mime, base64: photo.base64 } };
-    if (!keepDraft("chat", kept)) keepDraft("chat", { ...kept, photo: null }); // a photo too big to keep: the words at least
-  }), [text, photo]);
+    if (!keepDraft("chat", kept, signupId)) keepDraft("chat", { ...kept, photo: null }, signupId); // a photo too big to keep: the words at least
+  }), [text, photo, signupId]);
 
   const token = async () => (await supabaseClientArea().auth.getSession()).data.session?.access_token ?? "";
   const failText = (e: string) => (e === "too_many" ? a.errTooMany : e === "signin" ? a.errSignin : e === "paused" ? a.errPaused : errors.generic);
@@ -141,10 +142,11 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   }
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    e.target.value = "";
+    const box = e.target;
+    const f = box.files?.[0];
     if (!f) return;
-    try { setPhoto(await shrink(f)); } catch { setError(errors.generic); }
+    // The file stays in its box until the photo is ready, so a reload for an app update waits for it (lib/app-update.ts).
+    try { setPhoto(await shrink(f)); } catch { setError(errors.generic); } finally { box.value = ""; }
   }
 
   let lastDay = "";
@@ -184,7 +186,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
           );
         })}
         {busy && (
-          <li className="from-saathi typing" data-unsent="">
+          <li className="from-saathi typing" data-unsent="chat">
             <span className="who">Saathi</span>
             <p><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /><span className="visually-hidden">…</span></p>
           </li>
@@ -209,12 +211,13 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
           </form>
         )}
         {changeOpen && (
-          <PlanChangeForm lang={lang} app={app} errors={errors} a={a}
+          <PlanChangeForm lang={lang} app={app} errors={errors} a={a} owner={signupId}
             onClose={() => setChangeOpen(false)} onSent={() => { setChangeOpen(false); onActivity(); }} />
         )}
 
         {photo && (
-          <div className="chat-photo">
+          // data-unsent: a photo picked and not sent yet. An update waits for it: it can be too big to keep across a reload.
+          <div className="chat-photo" data-unsent="photo">
             {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the client's own photo */}
             <img src={photo.preview} alt="" />
             <button type="button" className="link-button" onClick={() => setPhoto(null)}>{a.removePhoto}</button>

@@ -86,7 +86,8 @@ export function TodayCard({ lang, a, errors, plan, approvedAt, list, walkedToday
   }
 
   return (
-    <section className={complete ? "card today is-complete" : "card today"} aria-labelledby="today-title">
+    // data-unsent: a reload for an app update waits while a check-in or tick is being saved.
+    <section className={complete ? "card today is-complete" : "card today"} aria-labelledby="today-title" data-unsent={busy ? "today" : undefined}>
       <CardTitle icon="sun"><span id="today-title">{a.listTitle}</span></CardTitle>
       <p className="card-note">{fill(a.todayDay, { n: String(daysSince(approvedAt) + 1) })}{theme && `: ${theme}`}</p>
       {/* One segment per step, like the ring at the top */}

@@ -9,28 +9,29 @@ import type { AppDict, Reason } from "@/lib/app-i18n";
 import type { Lang } from "@/lib/i18n";
 import { requestReviewAction } from "./actions";
 
-// What was picked and written when the page reloaded for an app update: put back once (lib/app-update.ts).
-// The chat opens this form again when there is one.
+// What was picked and written when the page reloaded for an app update: put back once, for the same person only
+// (lib/app-update.ts). The chat, or the Progress tab, opens this form again when there is one.
 type ChangeDraft = { picked: Reason[]; note: string };
 
 const REASONS: Reason[] = ["time", "work", "family_meals", "eating_out", "travel", "social", "taste", "hunger", "cost", "health", "mood", "knowledge", "other"];
 
-function kept(): ChangeDraft | null {
-  const d = peekDraft<ChangeDraft>("plan-change");
+function kept(owner: string): ChangeDraft | null {
+  const d = peekDraft<ChangeDraft>("plan-change", owner);
   if (!d || !Array.isArray(d.picked) || typeof d.note !== "string") return null;
   return { picked: d.picked.filter((r) => REASONS.includes(r)), note: d.note.slice(0, 500) };
 }
 
-export function PlanChangeForm({ lang, app, a, errors, onClose, onSent }: {
-  lang: Lang; app: AppDict; a: ClientDict["app"]; errors: ClientDict["errors"]; onClose: () => void; onSent: () => void;
+/** `owner`: the client's sign-up, so a kept draft only ever comes back for them. */
+export function PlanChangeForm({ lang, app, a, errors, owner, onClose, onSent }: {
+  lang: Lang; app: AppDict; a: ClientDict["app"]; errors: ClientDict["errors"]; owner: string; onClose: () => void; onSent: () => void;
 }) {
-  const [picked, setPicked] = useState<Reason[]>(() => kept()?.picked ?? []);
-  const [note, setNote] = useState(() => kept()?.note ?? "");
+  const [picked, setPicked] = useState<Reason[]>(() => kept(owner)?.picked ?? []);
+  const [note, setNote] = useState(() => kept(owner)?.note ?? "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "done" | "error"; text: string } | null>(null);
 
   useEffect(() => dropDraft("plan-change"), []);
-  useEffect(() => keepOnUpdate(() => { if (picked.length || note.trim()) keepDraft("plan-change", { picked, note }); }), [picked, note]);
+  useEffect(() => keepOnUpdate(() => { if (picked.length || note.trim()) keepDraft("plan-change", { picked, note }, owner); }), [picked, note, owner]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +48,8 @@ export function PlanChangeForm({ lang, app, a, errors, onClose, onSent }: {
   }
 
   return (
-    <form className="plan-change" onSubmit={send}>
+    // data-kept: what is picked and written here comes back after a reload for an app update. data-unsent: not while sending.
+    <form className="plan-change" onSubmit={send} data-kept="" data-unsent={busy ? "change" : undefined}>
       <h3>{app.notWorkingTitle}</h3>
       <p>{app.notWorkingText}</p>
       <fieldset className="field">
@@ -63,7 +65,7 @@ export function PlanChangeForm({ lang, app, a, errors, onClose, onSent }: {
       </fieldset>
       <div className="field">
         <label htmlFor="change-note">{app.notWorkingNote}</label>
-        <textarea id="change-note" data-kept="" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea id="change-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       {msg && <p className={msg.kind === "done" ? "form-done" : "form-alert"} role={msg.kind === "done" ? "status" : "alert"}>{msg.text}</p>}
       <div className="wizard-nav">
