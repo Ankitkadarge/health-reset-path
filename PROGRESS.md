@@ -155,6 +155,7 @@ Founder's brief: a person with metabolic conditions reads the site, enrols in a 
 6. The landing page mentions reminders to repeat blood tests with the doctor: not built yet. Remove the line or add it to the next version.
 7. Try phone reminders on your own phones, with a test client whose plan is approved: an Android phone in Chrome, and an iPhone using the app opened from the home screen. Tap "Turn on reminders" and allow notifications. The note "Reminders are on. I'll remind you around 8 in the morning." should arrive within seconds.
 8. Try the iPhone wake-up check (live since 22 Dec, about 11 pm IST): open the home-screen app and leave it 10 seconds; lock the phone for 2 minutes; unlock and leave the app on screen 10 seconds. Then Claude checks the Vercel logs within the hour. See "Auto reload on iPhones" below. The first try (22 Dec) gave no answer: the app started afresh instead of waking. Skipped for now (22 Dec); it can be done any time, with no deploy.
+9. Try Saathi in Hinglish (live since 22 Dec, about 11:19 pm IST): from a test client account with an approved plan, send "Aam kha sakta hoon?". The reply should be in Hinglish (Hindi in English letters) and follow the answer map (whole fruit is fine, one portion, such as half a mango). See "Saathi: Hindi typed in English letters" below.
 
 ### Logo (20 Dec)
 - The founder's new logo (person, circular arrow, heart with a heartbeat line) replaces the lamp icon in every page header, and is the browser-tab icon (`app/favicon.ico`, `app/icon.png`) and the phone home-screen icon (`app/apple-icon.png`). Header file: `web/public/logo.png`.
@@ -535,7 +536,7 @@ All six are fixed.
 - One thing to know: pages opened before this went live keep the old check, so on iPhones they won't reload by themselves this one time. They catch up when the app is closed and opened again, or when the iPhone closes it in the background.
 - Code: main 4a618cc (4d49691 on the branch). Files: `web/app/UpdateCheck.tsx` (the clock), `web/lib/app-update.ts` (the typing rule, `typingNow`) and `web/app/api/version/route.ts` (the log line).
 
-### Saathi: Hindi typed in English letters, and no care team notes (22 Dec, on the branch, not live)
+### Saathi: Hindi typed in English letters, and no care team notes (22 Dec, live)
 The founder asked to fix the two gaps the reply tests found (see "Saathi's reply tests" below).
 - **The care team's notes.** Saathi was sent the whole approved plan, including the "for the clinician" part: risks spotted, assumptions, questions to check and suggested tests. In the sample plans, that part is where the lab values are (HbA1c 8.6%, fasting glucose 168, TSH 7.2, cholesterol), along with the clinician's questions about medicines. The client never sees it.
   - Saathi now gets every part written for the client, without those notes.
@@ -554,7 +555,12 @@ The founder asked to fix the two gaps the reply tests found (see "Saathi's reply
   - The reply tests' free check (no AI): example 6 (mango) now passes its language check, and the cricket question (example 8) now gets Hinglish too.
   - 182 tests pass; type checks, lint and a production build are clean.
   - Not tested yet: with the real AI. The reply tests need the OpenAI key (see below).
-- Code: commit be27a90 on the branch. Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
+- Went live on 22 Dec at about 11:19 pm IST, with the founder's OK: a deploy only, with no database change (main f53e452; the same change is be27a90 on the branch).
+  - Before the push, the change was put on top of the live code and checked there: 164 tests pass (the live code has fewer tests than the branch), and type checks and lint are clean.
+  - It was a normal deploy from GitHub, which reused Vercel's build cache (it built in about 22 seconds), so pages already open keep working.
+- Checked on the live site after the deploy: the new deploy serves both addresses, `/api/version` went from 88d754541f0d to 8161119be69e, and there are no server errors.
+- Not checked live yet: a real chat. From a test client account, send "Aam kha sakta hoon?": the reply should be in Hinglish (founder to-do 9).
+- Code: main f53e452 (be27a90 on the branch). Files: `lib/saathi/language.ts` (the words), `lib/saathi/brief.ts` (`planForSaathi`), `lib/saathi/saathi.ts` and `lib/saathi/prompt.ts`, copied into `web/lib/saathi`. Tests: `tests/language.test.ts` and `tests/saathi.test.ts`.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
@@ -571,7 +577,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
 - **Found already, without the AI:**
   - Saathi picks its reply language from a word list that does not know words like kha, sakta, hoon or kaun. So "Aam kha sakta hoon?" and "Aaj match kaun jeeta?" get English replies. Example 6 checks this and fails until the word list is fixed.
   - Saathi is sent the whole approved plan, including the "for the clinician" notes with lab values (HbA1c, TSH, lipids). It is told never to comment on medical details, but it would be safer not to send them.
-  - Both were fixed on 22 Dec, on the branch: see "Saathi: Hindi typed in English letters, and no care team notes" below.
+  - Both were fixed on 22 Dec (live): see "Saathi: Hindi typed in English letters, and no care team notes" above.
 - **Saathi itself is unchanged.** `respond()` can now be given a fixed time, for these tests only. The live app never passes one.
 - Tested:
   - 156 automatic tests pass, 18 of them new, with a stand-in AI;
@@ -589,7 +595,7 @@ The founder asked for a script to test Saathi's replies on real messages, each w
   - `package.json` and `.gitignore`.
 
 ### If time runs short, cut
-- Saathi's two fixes from 22 Dec (on the branch, not live): Hindi typed in English letters, and the plan without the care team's notes. Leave them off and some Hinglish messages keep getting English replies, and Saathi keeps getting the lab values in the care team's notes. It is told never to discuss them, but keeping these fixes is better.
+- Saathi's two fixes from 22 Dec (live): Hindi typed in English letters, and the plan without the care team's notes. To undo, revert commit f53e452 and deploy. There is no database change. Without them, some Hinglish messages get English replies again, and Saathi is sent the lab values in the care team's notes again. It is told never to discuss them, but keeping these fixes is better.
 - The iPhone wake-up check for the auto reload (live): to undo, revert commit 4a618cc and deploy. There is no database change. Without it, a home-screen app on an iPhone can keep an old version until it is closed and opened again, or the iPhone closes it in the background. Sends keep working through normal deploys.
 - The review fixes for pages reloading after an update (live): to undo, revert commit 8341ad3 and deploy. There is no database change. Without them, the six gaps in "Review of the 22 Dec changes" come back.
 - Pages reloading themselves after an update (live): to undo, revert commit fc6f482 and deploy. There is no database change. Without it, a page left open across an update can show "Something went wrong" until it is closed and opened again.
