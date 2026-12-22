@@ -4,7 +4,7 @@
 // These helpers reload such a page, keep what the person typed, and let the new page say "The app was just updated.
 // Please try again." Two ways in:
 // - app/UpdateCheck.tsx asks for the live version when the app comes back on screen. It reloads only when nothing on
-//   the page would be lost (`unsent`).
+//   the page would be lost (`unsent`) and the person isn't typing (`typingNow`).
 // - A send that fails because the page is old. The client app reloads at once: what matters there is put back. The
 //   care team's pages reload only when nothing would be lost (`reloadIfSafe`); otherwise they ask for a reload by hand.
 // Browser only.
@@ -35,6 +35,8 @@ function write(key: string, value: unknown): boolean {
 // - A file picked in a file box.
 const before = new WeakMap<Element, string>(); // a box's value before the person's first change
 const picked = new WeakSet<Element>(); // drop-downs, tick boxes and choices the person changed
+let typedAt = 0; // when the person last tapped into a box or typed in one
+const TYPING = 10_000; // that recent, with the box still in use: they are typing
 const PICKS = new Set(["checkbox", "radio", "range", "color"]);
 const NOT_TEXT = new Set([...PICKS, "file", "hidden", "button", "submit", "reset", "image"]);
 const isText = (el: unknown): el is HTMLInputElement | HTMLTextAreaElement =>
@@ -54,7 +56,11 @@ export function watchEdits(): () => void {
     if (isText(e.target)) { if (!before.has(e.target)) before.set(e.target, ""); } // filled in some other way, e.g. autofill
     else if (isPick(e.target)) picked.add(e.target);
   };
-  const on = [["focusin", first], ["beforeinput", first], ["input", changed], ["change", changed]] as const;
+  // A tap into a box, or typing in one. Not the focus itself: a box keeps it while the app is away, and gets it back
+  // when the app returns, so an old focus says nothing about typing now.
+  const typing = (e: Event) => { if (isText(e.target)) typedAt = Date.now(); };
+  const on = [["focusin", first], ["beforeinput", first], ["input", changed], ["change", changed],
+    ["pointerdown", typing], ["beforeinput", typing], ["input", typing]] as const;
   for (const [type, fn] of on) document.addEventListener(type, fn, true);
   return () => { for (const [type, fn] of on) document.removeEventListener(type, fn, true); };
 }
@@ -69,6 +75,10 @@ export function unsent(mine?: string): boolean {
   }
   return false;
 }
+
+/** Whether the person is typing in a box right now: they tapped into it or typed in the last few seconds, and it still
+ *  has the focus. A reload would close the keyboard under their fingers. */
+export const typingNow = (): boolean => isText(document.activeElement) && Date.now() - typedAt < TYPING;
 
 /** For a form that saves what it holds (the care team's intake): call this as the save starts, and what it returns once
  *  the save worked. What the form held then no longer counts as unsent; a change made while it saved still does. */
