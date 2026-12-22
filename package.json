@@ -8,7 +8,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "chat": "node --env-file-if-exists=.env.local --import tsx scripts/chat.ts",
     "try:answers": "node --env-file-if-exists=.env.local --import tsx scripts/try-answers.ts",
-    "whatsapp": "node --env-file-if-exists=.env.local --import tsx server/whatsapp.ts"
+    "whatsapp": "node --env-file-if-exists=.env.local --import tsx server/whatsapp.ts",
+    "check:join-form": "node tests/browser/join-form.cjs"
   },
   "keywords": [],
   "author": "",

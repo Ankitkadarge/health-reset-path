@@ -62,6 +62,9 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
   const top = useRef<HTMLDivElement>(null);
 
   // Restore saved answers, and pick up a sign-in (also the one that arrives from a confirmation email link).
+  // This runs each time the form comes on screen: Next.js (cacheComponents) keeps a page that was left hidden, with
+  // its old answers, and shows it again on a return visit. So the kept answers are read afresh every time, and the
+  // language rule in startingAnswers sees the person's latest choice made on another language's page.
   useEffect(() => {
     let saved: (KeptStart & { step?: Step }) | null = null;
     try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { /* ignore */ }
@@ -89,15 +92,14 @@ export function StartWizard({ lang, t }: { lang: Lang; t: StartDict }) {
     };
     sb.auth.getSession().then(({ data }) => onSession(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => { if (s) onSession(s); else setSession(null); });
-    return () => sub.subscription.unsubscribe();
-    // Runs once on opening; a later change of page language is handled by the effect below.
+    return () => {
+      sub.subscription.unsubscribe();
+      // Hidden: until the answers are read again, its old copy must not be saved over newer ones.
+      setRestored(false);
+    };
+    // `lang` never changes for one form: each language's page has its own.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // The page switched language while the form stayed open: Saathi's language follows, unless the person chose one.
-  useEffect(() => {
-    if (restored && !langChosen) setA((cur) => (cur.language === lang ? cur : { ...cur, language: lang }));
-  }, [lang, restored, langChosen]);
 
   useEffect(() => {
     if (restored && !done) localStorage.setItem(STORE, JSON.stringify({ a, step, langChosen }));
