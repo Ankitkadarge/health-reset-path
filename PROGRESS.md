@@ -723,7 +723,24 @@ The founder asked to make the landing page "even more aesthetic and cool". All o
   - Choices: leave it; show a short demo note on the landing page while demo mode is on (the page can ask the database the same question the join form asks); or reword those lines for the demo days.
   - Update, same night: the demo mode session has since added a demo note (c49add4, live), shown only while demo mode is on, in two of those places: the plan example and the end of the page. The hero, step 2, the safety promise and "Every programme includes" still have no note next to them. Still the founder's call.
 
+### Demo mode for first plans (night of 22 Dec, live)
+Recorded from the demo mode session's notes and checked against main's code. The founder decided it for the demo days.
+- **What it does:** while demo mode is on, a new client's first plan goes to them as soon as the AI has drafted it, before a clinician reviews it.
+  - The client app labels it: "Demo plan, made by AI on {date}. Not yet reviewed by a doctor or dietitian: follow your own doctor's advice." The first chat message says the same in the client's language. Saathi is told it is a demo plan and never to say a clinician approved it. The care team's client page shows "Demo plan: not reviewed".
+  - It is never recorded as anyone's approval: no approver name or registration number.
+  - Only for people who agreed to the demo wording (the join form shows a demo note and a changed consent line while demo mode is on). Anyone who joined under "a clinician approves every plan" keeps that promise.
+  - It goes to everyone, including drafts the safety checker blocks (the founder's choice); for those, the care team also gets an alert.
+  - Changed plans from reviews still need a clinician. To check a demo plan, a clinician starts a plan review for that client and approves the new version.
+- **Live:** main 53b931f, with the database change `supabase/migrations/20261222200000_demo_plans.sql`, which also switched it on. While it is on, the home page shows a demo note under the plan example and at the end of the page (c49add4, live).
+- **To switch it off** (no deploy needed), in Supabase's SQL editor: `update private.settings set value = 'false', updated_at = now() where key = 'demo_plans';` New clients' first plans then wait for a clinician again. Plans already sent stay labelled as demo plans.
+- **Open:**
+  - The home page still promises a clinician's approval, with no demo note beside it, in four places: the hero, "How it works" step 2, the safety promise and "Every programme includes" (see "For the founder to decide" above). The founder's call.
+  - The Hindi and Kannada demo wording needs a check by a native speaker.
+  - The join form's browser check (`tests/browser/join-form.cjs`) fails while demo mode is on: the consent box stays disabled until the page knows whether demo mode is on. The fix (1360d99) is on the `claude/demo-mode` branch, not on main or this branch.
+  - The launch video shows the usual flow, where a clinician approves the first plan (see the launch video section).
+
 ### If time runs short, cut
+- Demo mode (live): to switch it off, run the update in "Demo mode for first plans" (no deploy). New clients' first plans then wait for a clinician again.
 - The landing page's second pass (live): to undo, revert commit 005096e on main and deploy (or use Vercel's instant rollback to the c49add4 deploy). There is no database change, and nothing depends on it.
 - The new landing page (live): to undo, revert commit cd8807a on main and deploy (or use Vercel's instant rollback to the 2d6fd54 deploy). There is no database change; nothing else depends on it, except the join form browser check's way of picking a programme.
 - The launch video (Day 5): made. If there is no time to record the voice, the captioned video works on its own. If it must be shorter, cut scene 8 (2:11 to 2:27, the care team's board and the plan change) from the file; the rest still makes sense without it.
