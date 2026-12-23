@@ -771,19 +771,30 @@ The plan for Day 6 (24 Dec): more people try the app, they say what trips them u
     - Before the push, on that exact code: 192 tests pass; type checks, lint and a production build are clean; the 10 browser checks and the join form check (with a slow database answer) pass.
     - Checked on the live site afterwards: Vercel built 7ca7217 in about 30 seconds; health-reset-path.vercel.app and reset-your-health.vercel.app both report the new version (`/api/version` 9fd6ff508e02, was 036f784bacc8); no errors logged. Apps left open move to it by themselves (the auto reload from 22 Dec).
     - The previous live version (6d13102) stays in Vercel as an instant rollback.
+- **More checks, evening of 23 Dec** (after those fixes went live; the code and a phone-sized browser with stand-ins only, nobody's data):
+  - **Fixed on the branch, not live yet** (claude/day6-fixes 27e4642: two commits on top of the live main 7ca7217):
+    4. **The demo waiting screen no longer says a clinician checks the plan** (e422653). Its steps said "Your plan is being drafted and checked by a clinician" (the same in Hindi and Kannada), right above the note "It is not reviewed by a doctor or dietitian first". Every tester joins in demo mode, so every tester would have seen both. In demo mode the step now reads "Our AI is drafting your demo plan" (हमारा AI आपका डेमो प्लान बना रहा है; ನಮ್ಮ AI ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ). A new test checks every language and step: the older test's approval words ("approved", मंज़ूर, ಅನುಮೋದ) missed "checked".
+    5. **A long habit time stays inside its card** (27e4642). On My plan, a long label such as "About every 30 minutes at the shop, when practical" ran past its card, even on a 390px iPhone, and on phones 360px wide or narrower (a common Android size) the whole page could be moved sideways. The label now wraps; short ones look as before.
+    - Checked: 193 tests pass (one new); type checks, lint and a production build are clean; the 10 browser checks and the join form check (with a slow database answer) pass. A new narrow-phone check (320, 360 and 390px wide; English, Hindi, Kannada) failed in all 5 cases before the fix and passes after.
+  - **Checked and fine:** phone numbers in every common Indian format (+91, a leading 0, spaces, dashes); all 6 join form steps in Hindi and Kannada at 360px wide (nothing runs off the screen); Saathi's first message follows the time of day ("Good evening" at night); the evening report goes only to people who ticked something that day; no new errors on the live site since the fixes went live, and no failed plan drafts in the last 7 days.
+  - **Found, not changed** (for the founder to decide, or to wait for what testers say):
+    - The plan itself is in English for everyone: only its short welcome summary is in Hindi or Kannada. That is by design, so the clinician can review it. Hindi and Kannada testers will probably mention it. Changing it means reworking the planner and the clinician review: too big before Friday.
+    - There is no "forgot password": the login page has none, and the care team has no reset button. Someone who forgets their password can't get back in on another browser, or in the iPhone home-screen app (which asks them to log in once more). The invites now ask testers to let their phone save the password.
+    - The invites said the questions take about 5 minutes; the form itself says about 10. Corrected below (about 20 minutes in all).
 - **For the founder:**
   - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") works now that fix 1 is live.
   - Forward me what they say (screenshots are fine). I'll fix the top problems.
+  - Fixes 4 and 5 go live only with your OK. They are small and tested; testers who join before then see the old waiting step.
   - Close the 3 old alerts "Saathi could not reply (AI error)" from 21 Dec on the staff page, if they are still open (the deleted AI key).
 - **Not done:** the Hindi and Kannada invites are AI-written; a native speaker should read each before it goes out. Each links to the site in its own language (`/hi`, `/kn`; the bare address opens English), so the join form and Saathi start in that language.
 
 #### Tester invite (English)
 ```
-Hi! I'm testing Health Reset Path: a 3, 6 or 12-month programme for type 2 diabetes, prediabetes, high BP, high cholesterol, thyroid, PCOS or overweight, with Saathi, an AI coach who checks in with you every day in a phone app. Could you try it for 15 minutes and tell me what doesn't work?
+Hi! I'm testing Health Reset Path: a 3, 6 or 12-month programme for type 2 diabetes, prediabetes, high BP, high cholesterol, thyroid, PCOS or overweight, with Saathi, an AI coach who checks in with you every day in a phone app. Could you try it for about 20 minutes and tell me what doesn't work?
 
 https://health-reset-path.vercel.app
 
-1. Open the link on your phone, pick a programme and answer the questions (about 5 minutes). A nickname is fine.
+1. Open the link on your phone, pick a programme and answer the questions (about 10 minutes). A nickname is fine. Let your phone save your password: you may need it again.
 2. Keep the app open: your demo plan and a message from Saathi arrive within a few minutes.
 3. Ask Saathi a real question, in English, Hindi or Hinglish (for example "Is mango OK for me?").
 4. Tick a few things on the Today list, and open My plan.
@@ -804,11 +815,11 @@ Thank you!
 
 #### Tester invite (Hindi, AI-written)
 ```
-नमस्ते! Health Reset Path एक फ़ोन ऐप है: टाइप 2 डायबिटीज़, प्रीडायबिटीज़, हाई BP, हाई कोलेस्ट्रॉल, थायरॉइड, PCOS या बढ़े वज़न के लिए 3, 6 या 12 महीने का प्रोग्राम। इसमें साथी, एक AI कोच, रोज़ आपसे बात करती है। कृपया 15 मिनट निकालकर इसे आज़माइए और बताइए कि क्या ठीक नहीं लगा।
+नमस्ते! Health Reset Path एक फ़ोन ऐप है: टाइप 2 डायबिटीज़, प्रीडायबिटीज़, हाई BP, हाई कोलेस्ट्रॉल, थायरॉइड, PCOS या बढ़े वज़न के लिए 3, 6 या 12 महीने का प्रोग्राम। इसमें साथी, एक AI कोच, रोज़ आपसे बात करती है। कृपया लगभग 20 मिनट निकालकर इसे आज़माइए और बताइए कि क्या ठीक नहीं लगा।
 
 https://health-reset-path.vercel.app/hi
 
-1. फ़ोन पर लिंक खोलिए, एक प्रोग्राम चुनिए और सवालों के जवाब दीजिए (लगभग 5 मिनट)। असली नाम की जगह कोई और नाम भी चलेगा।
+1. फ़ोन पर लिंक खोलिए, एक प्रोग्राम चुनिए और सवालों के जवाब दीजिए (लगभग 10 मिनट)। असली नाम की जगह कोई और नाम भी चलेगा। पासवर्ड फ़ोन में सेव होने दीजिए: बाद में फिर काम आ सकता है।
 2. ऐप खुला रखिए: कुछ ही मिनटों में आपका डेमो प्लान और साथी का संदेश आ जाएगा।
 3. साथी से कोई असली सवाल पूछिए, हिंदी, अंग्रेज़ी या Hinglish में (जैसे "क्या आम खाना ठीक है?")।
 4. "आज" की लिस्ट में कुछ चीज़ों पर टिक कीजिए, और "मेरा प्लान" खोलिए।
@@ -829,11 +840,11 @@ https://health-reset-path.vercel.app/hi
 
 #### Tester invite (Kannada, AI-written)
 ```
-ನಮಸ್ಕಾರ! Health Reset Path ಒಂದು ಫೋನ್ ಆ್ಯಪ್: ಟೈಪ್ 2 ಮಧುಮೇಹ, ಪ್ರಿಡಯಾಬಿಟಿಸ್, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ, ಅಧಿಕ ಕೊಲೆಸ್ಟ್ರಾಲ್, ಥೈರಾಯ್ಡ್, PCOS ಅಥವಾ ಅಧಿಕ ತೂಕಕ್ಕಾಗಿ 3, 6 ಅಥವಾ 12 ತಿಂಗಳ ಕಾರ್ಯಕ್ರಮ. ಇದರಲ್ಲಿ ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ, ಪ್ರತಿದಿನ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ. ದಯವಿಟ್ಟು 15 ನಿಮಿಷ ಬಿಡುವು ಮಾಡಿಕೊಂಡು ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ, ಏನು ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ ಎಂದು ತಿಳಿಸಿ.
+ನಮಸ್ಕಾರ! Health Reset Path ಒಂದು ಫೋನ್ ಆ್ಯಪ್: ಟೈಪ್ 2 ಮಧುಮೇಹ, ಪ್ರಿಡಯಾಬಿಟಿಸ್, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ, ಅಧಿಕ ಕೊಲೆಸ್ಟ್ರಾಲ್, ಥೈರಾಯ್ಡ್, PCOS ಅಥವಾ ಅಧಿಕ ತೂಕಕ್ಕಾಗಿ 3, 6 ಅಥವಾ 12 ತಿಂಗಳ ಕಾರ್ಯಕ್ರಮ. ಇದರಲ್ಲಿ ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ, ಪ್ರತಿದಿನ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ. ದಯವಿಟ್ಟು ಸುಮಾರು 20 ನಿಮಿಷ ಬಿಡುವು ಮಾಡಿಕೊಂಡು ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ, ಏನು ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ ಎಂದು ತಿಳಿಸಿ.
 
 https://health-reset-path.vercel.app/kn
 
-1. ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ, ಒಂದು ಕಾರ್ಯಕ್ರಮ ಆಯ್ಕೆ ಮಾಡಿ, ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ (ಸುಮಾರು 5 ನಿಮಿಷ). ನಿಜವಾದ ಹೆಸರಿನ ಬದಲು ಬೇರೆ ಹೆಸರು ಕೊಟ್ಟರೂ ಸರಿ.
+1. ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ, ಒಂದು ಕಾರ್ಯಕ್ರಮ ಆಯ್ಕೆ ಮಾಡಿ, ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ (ಸುಮಾರು 10 ನಿಮಿಷ). ನಿಜವಾದ ಹೆಸರಿನ ಬದಲು ಬೇರೆ ಹೆಸರು ಕೊಟ್ಟರೂ ಸರಿ. ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಫೋನ್‌ನಲ್ಲಿ ಸೇವ್ ಮಾಡಿಕೊಳ್ಳಿ: ಮುಂದೆ ಮತ್ತೆ ಬೇಕಾಗಬಹುದು.
 2. ಆ್ಯಪ್ ತೆರೆದೇ ಇಡಿ: ಕೆಲವೇ ನಿಮಿಷಗಳಲ್ಲಿ ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ಮತ್ತು ಸಾಥಿಯ ಸಂದೇಶ ಬರುತ್ತವೆ.
 3. ಸಾಥಿಗೆ ಒಂದು ನಿಜವಾದ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಹಿಂದಿಯಲ್ಲಿ (ಉದಾಹರಣೆಗೆ "ಮಾವಿನ ಹಣ್ಣು ತಿನ್ನಬಹುದೇ?").
 4. "ಇಂದಿನ ಪಟ್ಟಿ"ಯಲ್ಲಿ ಕೆಲವಕ್ಕೆ ಟಿಕ್ ಮಾಡಿ, ಮತ್ತು "ನನ್ನ ಯೋಜನೆ" ತೆರೆಯಿರಿ.
@@ -853,6 +864,7 @@ https://health-reset-path.vercel.app/kn
 ```
 
 ### If time runs short, cut
+- Day 6 fixes 4 and 5 (on the branch claude/day6-fixes, not live): if there is no time, leave them off. The app works without them; the waiting screen then keeps its contradicting step.
 - The Day 6 fixes (live): to undo, revert 7ca7217 and then 865613b on main, and deploy (or use Vercel's instant rollback to the 6d13102 deploy). No database change. Without them, a new client must close and open the app to see their first plan, and a half-typed message is lost when they change tabs.
 - More testers on Day 7: one round of feedback is enough before the submission; later feedback can wait.
 - Demo mode (live): to switch it off, run the update in "Demo mode for first plans" (no deploy). New clients' first plans then wait for a clinician again.
