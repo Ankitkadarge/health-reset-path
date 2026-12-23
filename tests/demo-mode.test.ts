@@ -78,3 +78,27 @@ test("the home page has a demo note in every language, honest and without banned
     assert.equal(hasBannedWording(note), false);
   }
 });
+
+test("the home page's demo note goes under each list item that promises a clinician's approval", async () => {
+  const { APPROVAL_CLAIMS } = await import("../web/lib/landing-i18n.js");
+  const { DICTS } = await import("../web/lib/i18n.js");
+  // Step 4 promises that a clinician approves every change after a review: still true in demo mode, where only
+  // first plans skip the review.
+  const stillTrue = { step: 3, promise: -1, include: -1 };
+  for (const l of LANGS) {
+    const t = DICTS[l];
+    const lists = {
+      step: t.steps.items.map((s) => `${s.title} ${s.body}`),
+      promise: t.safety.items,
+      include: t.programmes.includes,
+    };
+    for (const name of ["step", "promise", "include"] as const) {
+      lists[name].forEach((text, i) => {
+        if (i === APPROVAL_CLAIMS[name]) assert.match(text, APPROVED[l], `${l}: ${name} ${i} is where the page puts the note`);
+        else if (i !== stillTrue[name]) assert.doesNotMatch(text, APPROVED[l], `${l}: ${name} ${i} promises approval with no note`);
+      });
+    }
+    // The top of the page has its own note, after the button: it covers the first point.
+    assert.match(t.hero.points[0], APPROVED[l]);
+  }
+});

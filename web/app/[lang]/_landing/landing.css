@@ -2805,3 +2805,14 @@
   line-height: 1.45;
   text-align: left;
 }
+/* Under one item of a list or one step: smaller, in the text's column, the same light box on the navy safety band */
+.lp :is(.lp-step, .lp-promises li, .lp-includes li) .lp-demo-note {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--lp-ink);
+}
+.lp :is(.lp-promises, .lp-includes) .lp-demo-note {
+  grid-column: 2;
+}

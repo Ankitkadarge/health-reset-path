@@ -1,11 +1,12 @@
 // "AI drafts the plan. A clinician decides.": an example plan the visitor can switch between the AI's draft and
 // the approved plan. Works without JavaScript: the switch is two radio buttons and CSS (landing.css, "Approval")
 // shows the clinician's change, ticks the notes and presses the stamp.
+import type { ReactNode } from "react";
 import type { Landing } from "@/lib/landing-i18n";
 import { Icon } from "../Icon";
-import { DemoNote } from "./DemoNote";
 
-export function Approval({ A, demoNote }: { A: Landing["approve"]; demoNote: string }) {
+// note: the demo-mode note (DemoNote.tsx), or nothing.
+export function Approval({ A, note }: { A: Landing["approve"]; note: ReactNode }) {
   return (
     <section className="lp-sec lp-approve" aria-labelledby="lp-approve-title">
       <div className="lp-wrap lp-approve-grid">
@@ -14,7 +15,7 @@ export function Approval({ A, demoNote }: { A: Landing["approve"]; demoNote: str
             {A.title}
           </h2>
           <p>{A.lead}</p>
-          <DemoNote text={demoNote} />
+          {note}
           <fieldset className="lp-switch">
             <legend className="lp-vh">{A.view}</legend>
             <label>

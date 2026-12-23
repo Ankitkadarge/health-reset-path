@@ -6,13 +6,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONDITIONS, DICTS, LANGS, LANG_NAMES, SOURCES, isLang, type Condition, type SourceKey } from "@/lib/i18n";
-import { LANDING } from "@/lib/landing-i18n";
+import { APPROVAL_CLAIMS, LANDING } from "@/lib/landing-i18n";
 import { PRIVACY } from "@/lib/privacy";
 import { urgentReply } from "@/lib/saathi/redflags";
 import logo from "@/public/logo.png";
 import { Icon, type IconName } from "./Icon";
 import { Approval } from "./_landing/Approval";
-import { DemoNote } from "./_landing/DemoNote";
+import { DemoNote, demoPlansOn } from "./_landing/DemoNote";
 import { DayStage } from "./_landing/DayStage";
 import { Dock } from "./_landing/Dock";
 import { IndiaDots } from "./_landing/IndiaDots";
@@ -74,6 +74,9 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
   const t = DICTS[lang];
   const L = LANDING[lang];
   const start = `/${lang}/start`;
+  // Demo mode: first plans reach people before a clinician reviews them. This note then goes next to each of the
+  // page's "a clinician approves" promises (DemoNote.tsx).
+  const note = (await demoPlansOn()) ? <DemoNote text={L.demoNote} /> : null;
 
   return (
     <div className={`lp ${anek.variable}`}>
@@ -131,6 +134,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                 <Icon name="phone" />
                 {t.hero.noApp}
               </p>
+              {note}
             </div>
             <DayStage id="lp-day" L={L.day} saathi={t.saathi} meal={L.meal} />
           </div>
@@ -169,6 +173,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                   </span>
                   <h3 className="lp-h3">{s.title}</h3>
                   <p>{s.body}</p>
+                  {i === APPROVAL_CLAIMS.step && note}
                 </li>
               ))}
             </ol>
@@ -179,7 +184,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
-        <Approval A={L.approve} demoNote={L.demoNote} />
+        <Approval A={L.approve} note={note} />
 
         <section className="lp-sec lp-why" aria-labelledby="lp-why-title">
           <div className="lp-wrap lp-why-grid">
@@ -311,6 +316,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                   <li key={i}>
                     <Icon name={SAFETY_ICONS[i]} />
                     <span>{s}</span>
+                    {i === APPROVAL_CLAIMS.promise && note}
                   </li>
                 ))}
               </ul>
@@ -350,6 +356,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                   <li key={i}>
                     <Icon name={INCLUDES_ICONS[i]} />
                     <span>{s}</span>
+                    {i === APPROVAL_CLAIMS.include && note}
                   </li>
                 ))}
               </ul>
@@ -368,7 +375,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               {L.closing.title}
             </h2>
             <p className="lp-lead">{L.closing.body}</p>
-            <DemoNote text={L.demoNote} />
+            {note}
             <div className="lp-cta-row" id="lp-closing-cta">
               <Link className="lp-btn lp-btn-lg" href={start}>
                 {t.cta}

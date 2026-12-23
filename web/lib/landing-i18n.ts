@@ -10,6 +10,11 @@ export type Msg = { from: "saathi" | "me"; text: string } | { from: "photo" };
 /** One moment of the example day: the time, a short name, the messages, and one line from the care team's page. */
 export type DayStop = { time: string; title: string; msgs: Msg[]; care: string };
 
+// Where lib/i18n.ts's lists promise that a clinician approves the plan before the client sees it. In demo mode the
+// page puts its demo note under each of these items (app/[lang]/_landing/DemoNote.tsx); tests/demo-mode.test.ts
+// checks they still point at those promises, in every language, if the lists change.
+export const APPROVAL_CLAIMS = { step: 1, promise: 0, include: 0 } as const;
+
 export type Landing = {
   skip: string;
   day: {
