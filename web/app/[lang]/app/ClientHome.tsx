@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { supabaseClientArea } from "@/lib/supabase-browser";
 import { dropDraft, dropDrafts, keepDraft, keepOnUpdate, peekDraft, reloadIfOutOfDate } from "@/lib/app-update";
 import { fill, type ClientDict } from "@/lib/client-i18n";
+import { nextPlanCheck } from "@/lib/plan-wait";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
 import type { AppDict } from "@/lib/app-i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
@@ -73,6 +74,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   const [seen, setSeen] = useState<string | null>(null);
   const [cheer, setCheer] = useState(false);
   const opened = useRef(false);
+  const waitingSince = useRef<number | null>(null); // when this page started waiting for the first plan
   const a = t.app;
 
   useEffect(() => {
@@ -108,6 +110,37 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
     })();
     return () => { alive = false; };
   }, [lang, router, version]);
+
+  // Waiting for the first plan: the page looks again by itself (lib/plan-wait.ts), so the plan and Saathi's greeting
+  // appear without closing and opening the app. It asks only whether a plan is there, and loads the page again once
+  // it is. In the background it doesn't look; it looks as soon as it is back on screen.
+  useEffect(() => {
+    if (!data) return;
+    const w = { joined: !!data.signup, hasPlan: !!data.plan, optedOut: data.signup?.status === "opted_out", demo: !!data.demoWaiting };
+    if (nextPlanCheck(w, 0) === null) return;
+    const since = (waitingSince.current ??= Date.now());
+    let timer = 0, alive = true, looking = false;
+    const later = () => { timer = window.setTimeout(look, nextPlanCheck(w, Date.now() - since) ?? 60_000); };
+    async function look() {
+      if (looking) return;
+      window.clearTimeout(timer);
+      if (document.visibilityState === "visible") {
+        looking = true;
+        let here = false;
+        try {
+          const { data: pl } = await supabaseClientArea().from("plans").select("version").eq("status", "approved").limit(1);
+          here = !!pl?.length;
+        } catch { /* offline for a moment: look again later */ } finally { looking = false; }
+        if (!alive) return;
+        if (here) return setVersion((v) => v + 1);
+      }
+      later();
+    }
+    const back = () => { if (document.visibilityState === "visible") void look(); };
+    later();
+    document.addEventListener("visibilitychange", back);
+    return () => { alive = false; window.clearTimeout(timer); document.removeEventListener("visibilitychange", back); };
+  }, [data]);
 
   useEffect(() => dropDraft("place"), []); // back in place now
   useEffect(() => keepOnUpdate(() => { if (tab !== "chat" || asking) keepDraft("place", { tab, asking }); }), [tab, asking]);
