@@ -741,7 +741,7 @@ Recorded from the demo mode session's notes and checked against main's code. The
 - **To switch it off** (no deploy needed), in Supabase's SQL editor: `update private.settings set value = 'false', updated_at = now() where key = 'demo_plans';` New clients' first plans then wait for a clinician again. Plans already sent stay labelled as demo plans. The home page's notes go away by themselves: each language's page drops them on its second visit after about a minute.
 - **Open:**
   - The Hindi and Kannada demo wording needs a check by a native speaker.
-  - The join form's browser check (`tests/browser/join-form.cjs`) fails while demo mode is on: the consent box stays disabled until the page knows whether demo mode is on. The fix (1360d99) is on the `claude/demo-mode` branch, not on main or this branch.
+  - The join form's browser check (`tests/browser/join-form.cjs`) fails while demo mode is on: the consent box stays disabled until the page knows whether demo mode is on. The fix (1360d99) is on the `claude/demo-mode` branch, not on main or this branch. Now also on `claude/day6-fixes` (ef1aaa9), so it reaches main with the Day 6 fixes.
   - The launch video shows the usual flow, where a clinician approves the first plan (see the launch video section).
 
 ### Demo notes next to every approval promise on the home page (23 Dec, live)
@@ -756,7 +756,76 @@ The founder asked for the demo note in the four places that still promised a cli
   - **The fix is ready but not live: 6d13102** (`DemoNote.tsx` only). With no answer, the page asks again on the next visit instead of a minute later, and Next never keeps its own copy of the answer. Tested here with a stand-in that hangs during the build: the pages build without notes, the first visit asks again, the second has all six notes and the one-minute rhythm. Waiting for the founder's OK to deploy.
 - The previous live version (005096e) stays in Vercel as an instant rollback.
 
+### Day 6: more people try it, and the top fixes (started evening of 23 Dec)
+The plan for Day 6 (24 Dec): more people try the app, they say what trips them up, and the top 3 problems get fixed. The founder invites the testers; I never message anyone.
+- **Looked for problems without reading anyone's health data:**
+  - The live site's errors over the last 7 days (Vercel): nothing from the app's own code since 21 Dec. Logged: "Saathi AI failed: 401" three times on 21 Dec (the AI key that was deleted and replaced that day), and a warning about `url.parse()` from a library (harmless, not our code).
+  - Walked through what a new person does (join, wait for the plan, chat) in the code and in a phone-sized browser with stand-ins for the database. That found the first two problems below.
+- **Fixed, on the branch `claude/day6-fixes`** (main 481167e plus three commits; not live yet):
+  1. **The first plan appears by itself** (402fb11). After joining, the plan is made in the background: a demo plan within minutes. The app loaded once and never looked again, so the waiting card stayed until the person closed and opened the app, although it says the plan will appear there. Now, while someone who has joined has no plan, the app asks every 15 seconds whether it is there (once a minute after 15 minutes, or while a clinician checks the plan first), and at once when the app is back on screen. It never asks in the background, or once the plan is there. Saathi's greeting follows, as on any first visit.
+  2. **A message being typed waits on the Chat tab** (0b010de). Opening Today, My plan or Progress lost a half-typed message (or a picked photo). The chat now stays on the page, hidden, while another tab is open.
+  3. **The join form check works with demo mode on** (ef1aaa9, the demo mode session's 1360d99). It waits until the consent box can be ticked. Only for the team's checks; nothing changes for clients.
+  - Checked: 192 tests pass; type checks, lint and a production build are clean. In a phone-sized browser with stand-ins for the database, 10 of 10 checks pass; the 3 that test the problems failed before the fixes. The plan appeared 13 s after it was made, with Saathi's greeting and without a reload, and at once when the app came back on screen; the typed message stayed. The join form check passes with a slow database answer, and failed before the fix. These browser checks are in the session's scratch folder, not in the repo.
+  - To put it live: bring these three commits onto main, and Vercel deploys them. No database change. Main had not moved when they were made. The landing page session's fix 6d13102 changes only `DemoNote.tsx`, by its notes above (it is not on GitHub yet); these commits don't touch that file.
+- **For the founder:**
+  - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") needs fix 1 to be live.
+  - Forward me what they say (screenshots are fine). I'll fix the top problems.
+  - Close the 3 old alerts "Saathi could not reply (AI error)" from 21 Dec on the staff page, if they are still open (the deleted AI key).
+- **Not done:** the Hindi invite is AI-written; a native speaker should read it first. No Kannada invite yet.
+
+#### Tester invite (English)
+```
+Hi! I'm testing Health Reset Path: a 3, 6 or 12-month programme for type 2 diabetes, prediabetes, high BP, high cholesterol, thyroid, PCOS or overweight, with Saathi, an AI coach who checks in with you every day in a phone app. Could you try it for 15 minutes and tell me what doesn't work?
+
+https://health-reset-path.vercel.app
+
+1. Open the link on your phone, pick a programme and answer the questions (about 5 minutes). A nickname is fine.
+2. Keep the app open: your demo plan and a message from Saathi arrive within a few minutes.
+3. Ask Saathi a real question, in English, Hindi or Hinglish (for example "Is mango OK for me?").
+4. Tick a few things on the Today list, and open My plan.
+5. If you like, add it to your home screen and turn on reminders.
+
+Please note: this is a test version. Your plan is made by AI and not yet checked by a doctor, so don't change any medicine because of it; follow your own doctor's advice. In an emergency, call 112. You can delete your data any time: in the app, open "Your details and choices" and tap "Delete my data".
+
+Then reply here:
+1. Where did you get stuck or confused? A screenshot helps.
+2. Did the plan fit your food, timings and routine? What didn't fit?
+3. Did any reply from Saathi feel wrong, too long or unsafe? Please send a screenshot.
+4. Was the text easy to read (size and language)?
+5. Would you use it every day? What would bring you back tomorrow?
+And which phone do you use: iPhone or Android?
+
+Thank you!
+```
+
+#### Tester invite (Hindi, AI-written)
+```
+नमस्ते! Health Reset Path एक फ़ोन ऐप है: टाइप 2 डायबिटीज़, प्रीडायबिटीज़, हाई BP, हाई कोलेस्ट्रॉल, थायरॉइड, PCOS या बढ़े वज़न के लिए 3, 6 या 12 महीने का प्रोग्राम। इसमें साथी, एक AI कोच, रोज़ आपसे बात करती है। कृपया 15 मिनट निकालकर इसे आज़माइए और बताइए कि क्या ठीक नहीं लगा।
+
+https://health-reset-path.vercel.app
+
+1. फ़ोन पर लिंक खोलिए, एक प्रोग्राम चुनिए और सवालों के जवाब दीजिए (लगभग 5 मिनट)। असली नाम की जगह कोई और नाम भी चलेगा।
+2. ऐप खुला रखिए: कुछ ही मिनटों में आपका डेमो प्लान और साथी का संदेश आ जाएगा।
+3. साथी से कोई असली सवाल पूछिए, हिंदी, अंग्रेज़ी या Hinglish में (जैसे "क्या आम खाना ठीक है?")।
+4. "आज" की लिस्ट में कुछ चीज़ों पर टिक कीजिए, और "मेरा प्लान" खोलिए।
+5. चाहें तो ऐप को होम स्क्रीन पर जोड़िए और रिमाइंडर चालू कीजिए।
+
+ध्यान दें: यह टेस्ट वर्ज़न है। आपका प्लान AI ने बनाया है और अभी किसी डॉक्टर ने नहीं जाँचा है, इसलिए इसकी वजह से कोई दवा मत बदलिए; अपने डॉक्टर की सलाह मानिए। इमरजेंसी में 112 पर कॉल कीजिए। अपनी जानकारी कभी भी मिटाई जा सकती है: ऐप में "आपकी जानकारी और विकल्प" खोलकर "मेरी जानकारी मिटाएँ" दबाइए।
+
+फिर यहीं जवाब दीजिए:
+1. कहाँ दिक्कत हुई या क्या समझ नहीं आया? स्क्रीनशॉट से मदद मिलेगी।
+2. क्या प्लान आपके खाने, समय और दिनचर्या के हिसाब से था? क्या ठीक नहीं बैठा?
+3. साथी का कोई जवाब गलत, बहुत लंबा या असुरक्षित लगा? उसका स्क्रीनशॉट भेजिए।
+4. अक्षर और भाषा पढ़ने में आसान थे?
+5. क्या इसे रोज़ इस्तेमाल करने का मन होगा? कल फिर खोलने की वजह क्या होगी?
+और आपका फ़ोन कौन-सा है: iPhone या Android?
+
+धन्यवाद!
+```
+
 ### If time runs short, cut
+- The Day 6 fixes (on the branch `claude/day6-fixes`, not live): without them the app works as before, but a new client must close and open the app to see their first plan, and a half-typed message is lost when they change tabs. Once live, to undo: revert 0b010de and 402fb11, and deploy. No database change.
+- More testers on Day 7: one round of feedback is enough before the submission; later feedback can wait.
 - Demo mode (live): to switch it off, run the update in "Demo mode for first plans" (no deploy). New clients' first plans then wait for a clinician again.
 - The demo notes in six places (live): to undo, revert 481167e on main and deploy (or use Vercel's instant rollback to the 005096e deploy). There is no database change. Without it, the home page shows the note only under the plan example and at the end of the page, a moment after it loads.
 - The landing page's second pass (live): to undo, revert commit 005096e on main and deploy (or use Vercel's instant rollback to the c49add4 deploy). There is no database change, and nothing depends on it.
