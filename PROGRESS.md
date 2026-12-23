@@ -620,6 +620,11 @@ Done in a separate Claude Code session, which reported the founder's OK. It went
   - **Not live behaviour, told to the founder:** Saathi's mango reply was written from answer card A4, not by the AI; the plan is the AI's draft for the test profile, with its message to the client in English and "Saathi" in place of old channel names; the second plan version on the care team's page stands in for the review agent's draft; the join form is filled faster than a person would; the confirm and "Plan approved" boxes are drawn in, because the filming browser shows none.
   - **Demo mode:** the video shows the usual flow, where a clinician approves the first plan. While demo mode is on, the live app sends the first plan at once, labelled as a demo plan, and the home page shows its demo note.
   - **Next, for the founder:** record the voice-over (iMovie on the iPhone: the + button, then Voiceover), reading the captions as they appear.
+- **A computer voice version** (23 Dec, with the founder's OK for the download), sent in the chat: `health-reset-path-launch-voice.mp4`, the same video with a computer voice and captions timed to it, plus a copy without captions and its subtitle file. The silent version stays for the founder's own voice.
+  - The voice is Kokoro (the American voice "af_heart"), a free model that ran on the session's computer: no text went to an online voice service. Rajendra's "Aam kha sakta hoon?" is in its Hindi voice ("hm_omega").
+  - Pronunciation set by hand: Saathi (SAH-tee), katoris, rotis, PCOS, 112 ("one one two") and vercel.
+  - Checked by reading it back with a speech-to-text model (Whisper tiny, English): 15 of 399 words differ, all spellings ("program", "10") or the name Saathi. It writes "Hinglish" as "English", but it does the same with "He speaks Hinglish, a mix of Hindi and English", while it hears "hinge" and "Hindi" right, so the H is spoken. The Hindi line was not checked by ear: a native speaker should listen to it.
+  - The list of conditions (0:42) needs 8 seconds for a 5.7-second slot, so it starts 0.7 s early and the next line 1.7 s late. Every other line is within about half a second of the script's timing.
 
 ### Saathi's reply tests (21 Dec, on the branch, not live)
 The founder asked for a script to test Saathi's replies on real messages, each with a note on what a good reply does (tip 1).
