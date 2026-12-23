@@ -741,7 +741,7 @@ Recorded from the demo mode session's notes and checked against main's code. The
 - **To switch it off** (no deploy needed), in Supabase's SQL editor: `update private.settings set value = 'false', updated_at = now() where key = 'demo_plans';` New clients' first plans then wait for a clinician again. Plans already sent stay labelled as demo plans. The home page's notes go away by themselves: each language's page drops them on its second visit after about a minute.
 - **Open:**
   - The Hindi and Kannada demo wording needs a check by a native speaker.
-  - The join form's browser check (`tests/browser/join-form.cjs`) fails while demo mode is on: the consent box stays disabled until the page knows whether demo mode is on. The fix (1360d99) is on the `claude/demo-mode` branch, not on main or this branch. Now also on `claude/day6-fixes` (ef1aaa9), so it reaches main with the Day 6 fixes.
+  - The join form's browser check (`tests/browser/join-form.cjs`) fails while demo mode is on: the consent box stays disabled until the page knows whether demo mode is on. The fix (1360d99) is on the `claude/demo-mode` branch, not on main or this branch. Now on main too (26d4518), live since 23 Dec with the Day 6 fixes.
   - The launch video shows the usual flow, where a clinician approves the first plan (see the launch video section).
 
 ### Demo notes next to every approval promise on the home page (23 Dec, live)
@@ -762,14 +762,17 @@ The plan for Day 6 (24 Dec): more people try the app, they say what trips them u
 - **Looked for problems without reading anyone's health data:**
   - The live site's errors over the last 7 days (Vercel): nothing from the app's own code since 21 Dec. Logged: "Saathi AI failed: 401" three times on 21 Dec (the AI key that was deleted and replaced that day), and a warning about `url.parse()` from a library (harmless, not our code).
   - Walked through what a new person does (join, wait for the plan, chat) in the code and in a phone-sized browser with stand-ins for the database. That found the first two problems below.
-- **Fixed, on the branch `claude/day6-fixes`** (main 481167e plus three commits; not live yet):
-  1. **The first plan appears by itself** (402fb11). After joining, the plan is made in the background: a demo plan within minutes. The app loaded once and never looked again, so the waiting card stayed until the person closed and opened the app, although it says the plan will appear there. Now, while someone who has joined has no plan, the app asks every 15 seconds whether it is there (once a minute after 15 minutes, or while a clinician checks the plan first), and at once when the app is back on screen. It never asks in the background, or once the plan is there. Saathi's greeting follows, as on any first visit.
-  2. **A message being typed waits on the Chat tab** (0b010de). Opening Today, My plan or Progress lost a half-typed message (or a picked photo). The chat now stays on the page, hidden, while another tab is open.
-  3. **The join form check works with demo mode on** (ef1aaa9, the demo mode session's 1360d99). It waits until the consent box can be ticked. Only for the team's checks; nothing changes for clients.
+- **Fixed, live since 10:55 pm IST on 23 Dec** (main 7ca7217: three commits on top of the landing page session's 6d13102):
+  1. **The first plan appears by itself** (865613b). After joining, the plan is made in the background: a demo plan within minutes. The app loaded once and never looked again, so the waiting card stayed until the person closed and opened the app, although it says the plan will appear there. Now, while someone who has joined has no plan, the app asks every 15 seconds whether it is there (once a minute after 15 minutes, or while a clinician checks the plan first), and at once when the app is back on screen. It never asks in the background, or once the plan is there. Saathi's greeting follows, as on any first visit.
+  2. **A message being typed waits on the Chat tab** (7ca7217). Opening Today, My plan or Progress lost a half-typed message (or a picked photo). The chat now stays on the page, hidden, while another tab is open.
+  3. **The join form check works with demo mode on** (26d4518, the demo mode session's 1360d99). It waits until the consent box can be ticked. Only for the team's checks; nothing changes for clients.
   - Checked: 192 tests pass; type checks, lint and a production build are clean. In a phone-sized browser with stand-ins for the database, 10 of 10 checks pass; the 3 that test the problems failed before the fixes. The plan appeared 13 s after it was made, with Saathi's greeting and without a reload, and at once when the app came back on screen; the typed message stayed. The join form check passes with a slow database answer, and failed before the fix. These browser checks are in the session's scratch folder, not in the repo.
-  - To put it live: bring these three commits onto main, and Vercel deploys them. No database change. Main had not moved when they were made. The landing page session's fix 6d13102 changes only `DemoNote.tsx`, by its notes above (it is not on GitHub yet); these commits don't touch that file.
+  - **Went live at about 10:55 pm IST on 23 Dec (17:25 UTC), with the founder's OK:** main 7ca7217, a fast-forward from 6d13102. The landing page session's fix had gone live first (as agreed with that session), so the three commits were moved on top of it; they touch none of its files. The branch `claude/day6-fixes` now points at the same commit.
+    - Before the push, on that exact code: 192 tests pass; type checks, lint and a production build are clean; the 10 browser checks and the join form check (with a slow database answer) pass.
+    - Checked on the live site afterwards: Vercel built 7ca7217 in about 30 seconds; health-reset-path.vercel.app and reset-your-health.vercel.app both report the new version (`/api/version` 9fd6ff508e02, was 036f784bacc8); no errors logged. Apps left open move to it by themselves (the auto reload from 22 Dec).
+    - The previous live version (6d13102) stays in Vercel as an instant rollback.
 - **For the founder:**
-  - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") needs fix 1 to be live.
+  - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") works now that fix 1 is live.
   - Forward me what they say (screenshots are fine). I'll fix the top problems.
   - Close the 3 old alerts "Saathi could not reply (AI error)" from 21 Dec on the staff page, if they are still open (the deleted AI key).
 - **Not done:** the Hindi invite is AI-written; a native speaker should read it first. No Kannada invite yet.
@@ -825,7 +828,7 @@ https://health-reset-path.vercel.app
 ```
 
 ### If time runs short, cut
-- The Day 6 fixes (on the branch `claude/day6-fixes`, not live): without them the app works as before, but a new client must close and open the app to see their first plan, and a half-typed message is lost when they change tabs. Once live, to undo: revert 0b010de and 402fb11, and deploy. No database change.
+- The Day 6 fixes (live): to undo, revert 7ca7217 and then 865613b on main, and deploy (or use Vercel's instant rollback to the 6d13102 deploy). No database change. Without them, a new client must close and open the app to see their first plan, and a half-typed message is lost when they change tabs.
 - More testers on Day 7: one round of feedback is enough before the submission; later feedback can wait.
 - Demo mode (live): to switch it off, run the update in "Demo mode for first plans" (no deploy). New clients' first plans then wait for a clinician again.
 - The demo notes in six places (live): to undo, revert 6d13102 and then 481167e on main and deploy (or use Vercel's instant rollback to the 005096e deploy). There is no database change. Without them, the home page shows the note only under the plan example and at the end of the page, a moment after it loads. Reverting only 6d13102 keeps the six notes, but after a deploy a page can miss them for its first minute.
