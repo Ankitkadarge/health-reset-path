@@ -80,9 +80,11 @@ function useChatTop(fill: boolean) {
   return card;
 }
 
-export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn, fill: fillScreen = false, onActivity }: {
+export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn, fill: fillScreen = false, shown = true, onActivity }: {
   lang: Lang; a: ClientDict["app"]; app: AppDict; errors: ClientDict["errors"]; signupId: string; version: number;
   canCheckIn: boolean; fill?: boolean; onActivity: () => void;
+  /** false while another tab is open: the chat stays on the page, hidden, and is measured and scrolled again when back. */
+  shown?: boolean;
 }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [text, setText] = useState(() => keptText(signupId));
@@ -94,7 +96,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
   const [changeOpen, setChangeOpen] = useState(() => peekDraft("plan-change", signupId) !== null);
   const list = useRef<HTMLOListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const card = useChatTop(fillScreen);
+  const card = useChatTop(fillScreen && shown);
   const sending = useRef<Sending | null>(null); // the send waiting for its answer
   // The send that was waiting when the page restarted (read once), and whether the history was checked for it.
   const [sentBefore] = useState(() => keptSending(signupId));
@@ -119,7 +121,7 @@ export function SaathiChat({ lang, a, app, errors, signupId, version, canCheckIn
       });
   }, [signupId, version, sentBefore]);
 
-  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [msgs, busy]);
+  useEffect(() => { if (shown && list.current) list.current.scrollTop = list.current.scrollHeight; }, [msgs, busy, shown]);
 
   // A reload for an app update keeps the message box and photo; they are back in place now, so forget the copy.
   useEffect(() => dropDraft("chat"), []);

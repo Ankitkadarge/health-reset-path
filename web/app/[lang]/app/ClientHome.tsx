@@ -199,6 +199,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
   const months = signup?.programme_months ?? null;
   const bump = () => setVersion((v) => v + 1);
   const tabs = !!(signup && plan);
+  const chatShown = !plan || tab === "chat";
   const showTick = (key: string, status: ItemStatus | null) => setShown({
     base: data.ticks,
     map: status === null ? Object.fromEntries(Object.entries(local).filter(([k]) => k !== key)) : { ...local, [key]: status },
@@ -255,10 +256,11 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         </div>
       )}
 
-      {signup && profile.signup_id && (!plan || tab === "chat") && (
-        <div role={plan ? "tabpanel" : undefined} id="panel-chat" aria-labelledby={plan ? "tab-chat" : undefined}>
+      {/* The chat stays on the page while another tab is open, so a message being typed (or a photo) waits there. */}
+      {signup && profile.signup_id && (
+        <div role={plan ? "tabpanel" : undefined} id="panel-chat" aria-labelledby={plan ? "tab-chat" : undefined} hidden={!chatShown}>
           <SaathiChat lang={lang} a={a} app={app} errors={t.errors} signupId={profile.signup_id} version={version}
-            canCheckIn={!!plan && !paused} fill={tabs} onActivity={bump} />
+            canCheckIn={!!plan && !paused} fill={tabs} shown={chatShown} onActivity={bump} />
         </div>
       )}
 
