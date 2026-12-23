@@ -10,6 +10,7 @@ export type AppDict = {
   programmeDay: string; // {day} {months}
   joinTitle: string; joinText: string; joinButton: string;
   statusTitle: string; statusSteps: [string, string, string];
+  statusDemo: string; // demo mode: the second step while the AI makes the first plan, which no clinician checks first
   chips: { slept: string; meds: string; walked: string; meal: string; notWorking: string };
   walkedPrompt: string;
   changesTitle: string; versionNote: string; // {v}
@@ -49,6 +50,7 @@ const en: AppDict = {
   joinButton: "Start",
   statusTitle: "Where you are",
   statusSteps: ["Your answers are in", "Your plan is being drafted and checked by a clinician", "Plan ready: Saathi starts daily check-ins"],
+  statusDemo: "Our AI is drafting your demo plan",
   chips: { slept: "😴 Slept well", meds: "💊 Took my medicines", walked: "🚶 I walked", meal: "📷 Meal photo", notWorking: "🤔 Plan isn't working" },
   walkedPrompt: "How many minutes did you walk today?",
   changesTitle: "What changed in this version",
@@ -114,6 +116,7 @@ const hi: AppDict = {
   joinButton: "शुरू करें",
   statusTitle: "आप कहाँ हैं",
   statusSteps: ["आपके जवाब मिल गए", "आपका प्लान बन रहा है और डॉक्टर जाँच रहे हैं", "प्लान तैयार: साथी रोज़ आपसे बात करेगी"],
+  statusDemo: "हमारा AI आपका डेमो प्लान बना रहा है",
   chips: { slept: "😴 नींद अच्छी रही", meds: "💊 दवाई ले ली", walked: "🚶 मैं टहला", meal: "📷 खाने की फ़ोटो", notWorking: "🤔 प्लान नहीं चल पा रहा" },
   walkedPrompt: "आज आप कितने मिनट टहले?",
   changesTitle: "इस वर्ज़न में क्या बदला",
@@ -179,6 +182,7 @@ const kn: AppDict = {
   joinButton: "ಶುರು ಮಾಡಿ",
   statusTitle: "ನೀವು ಎಲ್ಲಿದ್ದೀರಿ",
   statusSteps: ["ನಿಮ್ಮ ಉತ್ತರಗಳು ಬಂದಿವೆ", "ನಿಮ್ಮ ಯೋಜನೆ ತಯಾರಾಗುತ್ತಿದೆ, ವೈದ್ಯರು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ", "ಯೋಜನೆ ಸಿದ್ಧ: ಸಾಥಿ ಪ್ರತಿದಿನ ಮಾತನಾಡಿಸುತ್ತಾಳೆ"],
+  statusDemo: "ನಮ್ಮ AI ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ",
   chips: { slept: "😴 ನಿದ್ದೆ ಚೆನ್ನಾಗಿತ್ತು", meds: "💊 ಔಷಧಿ ತೆಗೆದುಕೊಂಡೆ", walked: "🚶 ನಾನು ನಡೆದೆ", meal: "📷 ಊಟದ ಫೋಟೋ", notWorking: "🤔 ಯೋಜನೆ ಹೊಂದುತ್ತಿಲ್ಲ" },
   walkedPrompt: "ಇಂದು ಎಷ್ಟು ನಿಮಿಷ ನಡೆದಿರಿ?",
   changesTitle: "ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಏನು ಬದಲಾಗಿದೆ",
@@ -237,3 +241,9 @@ const kn: AppDict = {
 };
 
 export const APP: Record<Lang, AppDict> = { en, hi, kn };
+
+/** The waiting screen's three steps. While the AI makes a demo plan, the second step says so: no clinician checks it. */
+export function waitingSteps(t: AppDict, demo: boolean): [string, string, string] {
+  const [joined, drafting, ready] = t.statusSteps;
+  return [joined, demo ? t.statusDemo : drafting, ready];
+}

@@ -9,7 +9,7 @@ import { dropDraft, dropDrafts, keepDraft, keepOnUpdate, peekDraft, reloadIfOutO
 import { fill, type ClientDict } from "@/lib/client-i18n";
 import { nextPlanCheck } from "@/lib/plan-wait";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
-import type { AppDict } from "@/lib/app-i18n";
+import { waitingSteps, type AppDict } from "@/lib/app-i18n";
 import type { PlanDraft } from "@/lib/planner/schema";
 import type { CheckinLite } from "@/lib/planner/adherence";
 import { daysSince, istDate, planDayIndex } from "@/lib/planner/day";
@@ -234,7 +234,7 @@ export function ClientHome({ lang, t, app }: { lang: Lang; t: ClientDict; app: A
         <section className="card status-card">
           <CardTitle icon="clinician">{app.statusTitle}</CardTitle>
           <ol className="status-steps">
-            {app.statusSteps.map((s, i) => (
+            {waitingSteps(app, !!data.demoWaiting).map((s, i) => (
               <li key={s} className={i === 0 ? "done" : i === 1 ? "now" : undefined} aria-current={i === 1 ? "step" : undefined}>
                 <span className="step-dot">{i === 0 && <Icon name="check" />}</span>
                 <span>{s}</span>

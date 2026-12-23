@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { consentVersion, ENROL_CONSENT_VERSION } from "../web/lib/enrol-schema.js";
 import { APPROVAL_POINT, START } from "../web/lib/start-i18n.js";
 import { CLIENT } from "../web/lib/client-i18n.js";
+import { APP, waitingSteps } from "../web/lib/app-i18n.js";
 import { DEMO_PLAN_NOTE, saathiSystem } from "../web/lib/saathi/prompt.js";
 import { briefFor } from "../web/lib/saathi/saathi.js";
 import { hasBannedWording } from "../web/lib/planner/checks.js";
@@ -16,6 +17,8 @@ import { samplePlan } from "./fixtures.js";
 const LANGS = ["en", "hi", "kn"] as const;
 // Words that claim a clinician approved or checked the plan, in each language.
 const APPROVED = { en: /approves|approved|checks and/i, hi: /मंज़ूर/, kn: /ಅನುಮೋದ/ };
+// Words that say a doctor, dietitian or clinician is checking the plan, in each language.
+const CHECKING = { en: /clinician|doctor|dietitian/i, hi: /डॉक्टर|डायटीशियन|जाँच/, kn: /ವೈದ್ಯ|ಆಹಾರ ತಜ್ಞ|ಪರಿಶೀಲ/ };
 
 test("the consent records whether the person agreed to the demo wording", () => {
   assert.equal(consentVersion(false), ENROL_CONSENT_VERSION);
@@ -42,6 +45,17 @@ test("the client app labels a demo plan without anyone's name", () => {
     assert.doesNotMatch(a.demoPlan, /\{name\}/);
     assert.doesNotMatch(a.demoPlan, APPROVED[l]);
     assert.doesNotMatch(a.waitingDemo, APPROVED[l]);
+  }
+});
+
+test("while the AI makes a demo plan, the waiting screen's steps don't say a clinician is checking it", () => {
+  for (const l of LANGS) {
+    assert.match(waitingSteps(APP[l], false)[1], CHECKING[l], `${l}: without demo mode, a clinician checks the plan`);
+    const demo = waitingSteps(APP[l], true);
+    assert.equal(demo.length, 3);
+    for (const s of demo) assert.doesNotMatch(s, CHECKING[l], `${l}: a demo step claims a check: ${s}`);
+    assert.match(demo[1], /AI/, `${l}: says the AI makes it`);
+    assert.equal(hasBannedWording(demo[1]), false);
   }
 });
 
