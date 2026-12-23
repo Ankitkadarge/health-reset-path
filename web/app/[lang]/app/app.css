@@ -410,7 +410,8 @@ button.step-row[aria-pressed="true"]:hover .step-check { border-color: var(--gre
 .habit-list li { position: relative; padding: 10px 0 10px 22px; }
 .habit-list li + li { border-top: 1px solid var(--mist-dark); }
 .habit-list li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--orange); }
-.habit-when { margin-left: 4px; vertical-align: 1px; }
+/* A long time of day ("about every 30 minutes at the shop, when practical") wraps inside the card */
+.habit-when { margin-left: 4px; vertical-align: 1px; max-width: calc(100% - 4px); white-space: normal; border-radius: 11px; }
 .habit-how { display: block; color: var(--gray-70); font-size: 16px; line-height: 24px; }
 
 /* ---------- My plan ---------- */
