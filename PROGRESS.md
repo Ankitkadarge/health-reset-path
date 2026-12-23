@@ -775,7 +775,7 @@ The plan for Day 6 (24 Dec): more people try the app, they say what trips them u
   - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") works now that fix 1 is live.
   - Forward me what they say (screenshots are fine). I'll fix the top problems.
   - Close the 3 old alerts "Saathi could not reply (AI error)" from 21 Dec on the staff page, if they are still open (the deleted AI key).
-- **Not done:** the Hindi invite is AI-written; a native speaker should read it first. No Kannada invite yet.
+- **Not done:** the Hindi and Kannada invites are AI-written; a native speaker should read each before it goes out. Each links to the site in its own language (`/hi`, `/kn`; the bare address opens English), so the join form and Saathi start in that language.
 
 #### Tester invite (English)
 ```
@@ -806,7 +806,7 @@ Thank you!
 ```
 नमस्ते! Health Reset Path एक फ़ोन ऐप है: टाइप 2 डायबिटीज़, प्रीडायबिटीज़, हाई BP, हाई कोलेस्ट्रॉल, थायरॉइड, PCOS या बढ़े वज़न के लिए 3, 6 या 12 महीने का प्रोग्राम। इसमें साथी, एक AI कोच, रोज़ आपसे बात करती है। कृपया 15 मिनट निकालकर इसे आज़माइए और बताइए कि क्या ठीक नहीं लगा।
 
-https://health-reset-path.vercel.app
+https://health-reset-path.vercel.app/hi
 
 1. फ़ोन पर लिंक खोलिए, एक प्रोग्राम चुनिए और सवालों के जवाब दीजिए (लगभग 5 मिनट)। असली नाम की जगह कोई और नाम भी चलेगा।
 2. ऐप खुला रखिए: कुछ ही मिनटों में आपका डेमो प्लान और साथी का संदेश आ जाएगा।
@@ -825,6 +825,31 @@ https://health-reset-path.vercel.app
 और आपका फ़ोन कौन-सा है: iPhone या Android?
 
 धन्यवाद!
+```
+
+#### Tester invite (Kannada, AI-written)
+```
+ನಮಸ್ಕಾರ! Health Reset Path ಒಂದು ಫೋನ್ ಆ್ಯಪ್: ಟೈಪ್ 2 ಮಧುಮೇಹ, ಪ್ರಿಡಯಾಬಿಟಿಸ್, ಅಧಿಕ ರಕ್ತದೊತ್ತಡ, ಅಧಿಕ ಕೊಲೆಸ್ಟ್ರಾಲ್, ಥೈರಾಯ್ಡ್, PCOS ಅಥವಾ ಅಧಿಕ ತೂಕಕ್ಕಾಗಿ 3, 6 ಅಥವಾ 12 ತಿಂಗಳ ಕಾರ್ಯಕ್ರಮ. ಇದರಲ್ಲಿ ಸಾಥಿ, ನಿಮ್ಮ AI ಜೊತೆಗಾರ್ತಿ, ಪ್ರತಿದಿನ ನಿಮ್ಮನ್ನು ಮಾತನಾಡಿಸುತ್ತಾಳೆ. ದಯವಿಟ್ಟು 15 ನಿಮಿಷ ಬಿಡುವು ಮಾಡಿಕೊಂಡು ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ, ಏನು ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ ಎಂದು ತಿಳಿಸಿ.
+
+https://health-reset-path.vercel.app/kn
+
+1. ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ, ಒಂದು ಕಾರ್ಯಕ್ರಮ ಆಯ್ಕೆ ಮಾಡಿ, ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ (ಸುಮಾರು 5 ನಿಮಿಷ). ನಿಜವಾದ ಹೆಸರಿನ ಬದಲು ಬೇರೆ ಹೆಸರು ಕೊಟ್ಟರೂ ಸರಿ.
+2. ಆ್ಯಪ್ ತೆರೆದೇ ಇಡಿ: ಕೆಲವೇ ನಿಮಿಷಗಳಲ್ಲಿ ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ಮತ್ತು ಸಾಥಿಯ ಸಂದೇಶ ಬರುತ್ತವೆ.
+3. ಸಾಥಿಗೆ ಒಂದು ನಿಜವಾದ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಹಿಂದಿಯಲ್ಲಿ (ಉದಾಹರಣೆಗೆ "ಮಾವಿನ ಹಣ್ಣು ತಿನ್ನಬಹುದೇ?").
+4. "ಇಂದಿನ ಪಟ್ಟಿ"ಯಲ್ಲಿ ಕೆಲವಕ್ಕೆ ಟಿಕ್ ಮಾಡಿ, ಮತ್ತು "ನನ್ನ ಯೋಜನೆ" ತೆರೆಯಿರಿ.
+5. ಬೇಕಿದ್ದರೆ, ಆ್ಯಪ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ ಮತ್ತು ರಿಮೈಂಡರ್ ಆನ್ ಮಾಡಿ.
+
+ಗಮನಿಸಿ: ಇದು ಪರೀಕ್ಷಾ ಆವೃತ್ತಿ. ನಿಮ್ಮ ಯೋಜನೆಯನ್ನು AI ತಯಾರಿಸಿದೆ, ಇನ್ನೂ ವೈದ್ಯರು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಆದ್ದರಿಂದ ಇದನ್ನು ನೋಡಿ ಯಾವುದೇ ಔಷಧಿ ಬದಲಾಯಿಸಬೇಡಿ; ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆಯನ್ನು ಪಾಲಿಸಿ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ. ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಅಳಿಸಬಹುದು: ಆ್ಯಪ್‌ನಲ್ಲಿ "ನಿಮ್ಮ ವಿವರಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳು" ತೆರೆದು "ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ" ಒತ್ತಿ.
+
+ನಂತರ ಇಲ್ಲೇ ಉತ್ತರಿಸಿ:
+1. ಎಲ್ಲಿ ತೊಂದರೆಯಾಯಿತು ಅಥವಾ ಏನು ಅರ್ಥವಾಗಲಿಲ್ಲ? ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಕಳುಹಿಸಿದರೆ ಸಹಾಯವಾಗುತ್ತದೆ.
+2. ಯೋಜನೆ ನಿಮ್ಮ ಊಟ, ಸಮಯ ಮತ್ತು ದಿನಚರಿಗೆ ಹೊಂದಿಕೆಯಾಗಿತ್ತೇ? ಯಾವುದು ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ?
+3. ಸಾಥಿಯ ಯಾವುದಾದರೂ ಉತ್ತರ ತಪ್ಪು, ತುಂಬಾ ಉದ್ದ ಅಥವಾ ಸುರಕ್ಷಿತವಲ್ಲ ಎನಿಸಿತೇ? ಅದರ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಕಳುಹಿಸಿ.
+4. ಅಕ್ಷರಗಳು ಮತ್ತು ಭಾಷೆ ಓದಲು ಸುಲಭವಾಗಿದ್ದವೇ?
+5. ಇದನ್ನು ಪ್ರತಿದಿನ ಬಳಸುತ್ತೀರಾ? ನಾಳೆ ಮತ್ತೆ ತೆರೆಯಲು ಏನು ಕಾರಣವಾಗಬಹುದು?
+ಮತ್ತು ನಿಮ್ಮ ಫೋನ್ ಯಾವುದು: iPhone ಅಥವಾ Android?
+
+ಧನ್ಯವಾದಗಳು!
 ```
 
 ### If time runs short, cut
