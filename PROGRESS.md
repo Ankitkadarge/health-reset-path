@@ -772,10 +772,12 @@ The plan for Day 6 (24 Dec): more people try the app, they say what trips them u
     - Checked on the live site afterwards: Vercel built 7ca7217 in about 30 seconds; health-reset-path.vercel.app and reset-your-health.vercel.app both report the new version (`/api/version` 9fd6ff508e02, was 036f784bacc8); no errors logged. Apps left open move to it by themselves (the auto reload from 22 Dec).
     - The previous live version (6d13102) stays in Vercel as an instant rollback.
 - **More checks, evening of 23 Dec** (after those fixes went live; the code and a phone-sized browser with stand-ins only, nobody's data):
-  - **Fixed on the branch, not live yet** (claude/day6-fixes 27e4642: two commits on top of the live main 7ca7217):
+  - **Fixed, live since about 11:00 pm IST on 28 Dec** (main 27e4642: two commits on top of 7ca7217, with the founder's OK):
     4. **The demo waiting screen no longer says a clinician checks the plan** (e422653). Its steps said "Your plan is being drafted and checked by a clinician" (the same in Hindi and Kannada), right above the note "It is not reviewed by a doctor or dietitian first". Every tester joins in demo mode, so every tester would have seen both. In demo mode the step now reads "Our AI is drafting your demo plan" (हमारा AI आपका डेमो प्लान बना रहा है; ನಮ್ಮ AI ನಿಮ್ಮ ಡೆಮೊ ಯೋಜನೆ ತಯಾರಿಸುತ್ತಿದೆ). A new test checks every language and step: the older test's approval words ("approved", मंज़ूर, ಅನುಮೋದ) missed "checked".
     5. **A long habit time stays inside its card** (27e4642). On My plan, a long label such as "About every 30 minutes at the shop, when practical" ran past its card, even on a 390px iPhone, and on phones 360px wide or narrower (a common Android size) the whole page could be moved sideways. The label now wraps; short ones look as before.
     - Checked: 193 tests pass (one new); type checks, lint and a production build are clean; the 10 browser checks and the join form check (with a slow database answer) pass. A new narrow-phone check (320, 360 and 390px wide; English, Hindi, Kannada) failed in all 5 cases before the fix and passes after.
+    - **Went live at about 11:00 pm IST on 28 Dec (17:30 UTC):** main 27e4642, a fast-forward from 7ca7217 (main had not moved in the 5 days since). Before the push, the 193 tests passed again on that exact code.
+    - Checked on the live site afterwards: Vercel built it in about 70 seconds; health-reset-path.vercel.app and reset-your-health.vercel.app both report the new version (`/api/version` 2e488449693d, was 9fd6ff508e02); the live app page carries the new demo step, and the live stylesheet the wrapping habit label; no errors. The previous live version (7ca7217) stays in Vercel as an instant rollback.
   - **Checked and fine:** phone numbers in every common Indian format (+91, a leading 0, spaces, dashes); all 6 join form steps in Hindi and Kannada at 360px wide (nothing runs off the screen); Saathi's first message follows the time of day ("Good evening" at night); the evening report goes only to people who ticked something that day; no new errors on the live site since the fixes went live, and no failed plan drafts in the last 7 days.
   - **Found, not changed** (for the founder to decide, or to wait for what testers say):
     - The plan itself is in English for everyone: only its short welcome summary is in Hindi or Kannada. That is by design, so the clinician can review it. Hindi and Kannada testers will probably mention it. Changing it means reworking the planner and the clinician review: too big before Friday.
@@ -784,7 +786,7 @@ The plan for Day 6 (24 Dec): more people try the app, they say what trips them u
 - **For the founder:**
   - Send the invite below to a few people who have agreed to try the app. It says the plan is a demo plan made by AI: if demo mode is switched off, change that line. Step 2 ("keep the app open") works now that fix 1 is live.
   - Forward me what they say (screenshots are fine). I'll fix the top problems.
-  - Fixes 4 and 5 go live only with your OK. They are small and tested; testers who join before then see the old waiting step.
+  - Fixes 4 and 5 went live on 28 Dec, with your OK.
   - Close the 3 old alerts "Saathi could not reply (AI error)" from 21 Dec on the staff page, if they are still open (the deleted AI key).
 - **Not done:** the Hindi and Kannada invites are AI-written; a native speaker should read each before it goes out. Each links to the site in its own language (`/hi`, `/kn`; the bare address opens English), so the join form and Saathi start in that language.
 
@@ -864,7 +866,7 @@ https://health-reset-path.vercel.app/kn
 ```
 
 ### If time runs short, cut
-- Day 6 fixes 4 and 5 (on the branch claude/day6-fixes, not live): if there is no time, leave them off. The app works without them; the waiting screen then keeps its contradicting step.
+- Day 6 fixes 4 and 5 (live since 28 Dec): to undo, revert 27e4642 and then e422653 on main, and deploy (or use Vercel's instant rollback to the 7ca7217 deploy). Undoing fix 4 brings back the waiting step that says a clinician checks a demo plan.
 - The Day 6 fixes (live): to undo, revert 7ca7217 and then 865613b on main, and deploy (or use Vercel's instant rollback to the 6d13102 deploy). No database change. Without them, a new client must close and open the app to see their first plan, and a half-typed message is lost when they change tabs.
 - More testers on Day 7: one round of feedback is enough before the submission; later feedback can wait.
 - Demo mode (live): to switch it off, run the update in "Demo mode for first plans" (no deploy). New clients' first plans then wait for a clinician again.
